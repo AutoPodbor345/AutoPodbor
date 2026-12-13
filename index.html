@@ -547,14 +547,21 @@
         var gBox = el('div');
         gBox.id = 'googleBtnBox';
         gBox.style.marginBottom = '10px';
-        accCard.appendChild(gBox);
-        setTimeout(function() {
+               setTimeout(function() {
           if (window.google && google.accounts && google.accounts.id) {
-            google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleCredential });
-            google.accounts.id.renderButton(document.getElementById('googleBtnBox'), { theme: 'outline', size: 'large', width: 260 });
+            google.accounts.id.initialize({
+              client_id: GOOGLE_CLIENT_ID,
+              callback: handleGoogleCredential,
+              use_fedcm_for_prompt: false,
+              ux_mode: 'popup'
+            });
+            google.accounts.id.renderButton(
+              document.getElementById('googleBtnBox'),
+              { theme: 'outline', size: 'large', width: 260, type: 'standard' }
+            );
           }
-        }, 100);
-      }
+        }, 150);
+
 
       var cfgGoogle = el('button', 'btn btn-secondary btn-sm', '🔑 ' + tr('googleLogin'));
       cfgGoogle.style.marginBottom = '12px';
