@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>АвтоПодбор Online — Биржа запчастей по всем регионам</title>
+<script src="https://google.com" async defer></script>
+<style>
+  :root {
+    --bg: #edeef0; --card: #ffffff; --primary: #2688eb; --primary-hover: #1b74d1;
+    --success: #4bb34b; --danger: #e64646; --text: #000000; --subtext: #818c99;
+    --border: #dce1e6; --badge-bg: #f0f2f5; --cross-bg: #f0f7ff;
+    --cross-border: #bae0ff; --input-bg: #f9fafb; --msg-them: #ffffff;
+  }
+  body.dark-theme {
+    --bg: #141414; --card: #222226; --primary: #4bb3ff; --primary-hover: #2688eb;
+    --success: #4bb34b; --danger: #ff5c5c; --text: #f5f5f7; --subtext: #9a9fa8;
+    --border: #36373c; --badge-bg: #2c2d32; --cross-bg: #1b2838;
+    --cross-border: #2a475e; --input-bg: #2c2d32; --msg-them: #2c2d32;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; }
+  body { background: var(--bg); color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
+  .app { width: 100%; max-width: 600px; background: var(--bg); min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 78px; }
+  .header { background: var(--card); padding: 10px 14px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; }
+  .header-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .net-dot { width: 9px; height: 9px; border-radius: 50%; background: #4bb34b; display: inline-block; }
+  .role-switcher { display: flex; background: var(--badge-bg); padding: 3px; border-radius: 8px; }
+  .role-btn { border: none; background: transparent; padding: 5px 9px; font-size: 11px; font-weight: 600; border-radius: 6px; cursor: pointer; color: var(--subtext); }
+  .role-btn.active { background: var(--card); color: var(--primary); }
+  .content { padding: 12px; flex: 1; }
+  .card { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 12px; border: 1px solid var(--border); }
+  .card-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .form-group { margin-bottom: 10px; }
+  label { display: block; font-size: 12px; color: var(--subtext); margin-bottom: 4px; font-weight: 600; }
+  input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; background: var(--input-bg); color: var(--text); }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .btn { background: var(--primary); color: #fff; border: none; padding: 11px 14px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; width: 100%; }
+  .btn-secondary { background: var(--badge-bg); color: var(--primary); padding: 7px 11px; font-size: 12px; width: auto; }
+  .btn-success { background: var(--success); }
+  .btn-danger { background: var(--danger); }
+  .btn-sm { padding: 7px 10px; font-size: 12px; width: auto; }
+</style>
+<style>
+  .req-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; gap: 6px; }
+  .car-name { font-size: 15px; font-weight: 700; }
+  .vin-badge { display: inline-block; background: var(--badge-bg); color: var(--subtext); font-family: monospace; font-size: 11px; padding: 2px 6px; border-radius: 5px; margin-top: 3px; }
+  .cross-box { background: var(--cross-bg); border: 1px solid var(--cross-border); border-radius: 8px; padding: 10px; margin-bottom: 10px; font-size: 12px; }
+  .cross-tag { display: inline-block; background: var(--card); border: 1px solid var(--primary); color: var(--primary); padding: 4px 8px; border-radius: 6px; font-size: 11px; margin: 3px 4px 0 0; cursor: pointer; font-weight: 600; }
+  .garage-chip { display: inline-flex; align-items: center; gap: 5px; background: var(--badge-bg); border: 1px solid var(--border); padding: 5px 9px; border-radius: 8px; font-size: 12px; margin: 0 5px 6px 0; cursor: pointer; font-weight: 600; }
+  .status-badge { font-size: 11px; font-weight: 600; padding: 3px 7px; border-radius: 6px; white-space: nowrap; }
+  .status-active { background: #e6f2ff; color: #1b74d1; }
+  .status-closed { background: #e8f5e9; color: #2e7d32; }
+  .parts-list { margin: 8px 0; padding: 9px; background: var(--badge-bg); border-radius: 8px; font-size: 13px; line-height: 1.4; white-space: pre-line; }
+  .photo-preview { max-width: 100%; max-height: 160px; border-radius: 8px; margin-top: 8px; border: 1px solid var(--border); display: block; }
+  .req-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--subtext); margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+  .offer-card { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; background: var(--card); }
+  .offer-card.selected { border: 2px solid var(--success); }
+  .offer-price { font-size: 17px; font-weight: 800; }
+  .tag { font-size: 11px; padding: 2px 6px; border-radius: 4px; background: var(--badge-bg); color: var(--subtext); display: inline-block; margin-right: 4px; margin-top: 2px; }
+  .offer-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .chat-box { display: flex; flex-direction: column; height: 55vh; }
+  .chat-messages { flex: 1; overflow-y: auto; padding: 10px; background: var(--badge-bg); border-radius: 8px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 8px; }
+  .msg { max-width: 82%; padding: 8px 11px; border-radius: 12px; font-size: 13px; }
+  .msg-me { align-self: flex-end; background: var(--primary); color: #fff; }
+  .msg-them { align-self: flex-start; background: var(--msg-them); color: var(--text); border: 1px solid var(--border); }
+  .msg-time { font-size: 10px; opacity: 0.7; margin-top: 2px; text-align: right; }
+  .chat-input-area { display: flex; gap: 6px; align-items: center; }
+  .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 600px; background: var(--card); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 7px 0; z-index: 100; }
+  .nav-item { border: none; background: none; display: flex; flex-direction: column; align-items: center; font-size: 10px; color: var(--subtext); cursor: pointer; gap: 3px; position: relative; }
+  .nav-item.active { color: var(--primary); font-weight: 600; }
+  .unread-dot { position: absolute; top: -2px; right: -4px; background: #e64646; color: #fff; font-size: 10px; padding: 1px 5px; border-radius: 10px; }
+  .toast { position: fixed; top: 60px; left: 50%; transform: translateX(-50%); background: #2c2d2e; color: #fff; padding: 9px 14px; border-radius: 8px; font-size: 12px; z-index: 999; display: none; }
+  .back-link { color: var(--primary); font-weight: 600; font-size: 13px; margin-bottom: 10px; cursor: pointer; border: none; background: none; }
+  .avatar-circle { width: 38px; height: 38px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+  .setting-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-title"><span class="net-dot" id="netDot"></span> <span>АвтоПодбор Online</span></div>
+    <div class="role-switcher">
+      <button class="role-btn active" id="roleBuyer" onclick="setRole('buyer')">Покупатель</button>
+      <button class="role-btn" id="roleSeller" onclick="setRole('seller')">Продавец</button>
+    </div>
+  </div>
+  <div id="toast" class="toast"></div>
+  <div class="content" id="mainContent"></div>
+  <div class="bottom-nav" id="bottomNav"></div>
+</div>
+<script>
+  var i18n = {
+    ru: {
+      buyer: 'Покупатель', seller: 'Продавец',
+      navCreate: 'Заявка', navReqs: 'Заявки', navCross: 'Кросс-база', navChats: 'Чаты', navSettings: 'Профиль', navFeed: 'Лента',
+      createTitle: 'Новая заявка на подбор', brandLbl: 'Марка авто *', modelLbl: 'Модель *', genLbl: 'Поколение и годы',
+      partsLbl: 'Какие запчасти нужны *', partsPh: 'Опишите детали или выберите совместимые аналоги ниже...',
+      crossHint: '🔄 Подходят детали с других авто (нажмите, чтобы добавить):',
+      vinLbl: 'VIN / Номер кузова', distLbl: 'Город или регион', photoLbl: '📷 Фото детали / СТС', sendBtn: 'Опубликовать заявку',
+      saveGarageBtn: '⭐ В мой гараж', garageTitle: '🚘 Мой гараж (быстрый выбор):',
+      crossTitle: '🔄 База взаимозаменяемых запчастей', crossPh: 'Поиск по авто (Solaris, Camry, X-Trail, Vesta) или артикулу...',
+      fitsTitle: '✅ Подходит сразу на эти модели:', toReqBtn: 'В заявку →',
+      noReqs: 'Заявок в канале пока нет.', statusActive: 'В поиске', statusClosed: 'Закрыта',
+      backBtn: '← Назад', delReqBtn: '🗑 Удалить заявку', sortCheap: 'Сначала дешевле',
+      waitOffers: '⏳ Ожидаем предложений магазинов и разборок...', chatBtn: '💬 Чат', chooseBtn: 'Выбрать',
+      rateTitle: 'Оцените продавца:', ratedDone: '✓ Ваша оценка:',
+      sellerBanner: 'Режим продавца: Отвечайте на заявки покупателей.', offerBtn: 'Ответить ценой →',
+      settingsTitle: '⚙️ Настройки приложения', accountTitle: 'Аккаунт и Мой Гараж',
+      googleLogin: 'Войти через Google (OAuth)', emailLogin: 'Войти по Email и имени', googleLogout: 'Выйти',
+      themeLbl: 'Тема оформления', themeLight: '☀️ Светлая', themeDark: '🌙 Тёмная',
+      langLbl: 'Язык / Language', soundLbl: 'Звук уведомлений', soundOn: '🔔 Вкл', soundOff: '🔕 Выкл',
+      channelLbl: 'Канал сети', changeChannel: 'Сменить', importCsv: '📂 Импорт CSV базы авто'
+    },
+    en: {
+      buyer: 'Buyer', seller: 'Seller',
+      navCreate: 'Request', navReqs: 'Orders', navCross: 'Cross-Base', navChats: 'Chats', navSettings: 'Profile', navFeed: 'Feed',
+      createTitle: 'New Parts Request', brandLbl: 'Car Brand *', modelLbl: 'Model *', genLbl: 'Generation & Years',
+      partsLbl: 'Required Parts *', partsPh: 'List parts or click compatible cross-parts below...',
+      crossHint: '🔄 Compatible parts from other cars (click to add):',
+      vinLbl: 'VIN / Frame Number', distLbl: 'City or Region', photoLbl: '📷 Part / Doc Photo', sendBtn: 'Publish Request',
+      saveGarageBtn: '⭐ Save to Garage', garageTitle: '🚘 My Garage (1-click fill):',
+      crossTitle: '🔄 Interchangeable Parts Catalog', crossPh: 'Search by car (Solaris, Camry, X-Trail, Vesta) or SKU...',
+      fitsTitle: '✅ Direct fit for these models:', toReqBtn: 'Add to request →',
+      noReqs: 'No requests in this channel yet.', statusActive: 'Searching', statusClosed: 'Closed',
+      backBtn: '← Back', delReqBtn: '🗑 Delete Request', sortCheap: 'Cheapest first',
+      waitOffers: '⏳ Waiting for seller offers...', chatBtn: '💬 Chat', chooseBtn: 'Select Seller',
+      rateTitle: 'Rate this seller:', ratedDone: '✓ Your rating:',
+      sellerBanner: 'Seller Mode: Reply to buyer requests with your price.', offerBtn: 'Send Offer →',
+      settingsTitle: '⚙️ App Settings', accountTitle: 'Account & My Garage',
+      googleLogin: 'Sign in with Google (OAuth)', emailLogin: 'Sign in with Email', googleLogout: 'Sign out',
+      themeLbl: 'App Theme', themeLight: '☀️ Light', themeDark: '🌙 Dark',
+      langLbl: 'Language / Язык', soundLbl: 'Notification Sound', soundOn: '🔔 On', soundOff: '🔕 Off',
+      channelLbl: 'Sync Channel', changeChannel: 'Change', importCsv: '📂 Import Cars CSV'
+    }
+  };
+
+  var fullCarsDB = {
+    'Acura': { 'MDX': 'I (2000–2006), II (2006–2013), III (2013–2020), IV (2021–н.в.)', 'RDX': 'I (2006–2012), II (2012–2018), III (2018–н.в.)', 'TLX': 'I (2014–2020), II (2020–н.в.)' },
+    'Audi': { 'A3': '8L (1996–2003), 8P (2003–2013), 8V (2012–2020), 8Y (2020–н.в.)', 'A4': 'B6 (2000–2006), B7 (2004–2009), B8 (2007–2015), B9 (2015–2024)', 'A5': '8T (2007–2016), F5 (2016–2024)', 'A6': 'C5 (1997–2004), C6 (2004–2011), C7 (2011–2018), C8 (2018–н.в.)', 'Q3': '8U (2011–2018), F3 (2018–н.в.)', 'Q5': '8R (2008–2017), FY (2017–2024)', 'Q7': '4L (2005–2015), 4M (2015–н.в.)', 'Q8': '4M (2018–н.в.)' },
+    'BMW': { '3 серии': 'E46 (1997–2006), E90 (2004–2013), F30 (2011–2019), G20 (2018–н.в.)', '5 серии': 'E39 (1995–2004), E60 (2002–2010), F10 (2009–2017), G30 (2016–2023)', '7 серии': 'E65 (2001–2008), F01 (2008–2015), G11 (2015–2022)', 'X1': 'E84 (2009–2015), F48 (2015–2022)', 'X3': 'E83 (2003–2010), F25 (2010–2017), G01 (2017–2024)', 'X5': 'E53 (1999–2006), E70 (2006–2013), F15 (2013–2018), G05 (2018–н.в.)', 'X6': 'E71 (2007–2014), F16 (2014–2019), G06 (2019–н.в.)' },
+    'Changan': { 'CS35 Plus': 'I (2018–н.в.)', 'CS55 Plus': 'I (2019–2021), II (2021–н.в.)', 'CS75 Plus': 'I (2019–2022), II (2022–2024)', 'UNI-K': 'I (2020–н.в.)', 'UNI-V': 'I (2021–н.в.)' },
+    'Chery': { 'Arrizo 8': 'I (2022–н.в.)', 'Tiggo 4 Pro': 'I (2022–н.в.)', 'Tiggo 7 Pro': 'I (2020–2023), Pro Max (2023–н.в.)', 'Tiggo 8 Pro': 'I (2020–2022), Pro Max (2022–н.в.)' },
+    'Chevrolet': { 'Aveo': 'T250 (2002–2011), T300 (2011–2020)', 'Captiva': 'I (2006–2018), II (2018–н.в.)', 'Cobalt': 'II (2011–н.в.)', 'Cruze': 'I J300 (2008–2016), II (2014–2023)', 'Lacetti': 'I (2002–2013)', 'Niva': 'I (2002–2020)', 'Tahoe': 'GMT900 (2006–2014), K2UC (2014–2020), GMT1YC (2020–н.в.)' },
+    'Exeed': { 'LX': 'I (2019–н.в.)', 'RX': 'I (2023–н.в.)', 'TXL': 'I (2019–2020), II (2020–н.в.)', 'VX': 'I (2021–н.в.)' },
+    'Ford': { 'Explorer': 'IV (2005–2010), V U502 (2010–2019), VI U625 (2019–н.в.)', 'Fiesta': 'V (2001–2008), VI (2008–2019)', 'Focus': 'I (1998–2005), II (2004–2011), III (2010–2019), IV (2018–2025)', 'Kuga': 'I (2008–2012), II (2012–2019), III (2019–н.в.)', 'Mondeo': 'III (2000–2007), IV (2007–2014), V (2014–2022)', 'Transit': 'VII (2006–2014), VIII (2013–н.в.)' },
+    'Geely': { 'Atlas': 'I (2016–2022), Atlas Pro (2021–2024), II (2022–н.в.)', 'Coolray': 'I (2018–2023), II (2023–н.в.)', 'Emgrand': 'EC7 (2009–2016), IV (2021–н.в.)', 'Monjaro': 'I (2021–н.в.)', 'Tugella': 'I (2019–2024)' },
+    'Haval': { 'Dargo': 'I (2020–н.в.)', 'F7': 'I (2018–2024), II (2024–н.в.)', 'F7x': 'I (2019–2024)', 'H6': 'I (2011–2017), II (2017–2021), III (2020–2024)', 'H9': 'I (2014–2024), II (2024–н.в.)', 'Jolion': 'I (2020–н.в.)', 'M6': 'I (2017–2021), II (2021–н.в.)' },
+    'Honda': { 'Accord': 'VII (2002–2008), VIII (2007–2013), IX (2012–2017), X (2017–2023)', 'Civic': 'VII (2000–2005), VIII (2005–2012), IX (2011–2017), X (2015–2021)', 'CR-V': 'II (2001–2006), III (2006–2012), IV (2011–2018), V (2016–2023)', 'Fit': 'I (2001–2007), II (2007–2013), III (2013–2020), IV (2020–н.в.)', 'Freed': 'I (2008–2016), II (2016–2024)', 'Stepwgn': 'III (2005–2009), IV (2009–2015), V (2015–2022)' },
+    'Hyundai': { 'Creta': 'I (2014–2021), II (2020–н.в.)', 'Elantra': 'IV HD (2006–2011), V MD (2010–2016), VI AD (2015–2020), VII CN7 (2020–н.в.)', 'Getz': 'I (2002–2011)', 'i30': 'I (2007–2012), II (2011–2017), III (2016–н.в.)', 'ix35': 'I (2009–2015)', 'Santa Fe': 'II CM (2006–2012), III DM (2012–2018), IV TM (2018–2023)', 'Solaris': 'I RB (2010–2017), II HCR (2017–2023)', 'Sonata': 'V NF (2004–2010), VI YF (2009–2014), VII LF (2014–2019), VIII DN8 (2019–н.в.)', 'Tucson': 'I JM (2004–2010), III TL (2015–2021), IV NX4 (2020–н.в.)' },
+    'Kia': { 'Carnival': 'II VQ (2005–2014), III YP (2014–2020), IV KA4 (2020–н.в.)', 'Ceed': 'I ED (2006–2012), II JD (2012–2018), III CD (2018–н.в.)', 'Cerato': 'II TD (2008–2013), III YD (2012–2018), IV BD (2018–2024)', 'K5': 'I TF (2010–2015), II JF (2015–2019), III DL3 (2019–н.в.)', 'Optima': 'III TF (2010–2015), IV JF (2015–2020)', 'Rio': 'II JB (2005–2011), III UB (2011–2017), IV FB/YB (2017–2023)', 'Seltos': 'I SP2 (2019–н.в.)', 'Sorento': 'II XM (2009–2014), III UM (2014–2020), IV MQ4 (2020–н.в.)', 'Soul': 'I AM (2008–2013), II PS (2013–2019), III SK3 (2018–н.в.)', 'Sportage': 'II JE (2004–2010), III SL (2010–2015), IV QL (2015–2021), V NQ5 (2021–н.в.)' },
+    'LADA (ВАЗ)': { '2107': 'I (1982–2012)', '2110 / 2112': 'Десятое семейство (1995–2014)', '2114 / 2115': 'Самара-2 (1997–2013)', 'Granta': 'I (2011–2018), I рестайлинг (2018–н.в.)', 'Kalina': 'I (2004–2013), II (2013–2018)', 'Largus': 'I (2012–2021), I рестайлинг (2021–н.в.)', 'Niva Legend': 'I / 2121 / 2131 (1977–н.в.)', 'Niva Travel': 'I (2020–н.в.)', 'Priora': 'I (2007–2018)', 'Vesta': 'I (2015–2022), I NG (2022–н.в.)', 'XRAY': 'I (2015–2022)' },
+    'Land Rover': { 'Discovery': 'III L319 (2004–2009), IV L319 (2009–2016), V L462 (2017–н.в.)', 'Freelander': 'I L314 (1997–2006), II L359 (2006–2014)', 'Range Rover': 'III L322 (2002–2012), IV L405 (2012–2021), V L460 (2021–н.в.)', 'Range Rover Evoque': 'I L538 (2011–2018), II L551 (2018–н.в.)', 'Range Rover Sport': 'I L320 (2005–2013), II L494 (2013–2022), III L461 (2022–н.в.)' },
+    'Lexus': { 'ES': 'V XV40 (2006–2012), VI XV60 (2012–2018), VII XZ10 (2018–н.в.)', 'GS': 'III S190 (2005–2011), IV L10 (2011–2020)', 'GX': 'I J120 (2002–2009), II J150 (2009–2023), III J250 (2023–н.в.)', 'IS': 'II XE20 (2005–2013), III XE30 (2013–н.в.)', 'LX': 'II J100 (1998–2007), III J200 (2007–2021), IV J310 (2021–н.в.)', 'NX': 'I AZ10 (2014–2021), II AZ20 (2021–н.в.)', 'RX': 'II XU30 (2003–2008), III AL10 (2008–2015), IV AL20 (2015–2022), V ALA10 (2022–н.в.)' },
+    'LiXiang': { 'L6': 'I (2024–н.в.)', 'L7': 'I (2023–н.в.)', 'L8': 'I (2022–н.в.)', 'L9': 'I (2022–н.в.)' },
+    'Mazda': { '3': 'I BK (2003–2009), II BL (2008–2013), III BM/BN (2013–2019), IV BP (2018–н.в.)', '6': 'I GG (2002–2008), II GH (2007–2012), III GJ (2012–2024)', 'CX-5': 'I KE (2011–2017), II KF (2016–н.в.)', 'CX-9': 'I TB (2006–2015), II TC (2016–2023)' },
+    'Mercedes-Benz': { 'C-Класс': 'II W203 (2000–2007), III W204 (2007–2015), IV W205 (2014–2021), V W206 (2021–н.в.)', 'E-Класс': 'III W211 (2002–2009), IV W212 (2009–2016), V W213 (2016–2023), VI W214 (2023–н.в.)', 'GLC': 'I X253 (2015–2022), II X254 (2022–н.в.)', 'GLE': 'I W166 (2015–2018), II V167 (2018–н.в.)', 'S-Класс': 'IV W220 (1998–2005), V W221 (2005–2013), VI W222 (2013–2020), VII W223 (2020–н.в.)', 'Sprinter': 'II W906 (2006–2018), III W907 (2018–н.в.)' },
+    'Mitsubishi': { 'ASX': 'I (2010–2022)', 'L200': 'IV (2005–2015), V (2014–2023)', 'Lancer': 'IX CS (2000–2010), X CY (2007–2017)', 'Outlander': 'I (2001–2008), II XL (2005–2013), III (2012–2022), IV (2021–н.в.)', 'Pajero': 'III (1999–2006), IV (2006–2021)', 'Pajero Sport': 'II (2008–2015), III (2015–н.в.)' },
+    'Nissan': { 'Almera': 'N16 (2000–2006), Classic B10 (2006–2013), G15 (2012–2018)', 'Juke': 'F15 (2010–2019), F16 (2019–н.в.)', 'Murano': 'Z50 (2002–2007), Z51 (2007–2015), Z52 (2014–2024)', 'Note': 'E11 (2005–2013), E12 (2012–2020)', 'Pathfinder': 'R51 (2004–2014), R52 (2012–2021)', 'Patrol': 'Y61 (1997–2024), Y62 (2010–2024)', 'Qashqai': 'J10 (2006–2013), J11 (2013–2021), J12 (2021–н.в.)', 'Teana': 'J31 (2003–2008), J32 (2008–2014), L33 (2013–2020)', 'X-Trail': 'T30 (2000–2007), T31 (2007–2015), T32 (2013–2022), T33 (2021–н.в.)' },
+    'Omoda': { 'C5': 'I (2022–н.в.)', 'S5': 'I (2023–н.в.)' },
+    'Renault': { 'Arkana': 'I (2019–2022)', 'Duster': 'I (2009–2021), II (2017–н.в.)', 'Kaptur': 'I (2016–2022)', 'Logan': 'I (2004–2015), II (2012–2022)', 'Megane': 'II (2002–2009), III (2008–2016)', 'Sandero': 'I (2007–2014), II (2012–2022)' },
+    'Skoda': { 'Karoq': 'I (2017–н.в.)', 'Kodiaq': 'I (2016–2024)', 'Octavia': 'I A4 (1996–2010), II A5 (2004–2013), III A7 (2013–2020), IV A8 (2019–н.в.)', 'Rapid': 'I NH (2012–2020), II (2020–2022)', 'Superb': 'II B6 (2008–2015), III B8 (2015–2023)', 'Yeti': 'I (2009–2018)' },
+    'Subaru': { 'Forester': 'II SG (2002–2008), III SH (2007–2013), IV SJ (2012–2018), V SK (2018–2024)', 'Impreza': 'II GD (2000–2007), III GE (2007–2011), IV GJ (2011–2016)', 'Legacy': 'IV BL/BP (2003–2009), V BM/BR (2009–2014)', 'Outback': 'III BP (2003–2009), IV BR (2009–2014), V BS (2014–2020)', 'XV': 'I GP (2011–2017), II GT (2017–2023)' },
+    'Toyota': { 'Alphard': 'I H10 (2002–2008), II H20 (2008–2015), III H30 (2015–2023)', 'Avensis': 'II T250 (2003–2008), III T270 (2008–2018)', 'Camry': 'XV30 (2001–2006), XV40 (2006–2011), XV50 (2011–2018), XV70 (2017–2024)', 'Corolla': 'E120 (2000–2007), E140/E150 (2006–2013), E160 (2012–2019), E210 (2018–н.в.)', 'Harrier': 'XU10 (1997–2003), XU30 (2003–2013), XU60 (2013–2020)', 'Highlander': 'XU20 (2000–2007), XU40 (2007–2013), XU50 (2013–2019)', 'Land Cruiser': '100 (1998–2007), 200 (2007–2021), 300 (2021–н.в.)', 'Land Cruiser Prado': '120 (2002–2009), 150 (2009–2023)', 'Prius': 'XW20 (2003–2009), XW30 (2009–2015), XW50 (2015–2022)', 'RAV4': 'II XA20 (2000–2005), III XA30 (2005–2013), IV XA40 (2012–2019), V XA50 (2018–н.в.)', 'Vitz / Yaris': 'XP10 (1999–2005), XP90 (2005–2010), XP130 (2010–2020)' },
+    'Volkswagen': { 'Golf': 'V (2003–2009), VI (2008–2013), VII (2012–2020)', 'Jetta': 'V (2005–2011), VI (2010–2018), VII (2018–н.в.)', 'Passat': 'B6 (2005–2010), B7 (2010–2015), B8 (2014–2023)', 'Polo': 'IV (2001–2009), V (2009–2020), VI Лифтбек (2017–н.в.)', 'Tiguan': 'I (2007–2017), II (2016–2024)', 'Touareg': 'I (2002–2010), II (2010–2018), III (2018–н.в.)' },
+    'Volvo': { 'S60': 'I (2000–2009), II (2010–2018), III (2018–н.в.)', 'XC60': 'I (2008–2017), II (2017–н.в.)', 'XC90': 'I (2002–2014), II (2014–2024)' },
+    'Zeekr': { '001': 'I (2021–2024), I рестайлинг (2024–н.в.)', '007': 'I (2023–н.в.)', '009': 'I (2022–н.в.)', 'X': 'I (2023–н.в.)' },
+    'ГАЗ': { 'Волга (3110 / 31105)': 'I (1981–2009)', 'Газель (Бизнес / Next)': 'I–III (1994–н.в.)' },
+    'Москвич': { '3 / 3e': 'I (2022–н.в.)', '6': 'I (2023–н.в.)' },
+    'УАЗ': { 'Hunter': 'I (2003–н.в.)', 'Patriot': 'I (2005–2014), I рестайлинг (2014–н.в.)', 'Буханка (452 / 2206)': 'I (1965–н.в.)' }
+  };
+  var crossPartsCatalog = new Array(
+    { sku: '43512-33140', name: 'Диск тормозной передний (вентилируемый)', brand: 'ADVICS (Япония)', price: 4850, seller: 'JapanParts Online', district: 'Доставка по РФ', fits: new Array('Toyota Camry', 'Lexus ES', 'Toyota RAV4', 'Lexus NX'), note: 'Взаимозаменяемы по ступице 296 мм между Camry V40/V50, Lexus ES и RAV4.' },
+    { sku: '04465-33471', name: 'Колодки тормозные передние (комплект)', brand: 'NIBK (Япония)', price: 2690, seller: 'АвтоЛидер', district: 'Доставка по РФ', fits: new Array('Toyota Camry', 'Lexus ES', 'Toyota RAV4', 'Lexus RX'), note: 'Одинаковый суппорт: подходят от Camry на Lexus ES и RAV4.' },
+    { sku: '90915-YZZD2', name: 'Фильтр масляный двигателя OEM', brand: 'Toyota / Lexus OEM', price: 890, seller: 'JapanParts Online', district: 'Доставка по РФ', fits: new Array('Toyota Camry', 'Toyota Land Cruiser Prado', 'Lexus GX', 'Lexus RX', 'Toyota Harrier'), note: 'Подходит на бензиновые моторы Toyota и Lexus.' },
+    { sku: '51712-0U000', name: 'Диск тормозной передний (платформа Hyundai/Kia)', brand: 'Brembo', price: 3450, seller: 'КореяАвто', district: 'Доставка по РФ', fits: new Array('Kia Rio', 'Hyundai Solaris', 'Hyundai Creta', 'Kia Ceed'), note: 'Единая платформа: диски от Solaris 100% подходят на Kia Rio 3/4.' },
+    { sku: '54830-0U000', name: 'Стойка стабилизатора переднего', brand: 'CTR', price: 1150, seller: 'КореяАвто', district: 'Доставка по РФ', fits: new Array('Kia Rio', 'Hyundai Solaris', 'Hyundai Elantra', 'Kia Cerato'), note: 'Одинаковая длина и резьба: подходит на Solaris, Rio, Elantra и Cerato.' },
+    { sku: '26300-35505', name: 'Фильтр масляный (единый стандарт Korea/Japan)', brand: 'Mobis OEM', price: 690, seller: 'КореяАвто', district: 'Доставка по РФ', fits: new Array('Kia Rio', 'Hyundai Solaris', 'Hyundai Creta', 'Kia Sportage', 'Hyundai Tucson', 'Mitsubishi Lancer', 'Mitsubishi Outlander', 'Mazda 3', 'Mazda 6'), note: 'Резьба M20x1.5: подходит на моторы Kia, Hyundai, Mitsubishi и Mazda.' },
+    { sku: '40202-JG01A', name: 'Ступица передняя в сборе с подшипником ABS', brand: 'NTN-SNR (Япония)', price: 6400, seller: 'АвтоСклад Про', district: 'Доставка по РФ', fits: new Array('Nissan X-Trail', 'Nissan Qashqai', 'Nissan Teana', 'Nissan Juke'), note: 'Общая платформа Nissan: ступица от X-Trail T31/T32 подходит на Qashqai и Teana.' },
+    { sku: '7700274177', name: 'Шаровая / Наконечник / Фильтр (платформа B0)', brand: 'Renault / LADA OEM', price: 590, seller: 'Лада-Деталь', district: 'Доставка по РФ', fits: new Array('LADA (ВАЗ) Largus', 'LADA (ВАЗ) Vesta', 'LADA (ВАЗ) XRAY', 'Renault Logan', 'Renault Sandero', 'Renault Duster', 'Nissan Almera'), note: 'Единая платформа B0: ходовая от Renault Logan/Duster подходит на LADA Largus, XRAY и Nissan Almera G15.' },
+    { sku: '6R0407151F', name: 'Рычаг передней подвески / Сайлентблоки VAG', brand: 'Lemforder', price: 4100, seller: 'VAG-Маркет', district: 'Доставка по РФ', fits: new Array('Volkswagen Polo', 'Skoda Rapid', 'Skoda Octavia', 'Audi A3'), note: 'Платформа PQ25/MQB: детали подвески от VW Polo подходят на Skoda Rapid.' },
+    { sku: '4605A486', name: 'Колодки тормозные передние (платформа GS)', brand: 'Akebono', price: 1850, seller: 'JapanParts Online', district: 'Доставка по РФ', fits: new Array('Mitsubishi Outlander', 'Mitsubishi ASX', 'Mitsubishi Lancer'), note: 'Запчасти от Outlander XL подходят на ASX и Lancer X.' },
+    { sku: '20206-AJ000', name: 'Шаровая опора / Стойка стабилизатора Subaru', brand: 'Subaru OEM', price: 1650, seller: 'Субару-Центр', district: 'Доставка по РФ', fits: new Array('Subaru Forester', 'Subaru Impreza', 'Subaru Outback', 'Subaru Legacy'), note: 'Унифицированная подвеска Subaru для всего модельного ряда.' }
+  );
+
+  var GOOGLE_CLIENT_ID = localStorage.getItem('ap_google_client_id') || '';
+
+  var state = {
+    role: 'buyer',
+    tab: 'create',
+    selectedRequestId: null,
+    activeChat: null,
+    selectedBrand: 'Toyota',
+    selectedModel: 'Camry',
+    lang: localStorage.getItem('ap_lang') || 'ru',
+    theme: localStorage.getItem('ap_theme') || 'light',
+    sound: localStorage.getItem('ap_sound') !== 'off',
+    user: JSON.parse(localStorage.getItem('ap_real_user') || 'null'),
+    garage: JSON.parse(localStorage.getItem('ap_my_garage') || '[]'),
+    roomCode: localStorage.getItem('ap_room_v17') || 'AUTO-RU',
+    sortCheap: false,
+    crossQuery: '',
+    tempPhoto: '',
+    requests: new Array()
+  };
+
+  function tr(key) {
+    return (i18n[state.lang] && i18n[state.lang][key]) ? i18n[state.lang][key] : key;
+  }
+
+  function playBeep() {
+    if (!state.sound) return;
+    try {
+      var ctx = new (window.AudioContext || window.webkitAudioContext)();
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = 880;
+      gain.gain.setValueAtTime(0.12, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.25);
+    } catch (e) {}
+  }
+
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined && text !== null) node.textContent = text;
+    return node;
+  }
+
+  function showToast(msg) {
+    var t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.style.display = 'block';
+    setTimeout(function() { t.style.display = 'none'; }, 3000);
+  }
+  function findCompatibleParts(brand, model) {
+    var searchKey = (brand + ' ' + model).toLowerCase();
+    return crossPartsCatalog.filter(function(part) {
+      return part.fits.some(function(carStr) {
+        var cLow = carStr.toLowerCase();
+        return cLow.indexOf(searchKey) !== -1 || searchKey.indexOf(cLow) !== -1;
+      });
+    });
+  }
+
+  function compressImage(file, callback) {
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var img = new Image();
+      img.onload = function() {
+        var canvas = document.createElement('canvas');
+        var maxW = 550;
+        var scale = (img.width > maxW) ? (maxW / img.width) : 1;
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        callback(canvas.toDataURL('image/jpeg', 0.65));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  var SYNC_TOPIC = 'ap_autoparts_v17_';
+
+  function loadStorage() {
+    if (state.theme === 'dark') document.body.classList.add('dark-theme');
+    var customCars = localStorage.getItem('ap_custom_cars_v17');
+    if (customCars) fullCarsDB = JSON.parse(customCars);
+    var local = localStorage.getItem('ap_reqs_v17_' + state.roomCode);
+    if (local) state.requests = JSON.parse(local);
+    pullFromCloud();
+  }
+
+  function saveStorage() {
+    localStorage.setItem('ap_reqs_v17_' + state.roomCode, JSON.stringify(state.requests));
+    var topicUrl = new Array('https://ntfy.sh', SYNC_TOPIC + encodeURIComponent(state.roomCode)).join('/');
+    fetch(topicUrl, { method: 'POST', body: JSON.stringify(state.requests) })
+      .then(function() {
+        var dot = document.getElementById('netDot');
+        if (dot) dot.style.background = '#4bb34b';
+      })
+      .catch(function() {
+        var dot = document.getElementById('netDot');
+        if (dot) dot.style.background = '#ffa000';
+      });
+  }
+
+  function pullFromCloud() {
+    var pollUrl = new Array('https://ntfy.sh', SYNC_TOPIC + encodeURIComponent(state.roomCode), 'json?poll=1&since=10m').join('/');
+    fetch(pollUrl)
+      .then(function(res) { return res.ok ? res.text() : ''; })
+      .then(function(rawText) {
+        var dot = document.getElementById('netDot');
+        if (dot) dot.style.background = '#4bb34b';
+        if (!rawText) return;
+        var lines = rawText.trim().split('\n');
+        var lastLine = JSON.parse(lines.at(-1));
+        if (lastLine && lastLine.message) {
+          var cloudReqs = JSON.parse(lastLine.message);
+          if (Array.isArray(cloudReqs) && JSON.stringify(cloudReqs) !== JSON.stringify(state.requests)) {
+            state.requests = cloudReqs;
+            localStorage.setItem('ap_reqs_v17_' + state.roomCode, JSON.stringify(state.requests));
+            playBeep();
+            render();
+          }
+        }
+      })
+      .catch(function() {});
+  }
+
+  function saveCarToGarage(brand, model, gen, vin) {
+    var exists = state.garage.some(function(g) { return g.brand === brand && g.model === model && g.vin === vin; });
+    if (exists) { showToast('Авто уже в гараже'); return; }
+    state.garage.push({ brand: brand, model: model, gen: gen, vin: vin || '' });
+    localStorage.setItem('ap_my_garage', JSON.stringify(state.garage));
+    showToast('⭐ Сохранено в Мой Гараж!');
+    render();
+  }
+
+  function removeFromGarage(idx) {
+    state.garage.splice(idx, 1);
+    localStorage.setItem('ap_my_garage', JSON.stringify(state.garage));
+    render();
+  }
+
+  function decodeJwtResponse(token) {
+    var base64Url = token.split('.').at(1);
+    var base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    var jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+      return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+    }).join(''));
+    return JSON.parse(jsonPayload);
+  }
+
+  function handleGoogleCredential(response) {
+    var payload = decodeJwtResponse(response.credential);
+    state.user = {
+      name: payload.name, email: payload.email,
+      picture: payload.picture || '', avatar: payload.name.charAt(0).toUpperCase(),
+      provider: 'Google'
+    };
+    localStorage.setItem('ap_real_user', JSON.stringify(state.user));
+    showToast('✅ Google: ' + payload.name);
+    render();
+  }
+
+  function setupGoogleClientId() {
+    var id = prompt('Google OAuth Client ID (из https://google.com):', GOOGLE_CLIENT_ID);
+    if (id && id.trim()) {
+      GOOGLE_CLIENT_ID = id.trim();
+      localStorage.setItem('ap_google_client_id', GOOGLE_CLIENT_ID);
+      render();
+    }
+  }
+
+  function loginWithCloudAccount(e) {
+    e.preventDefault();
+    var name = document.getElementById('accNameInp').value.trim();
+    var email = document.getElementById('accEmailInp').value.trim().toLowerCase();
+    if (!name || !email) return;
+    state.user = { name: name, email: email, picture: '', avatar: name.charAt(0).toUpperCase(), provider: 'Cloud ID' };
+    localStorage.setItem('ap_real_user', JSON.stringify(state.user));
+    showToast('✅ ' + name);
+    render();
+  }
+
+  function signOutAccount() {
+    state.user = null;
+    localStorage.removeItem('ap_real_user');
+    if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
+    render();
+  }
+  function setTheme(theme) {
+    state.theme = theme;
+    localStorage.setItem('ap_theme', theme);
+    document.body.classList.toggle('dark-theme', theme === 'dark');
+    render();
+  }
+
+  function setLang(lang) {
+    state.lang = lang;
+    localStorage.setItem('ap_lang', lang);
+    render();
+  }
+
+  function toggleSound() {
+    state.sound = !state.sound;
+    localStorage.setItem('ap_sound', state.sound ? 'on' : 'off');
+    if (state.sound) playBeep();
+    render();
+  }
+
+  function importCSVFile(file) {
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var lines = e.target.result.split(/\r?\n/);
+      var added = 0;
+      lines.forEach(function(line) {
+        var clean = line.replace(/^,/, '').trim();
+        if (!clean) return;
+        var match = clean.match(/^([^,]+),([^,]+),"?([^"]+)"?$/);
+        if (match) {
+          var brand = match.at(1).trim();
+          var model = match.at(2).trim();
+          var gen = match.at(3).trim();
+          if (!fullCarsDB[brand]) fullCarsDB[brand] = {};
+          fullCarsDB[brand][model] = gen;
+          added++;
+        }
+      });
+      if (added > 0) {
+        localStorage.setItem('ap_custom_cars_v17', JSON.stringify(fullCarsDB));
+        showToast('✅ CSV: +' + added);
+        render();
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function switchOnlineChannel() {
+    var code = prompt('Код канала / Channel code:', state.roomCode);
+    if (code && code.trim()) {
+      state.roomCode = code.trim().toUpperCase();
+      localStorage.setItem('ap_room_v17', state.roomCode);
+      state.requests = new Array();
+      loadStorage();
+      render();
+    }
+  }
+
+  function setRole(role) {
+    state.role = role;
+    state.selectedRequestId = null;
+    state.activeChat = null;
+    state.tab = (role === 'buyer') ? 'create' : 'seller_feed';
+    render();
+  }
+
+  function setTab(tab) {
+    state.tab = tab;
+    state.selectedRequestId = null;
+    state.activeChat = null;
+    render();
+  }
+
+  function render() {
+    var bBtn = document.getElementById('roleBuyer');
+    var sBtn = document.getElementById('roleSeller');
+    if (bBtn) { bBtn.textContent = tr('buyer'); bBtn.classList.toggle('active', state.role === 'buyer'); }
+    if (sBtn) { sBtn.textContent = tr('seller'); sBtn.classList.toggle('active', state.role === 'seller'); }
+
+    renderNav();
+    var root = document.getElementById('mainContent');
+    root.innerHTML = '';
+
+    if (state.activeChat) { renderChatView(root); return; }
+    if (state.tab === 'settings') { renderSettingsView(root); return; }
+
+    if (state.role === 'buyer') {
+      if (state.selectedRequestId) renderRequestDetails(root);
+      else if (state.tab === 'create') renderCreateForm(root);
+      else if (state.tab === 'requests') renderBuyerRequests(root);
+      else if (state.tab === 'cross') renderCrossCatalogView(root);
+      else if (state.tab === 'chats') renderChatsList(root);
+    } else {
+      if (state.selectedRequestId) renderSellerOfferForm(root);
+      else if (state.tab === 'seller_feed') renderSellerFeed(root);
+      else if (state.tab === 'chats') renderChatsList(root);
+    }
+  }
+
+  function renderNav() {
+    var nav = document.getElementById('bottomNav');
+    nav.innerHTML = '';
+    var unread = 0;
+    state.requests.forEach(function(r) {
+      r.offers.forEach(function(o) { if (o.unread) unread++; });
+    });
+
+    var items = state.role === 'buyer'
+      ? new Array(
+          { id: 'create', icon: '➕', label: tr('navCreate') },
+          { id: 'requests', icon: '📋', label: tr('navReqs') + ' (' + state.requests.length + ')' },
+          { id: 'cross', icon: '🔄', label: tr('navCross') },
+          { id: 'chats', icon: '💬', label: tr('navChats'), badge: unread },
+          { id: 'settings', icon: '👤', label: tr('navSettings') }
+        )
+      : new Array(
+          { id: 'seller_feed', icon: '🔥', label: tr('navFeed') + ' (' + state.requests.length + ')' },
+          { id: 'chats', icon: '💬', label: tr('navChats'), badge: unread },
+          { id: 'settings', icon: '👤', label: tr('navSettings') }
+        );
+
+    items.forEach(function(it) {
+      var btn = el('button', 'nav-item' + (state.tab === it.id ? ' active' : ''));
+      btn.appendChild(el('span', '', it.icon));
+      btn.appendChild(el('span', '', it.label));
+      if (it.badge > 0) btn.appendChild(el('span', 'unread-dot', String(it.badge)));
+      btn.onclick = function() { setTab(it.id); };
+      nav.appendChild(btn);
+    });
+  }
+
+  function renderSettingsView(root) {
+    var accCard = el('div', 'card');
+    accCard.appendChild(el('div', 'card-title', tr('accountTitle')));
+
+    if (state.user) {
+      var profRow = el('div');
+      profRow.style.display = 'flex';
+      profRow.style.alignItems = 'center';
+      profRow.style.gap = '10px';
+      profRow.style.marginBottom = '10px';
+
+      if (state.user.picture) {
+        var pic = el('img');
+        pic.src = state.user.picture;
+        pic.style.width = '40px';
+        pic.style.height = '40px';
+        pic.style.borderRadius = '50%';
+        profRow.appendChild(pic);
+      } else {
+        profRow.appendChild(el('div', 'avatar-circle', state.user.avatar));
+      }
+
+      var info = el('div');
+      info.appendChild(el('div', 'car-name', state.user.name + ' (' + state.user.provider + ')'));
+      info.appendChild(el('div', 'vin-badge', state.user.email));
+      profRow.appendChild(info);
+      accCard.appendChild(profRow);
+
+      var outBtn = el('button', 'btn btn-secondary btn-sm', tr('googleLogout'));
+      outBtn.onclick = signOutAccount;
+      accCard.appendChild(outBtn);
+    } else {
+      if (GOOGLE_CLIENT_ID) {
+        var gBox = el('div');
+        gBox.id = 'googleBtnBox';
+        gBox.style.marginBottom = '10px';
+        accCard.appendChild(gBox);
+        setTimeout(function() {
+          if (window.google && google.accounts && google.accounts.id) {
+            google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleCredential });
+            google.accounts.id.renderButton(document.getElementById('googleBtnBox'), { theme: 'outline', size: 'large', width: 260 });
+          }
+        }, 100);
+      }
+
+      var cfgGoogle = el('button', 'btn btn-secondary btn-sm', '🔑 ' + tr('googleLogin'));
+      cfgGoogle.style.marginBottom = '12px';
+      cfgGoogle.onclick = setupGoogleClientId;
+      accCard.appendChild(cfgGoogle);
+
+      var form = el('form');
+      form.onsubmit = loginWithCloudAccount;
+      var g1 = el('div', 'form-group');
+      g1.appendChild(el('label', '', 'Имя / Магазин'));
+      var i1 = el('input');
+      i1.id = 'accNameInp';
+      i1.placeholder = 'Алексей / АвтоРазбор';
+      i1.required = true;
+      g1.appendChild(i1);
+      form.appendChild(g1);
+
+      var g2 = el('div', 'form-group');
+      g2.appendChild(el('label', '', 'Email'));
+      var i2 = el('input');
+      i2.id = 'accEmailInp';
+      i2.type = 'email';
+      i2.placeholder = 'name@gmail.com';
+      i2.required = true;
+      g2.appendChild(i2);
+      form.appendChild(g2);
+
+      var sub = el('button', 'btn', tr('emailLogin'));
+      sub.type = 'submit';
+      form.appendChild(sub);
+      accCard.appendChild(form);
+    }
+    root.appendChild(accCard);
+
+    if (state.garage.length > 0) {
+      var garCard = el('div', 'card');
+      garCard.appendChild(el('div', 'card-title', tr('garageTitle')));
+      state.garage.forEach(function(car, idx) {
+        var r = el('div', 'setting-row');
+        r.appendChild(el('span', '', car.brand + ' ' + car.model + (car.vin ? ' (' + car.vin + ')' : '')));
+        var del = el('button', 'btn btn-danger btn-sm', '✕');
+        del.onclick = function() { removeFromGarage(idx); };
+        r.appendChild(del);
+        garCard.appendChild(r);
+      });
+      root.appendChild(garCard);
+    }
+
+    var setCard = el('div', 'card');
+    setCard.appendChild(el('div', 'card-title', tr('settingsTitle')));
+
+    var rTheme = el('div', 'setting-row');
+    rTheme.appendChild(el('span', '', tr('themeLbl')));
+    var tBtns = el('div');
+    var bLight = el('button', 'btn btn-secondary btn-sm', tr('themeLight'));
+    bLight.style.marginRight = '4px';
+    bLight.onclick = function() { setTheme('light'); };
+    var bDark = el('button', 'btn btn-secondary btn-sm', tr('themeDark'));
+    bDark.onclick = function() { setTheme('dark'); };
+    tBtns.appendChild(bLight);
+    tBtns.appendChild(bDark);
+    rTheme.appendChild(tBtns);
+    setCard.appendChild(rTheme);
+
+    var rLang = el('div', 'setting-row');
+    rLang.appendChild(el('span', '', tr('langLbl')));
+    var lBtns = el('div');
+    var bRu = el('button', 'btn btn-secondary btn-sm', '🇷🇺 RU');
+    bRu.style.marginRight = '4px';
+    bRu.onclick = function() { setLang('ru'); };
+    var bEn = el('button', 'btn btn-secondary btn-sm', '🇬🇧 EN');
+    bEn.onclick = function() { setLang('en'); };
+    lBtns.appendChild(bRu);
+    lBtns.appendChild(bEn);
+    rLang.appendChild(lBtns);
+    setCard.appendChild(rLang);
+
+    var rSound = el('div', 'setting-row');
+    rSound.appendChild(el('span', '', tr('soundLbl')));
+    var sBtn = el('button', 'btn btn-secondary btn-sm', state.sound ? tr('soundOn') : tr('soundOff'));
+    sBtn.onclick = toggleSound;
+    rSound.appendChild(sBtn);
+    setCard.appendChild(rSound);
+
+    var rChan = el('div', 'setting-row');
+    rChan.appendChild(el('span', '', tr('channelLbl') + ': ' + state.roomCode));
+    var cBtn = el('button', 'btn btn-secondary btn-sm', tr('changeChannel'));
+    cBtn.onclick = switchOnlineChannel;
+    rChan.appendChild(cBtn);
+    setCard.appendChild(rChan);
+
+    var rCsv = el('div', 'setting-row');
+    rCsv.style.borderBottom = 'none';
+    var csvLabel = el('label', 'btn btn-secondary btn-sm', tr('importCsv'));
+    csvLabel.style.margin = '0';
+    csvLabel.style.cursor = 'pointer';
+    var csvInp = el('input');
+    csvInp.type = 'file';
+    csvInp.accept = '.csv,.txt';
+    csvInp.style.display = 'none';
+    csvInp.onchange = function() { if (this.files.item(0)) importCSVFile(this.files.item(0)); };
+    csvLabel.appendChild(csvInp);
+    rCsv.appendChild(csvLabel);
+    setCard.appendChild(rCsv);
+    root.appendChild(setCard);
+}
+ function renderCreateForm(root) {
+    var brands = Object.keys(fullCarsDB).sort();
+    if (!fullCarsDB[state.selectedBrand]) state.selectedBrand = brands.at(0);
+    var modelsObj = fullCarsDB[state.selectedBrand];
+    var models = Object.keys(modelsObj);
+    if (!modelsObj[state.selectedModel]) state.selectedModel = models.at(0);
+
+    if (state.garage.length > 0) {
+      var gCard = el('div', 'card');
+      gCard.style.padding = '10px 14px';
+      var gLbl = el('div', '', tr('garageTitle'));
+      gLbl.style.fontSize = '12px';
+      gLbl.style.fontWeight = '700';
+      gLbl.style.marginBottom = '6px';
+      gCard.appendChild(gLbl);
+
+      state.garage.forEach(function(car) {
+        var chip = el('span', 'garage-chip', '🚗 ' + car.brand + ' ' + car.model);
+        chip.onclick = function() {
+          state.selectedBrand = car.brand;
+          state.selectedModel = car.model;
+          render();
+          setTimeout(function() {
+            var vinField = document.getElementById('reqVinField');
+            if (vinField && car.vin) vinField.value = car.vin;
+          }, 20);
+        };
+        gCard.appendChild(chip);
+      });
+      root.appendChild(gCard);
+    }
+
+    var card = el('div', 'card');
+    var hdr = el('div', 'card-title');
+    hdr.appendChild(el('span', '', tr('createTitle')));
+    var saveG = el('button', 'btn btn-secondary btn-sm', tr('saveGarageBtn'));
+    saveG.type = 'button';
+    hdr.appendChild(saveG);
+    card.appendChild(hdr);
+
+    var form = el('form');
+    var row1 = el('div', 'row-2');
+
+    var gBrand = el('div', 'form-group');
+    gBrand.appendChild(el('label', '', tr('brandLbl')));
+    var sBrand = el('select');
+    brands.forEach(function(b) {
+      var opt = el('option', '', b);
+      opt.value = b;
+      if (b === state.selectedBrand) opt.selected = true;
+      sBrand.appendChild(opt);
+    });
+    sBrand.onchange = function() {
+      state.selectedBrand = this.value;
+      state.selectedModel = Object.keys(fullCarsDB[this.value]).at(0);
+      render();
+    };
+    gBrand.appendChild(sBrand);
+
+    var gModel = el('div', 'form-group');
+    gModel.appendChild(el('label', '', tr('modelLbl')));
+    var sModel = el('select');
+    models.forEach(function(m) {
+      var opt = el('option', '', m);
+      opt.value = m;
+      if (m === state.selectedModel) opt.selected = true;
+      sModel.appendChild(opt);
+    });
+    sModel.onchange = function() { state.selectedModel = this.value; render(); };
+    gModel.appendChild(sModel);
+
+    row1.appendChild(gBrand);
+    row1.appendChild(gModel);
+    form.appendChild(row1);
+
+    var gGen = el('div', 'form-group');
+    gGen.appendChild(el('label', '', tr('genLbl')));
+    var sGen = el('select');
+    var genText = modelsObj[state.selectedModel] || 'Standard';
+    genText.split('), ').forEach(function(part, idx, arr) {
+      var labelTxt = (idx < arr.length - 1) ? part + ')' : part;
+      var optG = el('option', '', labelTxt);
+      optG.value = labelTxt;
+      sGen.appendChild(optG);
+    });
+    gGen.appendChild(sGen);
+    form.appendChild(gGen);
+
+    var gParts = el('div', 'form-group');
+    gParts.appendChild(el('label', '', tr('partsLbl')));
+    var tParts = el('textarea');
+    tParts.rows = 3;
+    tParts.placeholder = tr('partsPh');
+    tParts.required = true;
+    gParts.appendChild(tParts);
+    form.appendChild(gParts);
+
+    var compList = findCompatibleParts(state.selectedBrand, state.selectedModel);
+    if (compList.length > 0) {
+      var crossBox = el('div', 'cross-box');
+      var cHead = el('div', '', tr('crossHint'));
+      cHead.style.fontWeight = '700';
+      cHead.style.color = 'var(--primary)';
+      cHead.style.marginBottom = '4px';
+      crossBox.appendChild(cHead);
+
+      compList.forEach(function(cp) {
+        var others = cp.fits.filter(function(f) { return f.toLowerCase().indexOf(state.selectedModel.toLowerCase()) === -1; });
+        var tagBtn = el('span', 'cross-tag', '+ ' + cp.name + ' (' + (others.slice(0, 2).join(', ') || 'OEM') + ')');
+        tagBtn.onclick = function() {
+          var line = cp.name + ' [' + cp.sku + ', fits: ' + cp.fits.join(' / ') + ']';
+          tParts.value = tParts.value ? (tParts.value + '\n' + line) : line;
+          showToast('✓');
+        };
+        crossBox.appendChild(tagBtn);
+      });
+      form.appendChild(crossBox);
+    }
+
+    var row2 = el('div', 'row-2');
+    var gVin = el('div', 'form-group');
+    gVin.appendChild(el('label', '', tr('vinLbl')));
+    var iVin = el('input');
+    iVin.id = 'reqVinField';
+    iVin.placeholder = '17 chars';
+    iVin.maxLength = 17;
+    gVin.appendChild(iVin);
+
+    var gDist = el('div', 'form-group');
+    gDist.appendChild(el('label', '', tr('distLbl')));
+    var iDist = el('input');
+    iDist.setAttribute('list', 'citiesList');
+    iDist.placeholder = state.lang === 'ru' ? 'Любой город / регион...' : 'Any city / region...';
+    iDist.value = localStorage.getItem('ap_last_city') || '';
+
+    var dl = el('datalist');
+    dl.id = 'citiesList';
+    new Array(
+      'Вся Россия (Доставка ТК)', 'Москва', 'Санкт-Петербург', 'Новосибирск',
+      'Екатеринбург', 'Казань', 'Красноярск', 'Нижний Новгород', 'Челябинск',
+      'Самара', 'Омск', 'Ростов-на-Дону', 'Уфа', 'Пермь', 'Воронеж', 'Волгоград',
+      'Краснодар', 'Иркутск', 'Владивосток', 'Хабаровск', 'Тюмень', 'Барнаул'
+    ).forEach(function(city) {
+      var optC = el('option');
+      optC.value = city;
+      dl.appendChild(optC);
+    });
+    gDist.appendChild(iDist);
+    gDist.appendChild(dl);
+
+    row2.appendChild(gVin);
+    row2.appendChild(gDist);
+    form.appendChild(row2);
+
+    saveG.onclick = function() {
+      saveCarToGarage(state.selectedBrand, state.selectedModel, sGen.value, iVin.value.trim().toUpperCase());
+    };
+
+    var gPhoto = el('div', 'form-group');
+    gPhoto.appendChild(el('label', '', tr('photoLbl')));
+    var iPhoto = el('input');
+    iPhoto.type = 'file';
+    iPhoto.accept = 'image/*';
+    var prevImg = el('img', 'photo-preview');
+    prevImg.style.display = 'none';
+    iPhoto.onchange = function() {
+      if (this.files && this.files.item(0)) {
+        compressImage(this.files.item(0), function(dataUrl) {
+          state.tempPhoto = dataUrl;
+          prevImg.src = dataUrl;
+          prevImg.style.display = 'block';
+        });
+      }
+    };
+    gPhoto.appendChild(iPhoto);
+    gPhoto.appendChild(prevImg);
+    form.appendChild(gPhoto);
+
+    var subBtn = el('button', 'btn', tr('sendBtn'));
+    subBtn.type = 'submit';
+    form.appendChild(subBtn);
+
+    form.onsubmit = function(e) {
+      e.preventDefault();
+      var cityVal = iDist.value.trim();
+      if (cityVal) localStorage.setItem('ap_last_city', cityVal);
+      var req = {
+        id: 'req_' + Date.now(),
+        author: state.user ? state.user.name : tr('buyer'),
+        car: state.selectedBrand + ' ' + state.selectedModel + ' • ' + sGen.value,
+        vin: iVin.value.trim().toUpperCase() || 'VIN -',
+        district: cityVal || (state.lang === 'ru' ? 'Любой регион' : 'Any region'),
+        parts: tParts.value.trim(),
+        photo: state.tempPhoto,
+        status: 'active',
+        createdAt: new Date().toLocaleTimeString().slice(0, 5),
+        selectedOfferId: null,
+        rated: 0,
+        offers: new Array()
+      };
+      state.tempPhoto = '';
+      state.requests.unshift(req);
+      saveStorage();
+      state.tab = 'requests';
+      state.selectedRequestId = req.id;
+      render();
+    };
+
+    card.appendChild(form);
+    root.appendChild(card);
+  }  function renderCrossCatalogView(root) {
+    var searchCard = el('div', 'card');
+    searchCard.appendChild(el('div', 'card-title', tr('crossTitle')));
+    var qInp = el('input');
+    qInp.placeholder = tr('crossPh');
+    qInp.value = state.crossQuery;
+    qInp.oninput = function() { state.crossQuery = this.value; render(); };
+    searchCard.appendChild(qInp);
+    root.appendChild(searchCard);
+
+    var q = state.crossQuery.toLowerCase();
+    var filtered = crossPartsCatalog.filter(function(item) {
+      if (!q) return true;
+      var inName = item.name.toLowerCase().indexOf(q) !== -1 || item.sku.toLowerCase().indexOf(q) !== -1;
+      var inFits = item.fits.some(function(f) { return f.toLowerCase().indexOf(q) !== -1; });
+      return inName || inFits;
+    });
+
+    filtered.forEach(function(item) {
+      var ic = el('div', 'card');
+      var top = el('div', 'req-header');
+      var left = el('div');
+      left.appendChild(el('div', 'car-name', item.name));
+      left.appendChild(el('div', 'vin-badge', 'SKU: ' + item.sku + ' • ' + item.brand));
+      top.appendChild(left);
+      top.appendChild(el('div', 'offer-price', item.price.toLocaleString('ru-RU') + ' ₽'));
+      ic.appendChild(top);
+
+      var fitsBox = el('div', 'cross-box');
+      fitsBox.style.marginTop = '8px';
+      var fTitle = el('div', '', tr('fitsTitle'));
+      fTitle.style.fontWeight = '700';
+      fTitle.style.marginBottom = '4px';
+      fitsBox.appendChild(fTitle);
+
+      item.fits.forEach(function(carName) { fitsBox.appendChild(el('span', 'tag', carName)); });
+      var noteDiv = el('div', '', item.note);
+      noteDiv.style.marginTop = '6px';
+      fitsBox.appendChild(noteDiv);
+      ic.appendChild(fitsBox);
+
+      var bot = el('div', 'req-meta');
+      bot.appendChild(el('span', '', item.seller + ' (' + item.district + ')'));
+      var reqBtn = el('button', 'btn btn-sm', tr('toReqBtn'));
+      reqBtn.onclick = function() { state.tab = 'create'; render(); };
+      bot.appendChild(reqBtn);
+      ic.appendChild(bot);
+      root.appendChild(ic);
+    });
+  }
+
+  function renderBuyerRequests(root) {
+    if (!state.requests.length) {
+      var empty = el('div', 'card', tr('noReqs'));
+      empty.style.textAlign = 'center';
+      root.appendChild(empty);
+      return;
+    }
+
+    state.requests.forEach(function(req) {
+      var card = el('div', 'card');
+      card.style.cursor = 'pointer';
+      card.onclick = function() { state.selectedRequestId = req.id; render(); };
+
+      var hdr = el('div', 'req-header');
+      var left = el('div');
+      left.appendChild(el('div', 'car-name', req.car));
+      left.appendChild(el('div', 'vin-badge', req.vin + ' • 👤 ' + (req.author || 'User')));
+      hdr.appendChild(left);
+      hdr.appendChild(el('span', 'status-badge ' + (req.status === 'active' ? 'status-active' : 'status-closed'), req.status === 'active' ? tr('statusActive') : tr('statusClosed')));
+      card.appendChild(hdr);
+      card.appendChild(el('div', 'parts-list', req.parts));
+
+      if (req.photo) {
+        var img = el('img', 'photo-preview');
+        img.src = req.photo;
+        card.appendChild(img);
+      }
+
+      var meta = el('div', 'req-meta');
+      meta.appendChild(el('span', '', req.district + ' • ' + req.createdAt));
+      meta.appendChild(el('span', '', 'Offers: ' + req.offers.length + ' →'));
+      card.appendChild(meta);
+      root.appendChild(card);
+    });
+  }
+
+  function renderRequestDetails(root) {
+    var reqIdx = state.requests.findIndex(function(r) { return r.id === state.selectedRequestId; });
+    if (reqIdx === -1) return;
+    var req = state.requests.at(reqIdx);
+
+    var topRow = el('div');
+    topRow.style.display = 'flex';
+    topRow.style.justifyContent = 'space-between';
+    topRow.style.marginBottom = '8px';
+
+    var back = el('button', 'back-link', tr('backBtn'));
+    back.onclick = function() { state.selectedRequestId = null; render(); };
+    topRow.appendChild(back);
+
+    var delBtn = el('button', 'btn btn-danger btn-sm', tr('delReqBtn'));
+    delBtn.onclick = function() {
+      state.requests.splice(reqIdx, 1);
+      saveStorage();
+      state.selectedRequestId = null;
+      render();
+    };
+    topRow.appendChild(delBtn);
+    root.appendChild(topRow);
+
+    var info = el('div', 'card');
+    info.appendChild(el('div', 'car-name', req.car));
+    info.appendChild(el('div', 'vin-badge', req.vin));
+    info.appendChild(el('div', 'parts-list', req.parts));
+    if (req.photo) {
+      var img = el('img', 'photo-preview');
+      img.src = req.photo;
+      info.appendChild(img);
+    }
+    root.appendChild(info);
+
+    if (req.status === 'closed') {
+      var rCard = el('div', 'card');
+      if (!req.rated) {
+        rCard.appendChild(el('div', '', tr('rateTitle')));
+        for (var s = 1; s <= 5; s++) {
+          (function(val) {
+            var sb = el('button', 'btn btn-secondary btn-sm', val + ' ★');
+            sb.style.marginRight = '5px';
+            sb.style.marginTop = '6px';
+            sb.onclick = function() { req.rated = val; saveStorage(); render(); };
+            rCard.appendChild(sb);
+          })(s);
+        }
+      } else {
+        rCard.textContent = tr('ratedDone') + ' ' + req.rated + ' / 5 ★';
+      }
+      root.appendChild(rCard);
+    }
+
+    if (!req.offers.length) {
+      var wait = el('div', 'card', tr('waitOffers'));
+      wait.style.textAlign = 'center';
+      root.appendChild(wait);
+      return;
+    }
+
+    var sortBtn = el('button', 'btn btn-secondary btn-sm', '⇅ ' + tr('sortCheap'));
+    sortBtn.style.marginBottom = '10px';
+    sortBtn.onclick = function() { state.sortCheap = !state.sortCheap; render(); };
+    root.appendChild(sortBtn);
+
+    var list = req.offers.slice();
+    if (state.sortCheap) list.sort(function(a, b) { return a.price - b.price; });
+
+    list.forEach(function(offer) {
+      var win = req.selectedOfferId === offer.id;
+      var oc = el('div', 'offer-card' + (win ? ' selected' : ''));
+      var si = el('div', 'req-header');
+      var sl = el('div');
+      sl.appendChild(el('div', 'car-name', offer.sellerName));
+      sl.appendChild(el('span', 'tag', offer.shopType + ' • ' + offer.district));
+      if (offer.address) sl.appendChild(el('span', 'tag', '📍 ' + offer.address));
+      si.appendChild(sl);
+      si.appendChild(el('div', 'offer-price', offer.price.toLocaleString('ru-RU') + ' ₽'));
+      oc.appendChild(si);
+
+      var cm = el('div', '', offer.comment);
+      cm.style.fontSize = '13px';
+      cm.style.margin = '6px 0';
+      oc.appendChild(cm);
+
+      var acts = el('div', 'offer-actions');
+      var cBtn = el('button', 'btn btn-secondary btn-sm', tr('chatBtn') + (offer.unread ? ' 🔴' : ''));
+      cBtn.style.flex = '1';
+      cBtn.onclick = function() {
+        offer.unread = false;
+        saveStorage();
+        state.activeChat = { requestId: req.id, offerId: offer.id };
+        render();
+      };
+      acts.appendChild(cBtn);
+
+      if (offer.phone) {
+        var callBtn = el('a', 'btn btn-secondary btn-sm', '📞 ' + offer.phone);
+        callBtn.href = 'tel:' + offer.phone;
+        callBtn.style.textDecoration = 'none';
+        acts.appendChild(callBtn);
+      }
+
+      if (req.status === 'active') {
+        var wBtn = el('button', 'btn btn-success btn-sm', tr('chooseBtn'));
+        wBtn.style.flex = '1';
+        wBtn.onclick = function() {
+          req.selectedOfferId = offer.id;
+          req.status = 'closed';
+          saveStorage();
+          playBeep();
+          render();
+        };
+        acts.appendChild(wBtn);
+      }
+      oc.appendChild(acts);
+      root.appendChild(oc);
+    });
+  }
+  function renderSellerFeed(root) {
+    var banner = el('div', 'card', tr('sellerBanner'));
+    banner.style.fontSize = '13px';
+    root.appendChild(banner);
+
+    if (!state.requests.length) {
+      var empty = el('div', 'card', tr('noReqs'));
+      empty.style.textAlign = 'center';
+      root.appendChild(empty);
+      return;
+    }
+
+    state.requests.forEach(function(req) {
+      var card = el('div', 'card');
+      var hdr = el('div', 'req-header');
+      var left = el('div');
+      left.appendChild(el('div', 'car-name', req.car));
+      left.appendChild(el('div', 'vin-badge', req.vin + ' • 👤 ' + (req.author || 'User')));
+      hdr.appendChild(left);
+      hdr.appendChild(el('span', 'status-badge ' + (req.status === 'active' ? 'status-active' : 'status-closed'), req.status === 'active' ? tr('statusActive') : tr('statusClosed')));
+      card.appendChild(hdr);
+      card.appendChild(el('div', 'parts-list', req.parts));
+
+      if (req.photo) {
+        var img = el('img', 'photo-preview');
+        img.src = req.photo;
+        card.appendChild(img);
+      }
+
+      var meta = el('div', 'req-meta');
+      meta.appendChild(el('span', '', req.district));
+      if (req.status === 'active') {
+        var ans = el('button', 'btn btn-sm', tr('offerBtn'));
+        ans.onclick = function() { state.selectedRequestId = req.id; render(); };
+        meta.appendChild(ans);
+      }
+      card.appendChild(meta);
+      root.appendChild(card);
+    });
+  }
+
+  function renderSellerOfferForm(root) {
+    var req = state.requests.find(function(r) { return r.id === state.selectedRequestId; });
+    if (!req) return;
+
+    var back = el('button', 'back-link', tr('backBtn'));
+    back.onclick = function() { state.selectedRequestId = null; render(); };
+    root.appendChild(back);
+
+    var card = el('div', 'card');
+    card.appendChild(el('div', 'card-title', req.car));
+    var form = el('form');
+
+    var gName = el('div', 'form-group');
+    gName.appendChild(el('label', '', 'Магазин / Разборка'));
+    var iName = el('input');
+    iName.value = state.user ? state.user.name : 'АвтоМагазин / Разборка';
+    iName.required = true;
+    gName.appendChild(iName);
+    form.appendChild(gName);
+
+    var row = el('div', 'row-2');
+    var gPrice = el('div', 'form-group');
+    gPrice.appendChild(el('label', '', 'Цена (₽) *'));
+    var iPrice = el('input');
+    iPrice.type = 'number';
+    iPrice.placeholder = '4500';
+    iPrice.required = true;
+    gPrice.appendChild(iPrice);
+
+    var gType = el('div', 'form-group');
+    gType.appendChild(el('label', '', 'Тип детали'));
+    var sType = el('select');
+    new Array('Новая OEM/Аналог', 'Контракт / Б/У', 'Кросс-аналог').forEach(function(t) {
+      var o = el('option', '', t);
+      o.value = t;
+      sType.appendChild(o);
+    });
+    gType.appendChild(sType);
+    row.appendChild(gPrice);
+    row.appendChild(gType);
+    form.appendChild(row);
+
+    var row2 = el('div', 'row-2');
+    var gAddr = el('div', 'form-group');
+    gAddr.appendChild(el('label', '', 'Город и адрес склада'));
+    var iAddr = el('input');
+    iAddr.placeholder = 'г. Москва, ул. Ленина, 10';
+    gAddr.appendChild(iAddr);
+
+    var gPhone = el('div', 'form-group');
+    gPhone.appendChild(el('label', '', 'Телефон'));
+    var iPhone = el('input');
+    iPhone.placeholder = '+7 (900) 000-00-00';
+    gPhone.appendChild(iPhone);
+    row2.appendChild(gAddr);
+    row2.appendChild(gPhone);
+    form.appendChild(row2);
+
+    var gComm = el('div', 'form-group');
+    gComm.appendChild(el('label', '', 'Комментарий'));
+    var tComm = el('textarea');
+    tComm.rows = 2;
+    gComm.appendChild(tComm);
+    form.appendChild(gComm);
+
+    var sub = el('button', 'btn', tr('sendBtn'));
+    sub.type = 'submit';
+    form.appendChild(sub);
+
+    form.onsubmit = function(e) {
+      e.preventDefault();
+      var price = parseInt(iPrice.value, 10);
+      if (!price || price <= 0) return;
+      req.offers.push({
+        id: 'off_' + Date.now(),
+        sellerName: iName.value.trim(),
+        shopType: sType.value,
+        district: req.district,
+        address: iAddr.value.trim(),
+        phone: iPhone.value.trim(),
+        price: price,
+        comment: tComm.value.trim() || 'В наличии.',
+        unread: true,
+        messages: new Array({
+          sender: 'seller',
+          text: tComm.value.trim() || ('Предложение: ' + price.toLocaleString('ru-RU') + ' ₽'),
+          time: new Date().toLocaleTimeString().slice(0, 5),
+          photo: ''
+        })
+      });
+      saveStorage();
+      state.selectedRequestId = null;
+      render();
+    };
+
+    card.appendChild(form);
+    root.appendChild(card);
+  }
+
+  function renderChatsList(root) {
+    var list = new Array();
+    state.requests.forEach(function(r) {
+      r.offers.forEach(function(o) { list.push({ req: r, offer: o }); });
+    });
+    if (!list.length) {
+      var empty = el('div', 'card', tr('noReqs'));
+      empty.style.textAlign = 'center';
+      root.appendChild(empty);
+      return;
+    }
+    list.forEach(function(item) {
+      var c = el('div', 'card');
+      c.style.cursor = 'pointer';
+      c.onclick = function() {
+        item.offer.unread = false;
+        saveStorage();
+        state.activeChat = { requestId: item.req.id, offerId: item.offer.id };
+        render();
+      };
+      var top = el('div', 'req-header');
+      top.appendChild(el('div', 'car-name', item.offer.sellerName + (item.offer.unread ? ' 🔴' : '')));
+      top.appendChild(el('div', 'offer-price', item.offer.price.toLocaleString('ru-RU') + ' ₽'));
+      c.appendChild(top);
+      var last = item.offer.messages.at(-1);
+      c.appendChild(el('div', 'vin-badge', item.req.car));
+      var txt = el('div', '', last ? last.text : '');
+      txt.style.fontSize = '13px';
+      txt.style.marginTop = '5px';
+      c.appendChild(txt);
+      root.appendChild(c);
+    });
+  }
+
+  function renderChatView(root) {
+    var req = state.requests.find(function(r) { return r.id === state.activeChat.requestId; });
+    var offer = req.offers.find(function(o) { return o.id === state.activeChat.offerId; });
+
+    var back = el('button', 'back-link', tr('backBtn'));
+    back.onclick = function() { state.activeChat = null; render(); };
+    root.appendChild(back);
+
+    var box = el('div', 'card chat-box');
+    var msgs = el('div', 'chat-messages');
+    offer.messages.forEach(function(m) {
+      var row = el('div', 'msg ' + (state.role === m.sender ? 'msg-me' : 'msg-them'));
+      row.appendChild(el('div', '', m.text));
+      if (m.photo) {
+        var p = el('img', 'photo-preview');
+        p.src = m.photo;
+        row.appendChild(p);
+      }
+      row.appendChild(el('div', 'msg-time', m.time));
+      msgs.appendChild(row);
+    });
+    box.appendChild(msgs);
+
+    var form = el('form', 'chat-input-area');
+    var pLbl = el('label', 'btn btn-secondary btn-sm', '📷');
+    pLbl.style.margin = '0';
+    pLbl.style.cursor = 'pointer';
+    var pInp = el('input');
+    pInp.type = 'file';
+    pInp.accept = 'image/*';
+    pInp.style.display = 'none';
+    pInp.onchange = function() {
+      if (this.files && this.files.item(0)) {
+        compressImage(this.files.item(0), function(dataUrl) {
+          offer.messages.push({ sender: state.role, text: '📷 Фото', time: new Date().toLocaleTimeString().slice(0, 5), photo: dataUrl });
+          saveStorage();
+          render();
+        });
+      }
+    };
+    pLbl.appendChild(pInp);
+    form.appendChild(pLbl);
+
+    var inp = el('input');
+    inp.placeholder = '...';
+    inp.required = true;
+    var send = el('button', 'btn btn-sm', '➤');
+    send.type = 'submit';
+    form.appendChild(inp);
+    form.appendChild(send);
+
+    form.onsubmit = function(e) {
+      e.preventDefault();
+      if (!inp.value.trim()) return;
+      offer.messages.push({ sender: state.role, text: inp.value.trim(), time: new Date().toLocaleTimeString().slice(0, 5), photo: '' });
+      saveStorage();
+      render();
+    };
+    box.appendChild(form);
+    root.appendChild(box);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  setInterval(pullFromCloud, 3000);
+  loadStorage();
+  render();
+</script>
+</body>
+</html>
