@@ -543,11 +543,12 @@
       outBtn.onclick = signOutAccount;
       accCard.appendChild(outBtn);
     } else {
-      if (GOOGLE_CLIENT_ID) {
+          if (GOOGLE_CLIENT_ID) {
         var gBox = el('div');
         gBox.id = 'googleBtnBox';
         gBox.style.marginBottom = '10px';
-               setTimeout(function() {
+        accCard.appendChild(gBox);
+        setTimeout(function() {
           if (window.google && google.accounts && google.accounts.id) {
             google.accounts.id.initialize({
               client_id: GOOGLE_CLIENT_ID,
@@ -562,6 +563,7 @@
           }
         }, 150);
       }
+
 
       var cfgGoogle = el('button', 'btn btn-secondary btn-sm', '🔑 ' + tr('googleLogin'));
       cfgGoogle.style.marginBottom = '12px';
