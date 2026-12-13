@@ -3,8 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>АвтоПодбор Online — Биржа запчастей по всем регионам</title>
-<script src="https://google.com" async defer></script>
+<title>АвтоПодбор Online — Биржа запчастей</title>
 <style>
   :root {
     --bg: #edeef0; --card: #ffffff; --primary: #2688eb; --primary-hover: #1b74d1;
@@ -73,6 +72,7 @@
   .back-link { color: var(--primary); font-weight: 600; font-size: 13px; margin-bottom: 10px; cursor: pointer; border: none; background: none; }
   .avatar-circle { width: 38px; height: 38px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; }
   .setting-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .google-login-btn { display: flex; align-items: center; justify-content: center; gap: 8px; background: #ffffff; color: #3c4043; border: 1px solid #dadce0; padding: 10px 14px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; width: 100%; margin-bottom: 8px; }
 </style>
 </head>
 <body>
@@ -92,7 +92,7 @@
   var i18n = {
     ru: {
       buyer: 'Покупатель', seller: 'Продавец',
-      navCreate: 'Заявка', navReqs: 'Заявки', navCross: 'Кросс-база', navChats: 'Чаты', navSettings: 'Профиль', navFeed: 'Лента',
+      navCreate: 'Заявка', navReqs: 'Мои заявки', navCross: 'Кросс-база', navChats: 'Мои чаты', navSettings: 'Профиль', navFeed: 'Лента',
       createTitle: 'Новая заявка на подбор', brandLbl: 'Марка авто *', modelLbl: 'Модель *', genLbl: 'Поколение и годы',
       partsLbl: 'Какие запчасти нужны *', partsPh: 'Опишите детали или выберите совместимые аналоги ниже...',
       crossHint: '🔄 Подходят детали с других авто (нажмите, чтобы добавить):',
@@ -100,20 +100,21 @@
       saveGarageBtn: '⭐ В мой гараж', garageTitle: '🚘 Мой гараж (быстрый выбор):',
       crossTitle: '🔄 База взаимозаменяемых запчастей', crossPh: 'Поиск по авто (Solaris, Camry, X-Trail, Vesta) или артикулу...',
       fitsTitle: '✅ Подходит сразу на эти модели:', toReqBtn: 'В заявку →',
-      noReqs: 'Заявок в канале пока нет.', statusActive: 'В поиске', statusClosed: 'Закрыта',
+      noReqs: 'У вас пока нет активных заявок.', noChats: 'У вас пока нет личных переписок.',
+      statusActive: 'В поиске', statusClosed: 'Закрыта',
       backBtn: '← Назад', delReqBtn: '🗑 Удалить заявку', sortCheap: 'Сначала дешевле',
       waitOffers: '⏳ Ожидаем предложений магазинов и разборок...', chatBtn: '💬 Чат', chooseBtn: 'Выбрать',
       rateTitle: 'Оцените продавца:', ratedDone: '✓ Ваша оценка:',
-      sellerBanner: 'Режим продавца: Отвечайте на заявки покупателей.', offerBtn: 'Ответить ценой →',
-      settingsTitle: '⚙️ Настройки приложения', accountTitle: 'Аккаунт и Мой Гараж',
-      googleLogin: 'Войти через Google (OAuth)', emailLogin: 'Войти по Email и имени', googleLogout: 'Выйти',
+      sellerBanner: 'Режим продавца: Вы видите все активные заявки, а в чатах — только свои переписки.', offerBtn: 'Ответить ценой →',
+      settingsTitle: '⚙️ Настройки приложения', accountTitle: 'Личный аккаунт (изоляция чатов)',
+      googleLogin: 'Войти через Google', setClientId: '🔑 Указать Google Client ID', emailLogin: 'Войти по Email и имени', googleLogout: 'Выйти',
       themeLbl: 'Тема оформления', themeLight: '☀️ Светлая', themeDark: '🌙 Тёмная',
       langLbl: 'Язык / Language', soundLbl: 'Звук уведомлений', soundOn: '🔔 Вкл', soundOff: '🔕 Выкл',
       channelLbl: 'Канал сети', changeChannel: 'Сменить', importCsv: '📂 Импорт CSV базы авто'
     },
     en: {
       buyer: 'Buyer', seller: 'Seller',
-      navCreate: 'Request', navReqs: 'Orders', navCross: 'Cross-Base', navChats: 'Chats', navSettings: 'Profile', navFeed: 'Feed',
+      navCreate: 'Request', navReqs: 'My Orders', navCross: 'Cross-Base', navChats: 'My Chats', navSettings: 'Profile', navFeed: 'Feed',
       createTitle: 'New Parts Request', brandLbl: 'Car Brand *', modelLbl: 'Model *', genLbl: 'Generation & Years',
       partsLbl: 'Required Parts *', partsPh: 'List parts or click compatible cross-parts below...',
       crossHint: '🔄 Compatible parts from other cars (click to add):',
@@ -121,13 +122,14 @@
       saveGarageBtn: '⭐ Save to Garage', garageTitle: '🚘 My Garage (1-click fill):',
       crossTitle: '🔄 Interchangeable Parts Catalog', crossPh: 'Search by car (Solaris, Camry, X-Trail, Vesta) or SKU...',
       fitsTitle: '✅ Direct fit for these models:', toReqBtn: 'Add to request →',
-      noReqs: 'No requests in this channel yet.', statusActive: 'Searching', statusClosed: 'Closed',
+      noReqs: 'You have no requests yet.', noChats: 'You have no private chats yet.',
+      statusActive: 'Searching', statusClosed: 'Closed',
       backBtn: '← Back', delReqBtn: '🗑 Delete Request', sortCheap: 'Cheapest first',
       waitOffers: '⏳ Waiting for seller offers...', chatBtn: '💬 Chat', chooseBtn: 'Select Seller',
       rateTitle: 'Rate this seller:', ratedDone: '✓ Your rating:',
-      sellerBanner: 'Seller Mode: Reply to buyer requests with your price.', offerBtn: 'Send Offer →',
-      settingsTitle: '⚙️ App Settings', accountTitle: 'Account & My Garage',
-      googleLogin: 'Sign in with Google (OAuth)', emailLogin: 'Sign in with Email', googleLogout: 'Sign out',
+      sellerBanner: 'Seller Mode: Public feed + private chats with your clients.', offerBtn: 'Send Offer →',
+      settingsTitle: '⚙️ App Settings', accountTitle: 'Private Account',
+      googleLogin: 'Sign in with Google', setClientId: '🔑 Set Google Client ID', emailLogin: 'Sign in with Email', googleLogout: 'Sign out',
       themeLbl: 'App Theme', themeLight: '☀️ Light', themeDark: '🌙 Dark',
       langLbl: 'Language / Язык', soundLbl: 'Notification Sound', soundOn: '🔔 On', soundOff: '🔕 Off',
       channelLbl: 'Sync Channel', changeChannel: 'Change', importCsv: '📂 Import Cars CSV'
@@ -182,7 +184,14 @@
     { sku: '20206-AJ000', name: 'Шаровая опора / Стойка стабилизатора Subaru', brand: 'Subaru OEM', price: 1650, seller: 'Субару-Центр', district: 'Доставка по РФ', fits: new Array('Subaru Forester', 'Subaru Impreza', 'Subaru Outback', 'Subaru Legacy'), note: 'Унифицированная подвеска Subaru для всего модельного ряда.' }
   );
 
+  // ВСТАВЬТЕ ВАШ CLIENT ID МЕЖДУ КАВЫЧЕК В КОНЦЕ ЭТОЙ СТРОКИ:
   var GOOGLE_CLIENT_ID = localStorage.getItem('ap_google_client_id') || '554361133324-ch39fk2qlt6moh05td5ktkt0giqni1ke.apps.googleusercontent.com';
+
+  var deviceUid = localStorage.getItem('ap_device_uid');
+  if (!deviceUid) {
+    deviceUid = 'dev_' + Math.random().toString(36).slice(2, 11);
+    localStorage.setItem('ap_device_uid', deviceUid);
+  }
 
   var state = {
     role: 'buyer',
@@ -196,12 +205,16 @@
     sound: localStorage.getItem('ap_sound') !== 'off',
     user: JSON.parse(localStorage.getItem('ap_real_user') || 'null'),
     garage: JSON.parse(localStorage.getItem('ap_my_garage') || '[]'),
-    roomCode: localStorage.getItem('ap_room_v17') || 'AUTO-RU',
+    roomCode: localStorage.getItem('ap_room_v18') || 'AUTO-RU',
     sortCheap: false,
     crossQuery: '',
     tempPhoto: '',
     requests: new Array()
   };
+
+  function getMyId() {
+    return (state.user && state.user.email) ? state.user.email.toLowerCase() : deviceUid;
+  }
 
   function tr(key) {
     return (i18n[state.lang] && i18n[state.lang][key]) ? i18n[state.lang][key] : key;
@@ -266,19 +279,19 @@
     reader.readAsDataURL(file);
   }
 
-  var SYNC_TOPIC = 'ap_autoparts_v17_';
+  var SYNC_TOPIC = 'ap_autoparts_priv18_';
 
   function loadStorage() {
     if (state.theme === 'dark') document.body.classList.add('dark-theme');
-    var customCars = localStorage.getItem('ap_custom_cars_v17');
+    var customCars = localStorage.getItem('ap_custom_cars_v18');
     if (customCars) fullCarsDB = JSON.parse(customCars);
-    var local = localStorage.getItem('ap_reqs_v17_' + state.roomCode);
+    var local = localStorage.getItem('ap_reqs_v18_' + state.roomCode);
     if (local) state.requests = JSON.parse(local);
     pullFromCloud();
   }
 
   function saveStorage() {
-    localStorage.setItem('ap_reqs_v17_' + state.roomCode, JSON.stringify(state.requests));
+    localStorage.setItem('ap_reqs_v18_' + state.roomCode, JSON.stringify(state.requests));
     var topicUrl = new Array('https://ntfy.sh', SYNC_TOPIC + encodeURIComponent(state.roomCode)).join('/');
     fetch(topicUrl, { method: 'POST', body: JSON.stringify(state.requests) })
       .then(function() {
@@ -305,7 +318,7 @@
           var cloudReqs = JSON.parse(lastLine.message);
           if (Array.isArray(cloudReqs) && JSON.stringify(cloudReqs) !== JSON.stringify(state.requests)) {
             state.requests = cloudReqs;
-            localStorage.setItem('ap_reqs_v17_' + state.roomCode, JSON.stringify(state.requests));
+            localStorage.setItem('ap_reqs_v18_' + state.roomCode, JSON.stringify(state.requests));
             playBeep();
             render();
           }
@@ -329,33 +342,53 @@
     render();
   }
 
-  function decodeJwtResponse(token) {
-    var base64Url = token.split('.').at(1);
-    var base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-    while (base64.length % 4) { base64 += '='; }
-    var binary = atob(base64);
-    var bytes = new Uint8Array(binary.length);
-    for (var i = 0; i < binary.length; i++) {
-      bytes[i] = binary.charCodeAt(i);
+  // Прямой редирект Google OAuth 2.0 (без зависающих окон popup)
+  function startGoogleRedirectLogin() {
+    if (!GOOGLE_CLIENT_ID) {
+      setupGoogleClientId();
+      return;
     }
-    var jsonPayload = new TextDecoder('utf-8').decode(bytes);
-    return JSON.parse(jsonPayload);
+    var redirectUri = window.location.origin + window.location.pathname;
+    var scope = encodeURIComponent('openid email profile');
+    var authUrl = 'https://google.com'
+      + '?client_id=' + encodeURIComponent(GOOGLE_CLIENT_ID)
+      + '&redirect_uri=' + encodeURIComponent(redirectUri)
+      + '&response_type=token'
+      + '&scope=' + scope
+      + '&prompt=select_account';
+    window.location.href = authUrl;
   }
 
-  function handleGoogleCredential(response) {
-    var payload = decodeJwtResponse(response.credential);
-    state.user = {
-      name: payload.name, email: payload.email,
-      picture: payload.picture || '', avatar: payload.name.charAt(0).toUpperCase(),
-      provider: 'Google'
-    };
-    localStorage.setItem('ap_real_user', JSON.stringify(state.user));
-    showToast('✅ Google: ' + payload.name);
-    render();
+  function checkGoogleRedirectCallback() {
+    var hash = window.location.hash;
+    if (!hash || hash.indexOf('access_token=') === -1) return;
+    var params = new URLSearchParams(hash.substring(1));
+    var token = params.get('access_token');
+    if (!token) return;
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+    fetch('https://googleapis.com', {
+      headers: { 'Authorization': 'Bearer ' + token }
+    })
+      .then(function(res) { return res.json(); })
+      .then(function(profile) {
+        if (profile && profile.email) {
+          state.user = {
+            name: profile.name || profile.email.split('@').at(0),
+            email: profile.email,
+            picture: profile.picture || '',
+            avatar: (profile.name || profile.email).charAt(0).toUpperCase(),
+            provider: 'Google'
+          };
+          localStorage.setItem('ap_real_user', JSON.stringify(state.user));
+          showToast('✅ Google: ' + state.user.name);
+          render();
+        }
+      })
+      .catch(function() {});
   }
 
   function setupGoogleClientId() {
-    var id = prompt('Google OAuth Client ID (из https://google.com):', GOOGLE_CLIENT_ID);
+    var id = prompt('Вставьте ваш Google OAuth Client ID:', GOOGLE_CLIENT_ID);
     if (id && id.trim()) {
       GOOGLE_CLIENT_ID = id.trim();
       localStorage.setItem('ap_google_client_id', GOOGLE_CLIENT_ID);
@@ -377,7 +410,6 @@
   function signOutAccount() {
     state.user = null;
     localStorage.removeItem('ap_real_user');
-    if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
     render();
   }
   function setTheme(theme) {
@@ -419,7 +451,7 @@
         }
       });
       if (added > 0) {
-        localStorage.setItem('ap_custom_cars_v17', JSON.stringify(fullCarsDB));
+        localStorage.setItem('ap_custom_cars_v18', JSON.stringify(fullCarsDB));
         showToast('✅ CSV: +' + added);
         render();
       }
@@ -431,7 +463,7 @@
     var code = prompt('Код канала / Channel code:', state.roomCode);
     if (code && code.trim()) {
       state.roomCode = code.trim().toUpperCase();
-      localStorage.setItem('ap_room_v17', state.roomCode);
+      localStorage.setItem('ap_room_v18', state.roomCode);
       state.requests = new Array();
       loadStorage();
       render();
@@ -451,6 +483,11 @@
     state.selectedRequestId = null;
     state.activeChat = null;
     render();
+  }
+
+  function getMyBuyerRequests() {
+    var myId = getMyId();
+    return state.requests.filter(function(r) { return r.ownerId === myId; });
   }
 
   function render() {
@@ -482,15 +519,22 @@
   function renderNav() {
     var nav = document.getElementById('bottomNav');
     nav.innerHTML = '';
+    var myId = getMyId();
     var unread = 0;
+
     state.requests.forEach(function(r) {
-      r.offers.forEach(function(o) { if (o.unread) unread++; });
+      r.offers.forEach(function(o) {
+        var isMine = (state.role === 'buyer') ? (r.ownerId === myId) : (o.sellerId === myId);
+        if (isMine && o.unread) unread++;
+      });
     });
+
+    var myReqsCount = getMyBuyerRequests().length;
 
     var items = state.role === 'buyer'
       ? new Array(
           { id: 'create', icon: '➕', label: tr('navCreate') },
-          { id: 'requests', icon: '📋', label: tr('navReqs') + ' (' + state.requests.length + ')' },
+          { id: 'requests', icon: '📋', label: tr('navReqs') + ' (' + myReqsCount + ')' },
           { id: 'cross', icon: '🔄', label: tr('navCross') },
           { id: 'chats', icon: '💬', label: tr('navChats'), badge: unread },
           { id: 'settings', icon: '👤', label: tr('navSettings') }
@@ -543,29 +587,13 @@
       outBtn.onclick = signOutAccount;
       accCard.appendChild(outBtn);
     } else {
-          if (GOOGLE_CLIENT_ID) {
-        var gBox = el('div');
-        gBox.id = 'googleBtnBox';
-        gBox.style.marginBottom = '10px';
-        accCard.appendChild(gBox);
-        setTimeout(function() {
-          if (window.google && google.accounts && google.accounts.id) {
-            google.accounts.id.initialize({
-              client_id: GOOGLE_CLIENT_ID,
-              callback: handleGoogleCredential,
-              use_fedcm_for_prompt: false,
-              ux_mode: 'popup'
-            });
-            google.accounts.id.renderButton(
-              document.getElementById('googleBtnBox'),
-              { theme: 'outline', size: 'large', width: 260, type: 'standard' }
-            );
-          }
-        }, 150);
-      }
+      var gBtn = el('button', 'google-login-btn');
+      gBtn.appendChild(el('span', '', 'G'));
+      gBtn.appendChild(el('span', '', tr('googleLogin')));
+      gBtn.onclick = startGoogleRedirectLogin;
+      accCard.appendChild(gBtn);
 
-
-      var cfgGoogle = el('button', 'btn btn-secondary btn-sm', '🔑 ' + tr('googleLogin'));
+      var cfgGoogle = el('button', 'btn btn-secondary btn-sm', tr('setClientId'));
       cfgGoogle.style.marginBottom = '12px';
       cfgGoogle.onclick = setupGoogleClientId;
       accCard.appendChild(cfgGoogle);
@@ -670,7 +698,7 @@
     setCard.appendChild(rCsv);
     root.appendChild(setCard);
 }
- function renderCreateForm(root) {
+   function renderCreateForm(root) {
     var brands = Object.keys(fullCarsDB).sort();
     if (!fullCarsDB[state.selectedBrand]) state.selectedBrand = brands.at(0);
     var modelsObj = fullCarsDB[state.selectedBrand];
@@ -858,6 +886,7 @@
       if (cityVal) localStorage.setItem('ap_last_city', cityVal);
       var req = {
         id: 'req_' + Date.now(),
+        ownerId: getMyId(),
         author: state.user ? state.user.name : tr('buyer'),
         car: state.selectedBrand + ' ' + state.selectedModel + ' • ' + sGen.value,
         vin: iVin.value.trim().toUpperCase() || 'VIN -',
@@ -880,7 +909,8 @@
 
     card.appendChild(form);
     root.appendChild(card);
-  }  function renderCrossCatalogView(root) {
+  }
+  function renderCrossCatalogView(root) {
     var searchCard = el('div', 'card');
     searchCard.appendChild(el('div', 'card-title', tr('crossTitle')));
     var qInp = el('input');
@@ -932,14 +962,15 @@
   }
 
   function renderBuyerRequests(root) {
-    if (!state.requests.length) {
+    var myReqs = getMyBuyerRequests();
+    if (!myReqs.length) {
       var empty = el('div', 'card', tr('noReqs'));
       empty.style.textAlign = 'center';
       root.appendChild(empty);
       return;
     }
 
-    state.requests.forEach(function(req) {
+    myReqs.forEach(function(req) {
       var card = el('div', 'card');
       card.style.cursor = 'pointer';
       card.onclick = function() { state.selectedRequestId = req.id; render(); };
@@ -1099,6 +1130,7 @@
       return;
     }
 
+    var myId = getMyId();
     state.requests.forEach(function(req) {
       var card = el('div', 'card');
       var hdr = el('div', 'req-header');
@@ -1116,9 +1148,14 @@
         card.appendChild(img);
       }
 
+      var myOffer = req.offers.find(function(o) { return o.sellerId === myId; });
       var meta = el('div', 'req-meta');
       meta.appendChild(el('span', '', req.district));
-      if (req.status === 'active') {
+      if (myOffer) {
+        var chatBtn = el('button', 'btn btn-secondary btn-sm', '💬 Мой чат (' + myOffer.price + ' ₽)');
+        chatBtn.onclick = function() { state.activeChat = { requestId: req.id, offerId: myOffer.id }; render(); };
+        meta.appendChild(chatBtn);
+      } else if (req.status === 'active') {
         var ans = el('button', 'btn btn-sm', tr('offerBtn'));
         ans.onclick = function() { state.selectedRequestId = req.id; render(); };
         meta.appendChild(ans);
@@ -1203,6 +1240,7 @@
       if (!price || price <= 0) return;
       req.offers.push({
         id: 'off_' + Date.now(),
+        sellerId: getMyId(),
         sellerName: iName.value.trim(),
         shopType: sType.value,
         district: req.district,
@@ -1228,16 +1266,23 @@
   }
 
   function renderChatsList(root) {
+    var myId = getMyId();
     var list = new Array();
+
     state.requests.forEach(function(r) {
-      r.offers.forEach(function(o) { list.push({ req: r, offer: o }); });
+      r.offers.forEach(function(o) {
+        var isMine = (state.role === 'buyer') ? (r.ownerId === myId) : (o.sellerId === myId);
+        if (isMine) list.push({ req: r, offer: o });
+      });
     });
+
     if (!list.length) {
-      var empty = el('div', 'card', tr('noReqs'));
+      var empty = el('div', 'card', tr('noChats'));
       empty.style.textAlign = 'center';
       root.appendChild(empty);
       return;
     }
+
     list.forEach(function(item) {
       var c = el('div', 'card');
       c.style.cursor = 'pointer';
@@ -1248,7 +1293,8 @@
         render();
       };
       var top = el('div', 'req-header');
-      top.appendChild(el('div', 'car-name', item.offer.sellerName + (item.offer.unread ? ' 🔴' : '')));
+      var titleName = (state.role === 'buyer') ? item.offer.sellerName : (item.req.author || 'Покупатель');
+      top.appendChild(el('div', 'car-name', titleName + (item.offer.unread ? ' 🔴' : '')));
       top.appendChild(el('div', 'offer-price', item.offer.price.toLocaleString('ru-RU') + ' ₽'));
       c.appendChild(top);
       var last = item.offer.messages.at(-1);
@@ -1324,6 +1370,7 @@
     msgs.scrollTop = msgs.scrollHeight;
   }
 
+  checkGoogleRedirectCallback();
   setInterval(pullFromCloud, 3000);
   loadStorage();
   render();
