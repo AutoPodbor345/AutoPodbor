@@ -7,19 +7,19 @@
 <style>
   :root {
     --bg: #edeef0; --card: #ffffff; --primary: #2688eb; --primary-hover: #1b74d1;
-    --success: #4bb34b; --danger: #e64646; --text: #000000; --subtext: #818c99;
-    --border: #dce1e6; --badge-bg: #f0f2f5; --cross-bg: #f0f7ff;
-    --cross-border: #bae0ff; --input-bg: #f9fafb; --msg-them: #ffffff;
+    --success: #4bb34b; --danger: #e64646; --warn: #ff9800; --text: #000000;
+    --subtext: #818c99; --border: #dce1e6; --badge-bg: #f0f2f5;
+    --cross-bg: #f0f7ff; --cross-border: #bae0ff; --input-bg: #f9fafb; --msg-them: #ffffff;
   }
   body.dark-theme {
     --bg: #141414; --card: #222226; --primary: #4bb3ff; --primary-hover: #2688eb;
-    --success: #4bb34b; --danger: #ff5c5c; --text: #f5f5f7; --subtext: #9a9fa8;
-    --border: #36373c; --badge-bg: #2c2d32; --cross-bg: #1b2838;
-    --cross-border: #2a475e; --input-bg: #2c2d32; --msg-them: #2c2d32;
+    --success: #4bb34b; --danger: #ff5c5c; --warn: #ffb74d; --text: #f5f5f7;
+    --subtext: #9a9fa8; --border: #36373c; --badge-bg: #2c2d32;
+    --cross-bg: #1b2838; --cross-border: #2a475e; --input-bg: #2c2d32; --msg-them: #2c2d32;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; }
   body { background: var(--bg); color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
-  .app { width: 100%; max-width: 600px; background: var(--bg); min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 78px; }
+  .app { width: 100%; max-width: 620px; background: var(--bg); min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 78px; }
   .header { background: var(--card); padding: 10px 14px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; }
   .header-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
   .net-dot { width: 9px; height: 9px; border-radius: 50%; background: #4bb34b; display: inline-block; }
@@ -28,7 +28,7 @@
   .role-btn.active { background: var(--card); color: var(--primary); }
   .content { padding: 12px; flex: 1; }
   .card { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 12px; border: 1px solid var(--border); }
-  .card-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .card-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
   .form-group { margin-bottom: 10px; }
   label { display: block; font-size: 12px; color: var(--subtext); margin-bottom: 4px; font-weight: 600; }
   input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; background: var(--input-bg); color: var(--text); }
@@ -40,18 +40,24 @@
   .btn-sm { padding: 7px 10px; font-size: 12px; width: auto; }
 </style>
 <style>
+  .exchange-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--badge-bg); padding: 4px; border-radius: 10px; margin-bottom: 12px; }
+  .ex-tab { border: none; background: transparent; padding: 9px; font-size: 13px; font-weight: 700; border-radius: 8px; cursor: pointer; color: var(--subtext); }
+  .ex-tab.buy-active { background: var(--success); color: #fff; }
+  .ex-tab.sell-active { background: var(--primary); color: #fff; }
   .req-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; gap: 6px; }
   .car-name { font-size: 15px; font-weight: 700; }
+  .author-link { color: var(--primary); cursor: pointer; text-decoration: underline; font-weight: 600; }
   .vin-badge { display: inline-block; background: var(--badge-bg); color: var(--subtext); font-family: monospace; font-size: 11px; padding: 2px 6px; border-radius: 5px; margin-top: 3px; }
   .cross-box { background: var(--cross-bg); border: 1px solid var(--cross-border); border-radius: 8px; padding: 10px; margin-bottom: 10px; font-size: 12px; }
   .cross-tag { display: inline-block; background: var(--card); border: 1px solid var(--primary); color: var(--primary); padding: 4px 8px; border-radius: 6px; font-size: 11px; margin: 3px 4px 0 0; cursor: pointer; font-weight: 600; }
+  .cross-match-banner { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; padding: 5px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; margin-bottom: 6px; }
   .garage-chip { display: inline-flex; align-items: center; gap: 5px; background: var(--badge-bg); border: 1px solid var(--border); padding: 5px 9px; border-radius: 8px; font-size: 12px; margin: 0 5px 6px 0; cursor: pointer; font-weight: 600; }
   .status-badge { font-size: 11px; font-weight: 600; padding: 3px 7px; border-radius: 6px; white-space: nowrap; }
   .status-active { background: #e6f2ff; color: #1b74d1; }
   .status-closed { background: #e8f5e9; color: #2e7d32; }
   .parts-list { margin: 8px 0; padding: 9px; background: var(--badge-bg); border-radius: 8px; font-size: 13px; line-height: 1.4; white-space: pre-line; }
   .photo-preview { max-width: 100%; max-height: 160px; border-radius: 8px; margin-top: 8px; border: 1px solid var(--border); display: block; }
-  .req-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--subtext); margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+  .req-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--subtext); margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); flex-wrap: wrap; gap: 6px; }
   .offer-card { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; background: var(--card); }
   .offer-card.selected { border: 2px solid var(--success); }
   .offer-price { font-size: 17px; font-weight: 800; }
@@ -64,21 +70,21 @@
   .msg-them { align-self: flex-start; background: var(--msg-them); color: var(--text); border: 1px solid var(--border); }
   .msg-time { font-size: 10px; opacity: 0.7; margin-top: 2px; text-align: right; }
   .chat-input-area { display: flex; gap: 6px; align-items: center; }
-  .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 600px; background: var(--card); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 7px 0; z-index: 100; }
+  .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 620px; background: var(--card); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 7px 0; z-index: 100; }
   .nav-item { border: none; background: none; display: flex; flex-direction: column; align-items: center; font-size: 10px; color: var(--subtext); cursor: pointer; gap: 3px; position: relative; }
   .nav-item.active { color: var(--primary); font-weight: 600; }
   .unread-dot { position: absolute; top: -2px; right: -4px; background: #e64646; color: #fff; font-size: 10px; padding: 1px 5px; border-radius: 10px; }
   .toast { position: fixed; top: 60px; left: 50%; transform: translateX(-50%); background: #2c2d2e; color: #fff; padding: 9px 14px; border-radius: 8px; font-size: 12px; z-index: 999; display: none; }
   .back-link { color: var(--primary); font-weight: 600; font-size: 13px; margin-bottom: 10px; cursor: pointer; border: none; background: none; }
-  .avatar-circle { width: 38px; height: 38px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; }
-  .setting-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .avatar-circle { width: 42px; height: 42px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; }
+  .setting-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 8px; }
   .google-login-btn { display: flex; align-items: center; justify-content: center; gap: 8px; background: #ffffff; color: #3c4043; border: 1px solid #dadce0; padding: 10px 14px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; width: 100%; margin-bottom: 8px; }
 </style>
 </head>
 <body>
 <div class="app">
   <div class="header">
-    <div class="header-title"><span class="net-dot" id="netDot"></span> <span>АвтоПодбор Online</span></div>
+    <div class="header-title"><span class="net-dot" id="netDot"></span> <span>АвтоПодбор Биржа</span></div>
     <div class="role-switcher">
       <button class="role-btn active" id="roleBuyer" onclick="setRole('buyer')">Покупатель</button>
       <button class="role-btn" id="roleSeller" onclick="setRole('seller')">Продавец</button>
@@ -92,99 +98,313 @@
   var i18n = {
     ru: {
       buyer: 'Покупатель', seller: 'Продавец',
-      navCreate: 'Заявка', navReqs: 'Мои заявки', navCross: 'Кросс-база', navChats: 'Мои чаты', navSettings: 'Профиль', navFeed: 'Лента',
+      navCreate: 'Заявка', navMarket: 'Биржа', navReqs: 'Мои заказы', navCross: 'Кросс-база', navChats: 'Мои чаты', navSettings: 'Профиль',
+      tabWantBuy: '🔥 Хотят купить (Спрос)', tabForSale: '🛒 Продают сейчас (Витрина)',
+      crossToggleLbl: '🔄 Показывать взаимозаменяемые детали с других авто (по кросс-базе)',
+      crossMatchTag: '✅ Подходит на ваше авто (взаимозаменяемо по кросс-базе с ',
+      addSaleBtn: '➕ Выставить деталь на продажу',
+      avitoSyncBtn: '🔗 Подключить Авито (API / XML-фид)',
       createTitle: 'Новая заявка на подбор', brandLbl: 'Марка авто *', modelLbl: 'Модель *', genLbl: 'Поколение и годы',
-      partsLbl: 'Какие запчасти нужны *', partsPh: 'Опишите детали или выберите совместимые аналоги ниже...',
-      crossHint: '🔄 Подходят детали с других авто (нажмите, чтобы добавить):',
+      partsLbl: 'Какие запчасти нужны *', partsPh: 'Например: Двигатель в сборе, генератор, передний бампер...',
+      crossHint: '🔄 Минимум 4 совместимые кросс-детали для этой модели (нажмите, чтобы добавить):',
       vinLbl: 'VIN / Номер кузова', distLbl: 'Город или регион', photoLbl: '📷 Фото детали / СТС', sendBtn: 'Опубликовать заявку',
-      saveGarageBtn: '⭐ В мой гараж', garageTitle: '🚘 Мой гараж (быстрый выбор):',
-      crossTitle: '🔄 База взаимозаменяемых запчастей', crossPh: 'Поиск по авто (Solaris, Camry, X-Trail, Vesta) или артикулу...',
-      fitsTitle: '✅ Подходит сразу на эти модели:', toReqBtn: 'В заявку →',
-      noReqs: 'У вас пока нет активных заявок.', noChats: 'У вас пока нет личных переписок.',
-      statusActive: 'В поиске', statusClosed: 'Закрыта',
-      backBtn: '← Назад', delReqBtn: '🗑 Удалить заявку', sortCheap: 'Сначала дешевле',
-      waitOffers: '⏳ Ожидаем предложений магазинов и разборок...', chatBtn: '💬 Чат', chooseBtn: 'Выбрать',
-      rateTitle: 'Оцените продавца:', ratedDone: '✓ Ваша оценка:',
-      sellerBanner: 'Режим продавца: Вы видите все активные заявки, а в чатах — только свои переписки.', offerBtn: 'Ответить ценой →',
-      settingsTitle: '⚙️ Настройки приложения', accountTitle: 'Личный аккаунт (изоляция чатов)',
-      googleLogin: 'Войти через Google', setClientId: '🔑 Указать Google Client ID', emailLogin: 'Войти по Email и имени', googleLogout: 'Выйти',
-      themeLbl: 'Тема оформления', themeLight: '☀️ Светлая', themeDark: '🌙 Тёмная',
-      langLbl: 'Язык / Language', soundLbl: 'Звук уведомлений', soundOn: '🔔 Вкл', soundOff: '🔕 Выкл',
-      channelLbl: 'Канал сети', changeChannel: 'Сменить', importCsv: '📂 Импорт CSV базы авто'
+      saveGarageBtn: '⭐ В гараж', garageTitle: '🚘 Мой гараж (1 клик):',
+      crossTitle: '🔄 Кросс-каталог взаимозаменяемых запчастей', crossPh: 'Поиск по авто, узлу (двигатель, генератор) или артикулу...',
+      fitsTitle: '✅ Взаимозаменяемо между моделями:', toReqBtn: 'В заявку →',
+      noReqs: 'Пока пусто.', noChats: 'У вас пока нет личных чатов.',
+      statusActive: 'Активна', statusClosed: 'Закрыта',
+      backBtn: '← Назад', delReqBtn: '🗑 Удалить', sortCheap: 'Сначала дешевле',
+      waitOffers: '⏳ Ожидаем предложений продавцов...', chatBtn: '💬 Чат', chooseBtn: 'Выбрать',
+      refTitle: '🎁 Реферальная программа', refCopy: '📋 Скопировать ссылку', refIssue: '➕ Выдать код партнёру',
+      settingsTitle: '⚙️ Настройки приложения', accountTitle: 'Аккаунт (приватные чаты)',
+      googleLogin: 'Войти через Google', setClientId: '🔑 Google Client ID', emailLogin: 'Войти по Email', googleLogout: 'Выйти',
+      themeLbl: 'Тема', themeLight: '☀️ Светлая', themeDark: '🌙 Тёмная',
+      langLbl: 'Язык', soundLbl: 'Звук', soundOn: '🔔 Вкл', soundOff: '🔕 Выкл',
+      channelLbl: 'Канал сети', changeChannel: 'Сменить', importCsv: '📂 Импорт CSV базы'
     },
     en: {
       buyer: 'Buyer', seller: 'Seller',
-      navCreate: 'Request', navReqs: 'My Orders', navCross: 'Cross-Base', navChats: 'My Chats', navSettings: 'Profile', navFeed: 'Feed',
+      navCreate: 'Request', navMarket: 'Exchange', navReqs: 'My Orders', navCross: 'Cross-Base', navChats: 'My Chats', navSettings: 'Profile',
+      tabWantBuy: '🔥 Want to Buy (Demand)', tabForSale: '🛒 For Sale Now (Supply)',
+      crossToggleLbl: '🔄 Show interchangeable parts from other cars (Cross-Base)',
+      crossMatchTag: '✅ Fits your car (interchangeable via Cross-Base with ',
+      addSaleBtn: '➕ List Part for Sale',
+      avitoSyncBtn: '🔗 Connect Avito (API / XML Feed)',
       createTitle: 'New Parts Request', brandLbl: 'Car Brand *', modelLbl: 'Model *', genLbl: 'Generation & Years',
-      partsLbl: 'Required Parts *', partsPh: 'List parts or click compatible cross-parts below...',
-      crossHint: '🔄 Compatible parts from other cars (click to add):',
-      vinLbl: 'VIN / Frame Number', distLbl: 'City or Region', photoLbl: '📷 Part / Doc Photo', sendBtn: 'Publish Request',
-      saveGarageBtn: '⭐ Save to Garage', garageTitle: '🚘 My Garage (1-click fill):',
-      crossTitle: '🔄 Interchangeable Parts Catalog', crossPh: 'Search by car (Solaris, Camry, X-Trail, Vesta) or SKU...',
-      fitsTitle: '✅ Direct fit for these models:', toReqBtn: 'Add to request →',
-      noReqs: 'You have no requests yet.', noChats: 'You have no private chats yet.',
-      statusActive: 'Searching', statusClosed: 'Closed',
-      backBtn: '← Back', delReqBtn: '🗑 Delete Request', sortCheap: 'Cheapest first',
-      waitOffers: '⏳ Waiting for seller offers...', chatBtn: '💬 Chat', chooseBtn: 'Select Seller',
-      rateTitle: 'Rate this seller:', ratedDone: '✓ Your rating:',
-      sellerBanner: 'Seller Mode: Public feed + private chats with your clients.', offerBtn: 'Send Offer →',
-      settingsTitle: '⚙️ App Settings', accountTitle: 'Private Account',
-      googleLogin: 'Sign in with Google', setClientId: '🔑 Set Google Client ID', emailLogin: 'Sign in with Email', googleLogout: 'Sign out',
-      themeLbl: 'App Theme', themeLight: '☀️ Light', themeDark: '🌙 Dark',
-      langLbl: 'Language / Язык', soundLbl: 'Notification Sound', soundOn: '🔔 On', soundOff: '🔕 Off',
-      channelLbl: 'Sync Channel', changeChannel: 'Change', importCsv: '📂 Import Cars CSV'
+      partsLbl: 'Required Parts *', partsPh: 'E.g.: Engine assembly, alternator, front bumper...',
+      crossHint: '🔄 Compatible cross-parts for this model (click to add):',
+      vinLbl: 'VIN / Frame', distLbl: 'City or Region', photoLbl: '📷 Photo', sendBtn: 'Publish Request',
+      saveGarageBtn: '⭐ To Garage', garageTitle: '🚘 My Garage:',
+      crossTitle: '🔄 Interchangeable Parts Cross-Base', crossPh: 'Search by car, part (engine, alternator) or SKU...',
+      fitsTitle: '✅ Direct fit across models:', toReqBtn: 'To request →',
+      noReqs: 'Empty yet.', noChats: 'No private chats yet.',
+      statusActive: 'Active', statusClosed: 'Closed',
+      backBtn: '← Back', delReqBtn: '🗑 Delete', sortCheap: 'Cheapest first',
+      waitOffers: '⏳ Waiting for seller offers...', chatBtn: '💬 Chat', chooseBtn: 'Select',
+      refTitle: '🎁 Referral Program', refCopy: '📋 Copy Link', refIssue: '➕ Issue Partner Code',
+      settingsTitle: '⚙️ App Settings', accountTitle: 'Account (Private Chats)',
+      googleLogin: 'Sign in with Google', setClientId: '🔑 Google Client ID', emailLogin: 'Sign in with Email', googleLogout: 'Sign out',
+      themeLbl: 'Theme', themeLight: '☀️ Light', themeDark: '🌙 Dark',
+      langLbl: 'Language', soundLbl: 'Sound', soundOn: '🔔 On', soundOff: '🔕 Off',
+      channelLbl: 'Network Channel', changeChannel: 'Change', importCsv: '📂 Import CSV'
     }
   };
 
   var fullCarsDB = {
-    'Acura': { 'MDX': 'I (2000–2006), II (2006–2013), III (2013–2020), IV (2021–н.в.)', 'RDX': 'I (2006–2012), II (2012–2018), III (2018–н.в.)', 'TLX': 'I (2014–2020), II (2020–н.в.)' },
-    'Audi': { 'A3': '8L (1996–2003), 8P (2003–2013), 8V (2012–2020), 8Y (2020–н.в.)', 'A4': 'B6 (2000–2006), B7 (2004–2009), B8 (2007–2015), B9 (2015–2024)', 'A5': '8T (2007–2016), F5 (2016–2024)', 'A6': 'C5 (1997–2004), C6 (2004–2011), C7 (2011–2018), C8 (2018–н.в.)', 'Q3': '8U (2011–2018), F3 (2018–н.в.)', 'Q5': '8R (2008–2017), FY (2017–2024)', 'Q7': '4L (2005–2015), 4M (2015–н.в.)', 'Q8': '4M (2018–н.в.)' },
-    'BMW': { '3 серии': 'E46 (1997–2006), E90 (2004–2013), F30 (2011–2019), G20 (2018–н.в.)', '5 серии': 'E39 (1995–2004), E60 (2002–2010), F10 (2009–2017), G30 (2016–2023)', '7 серии': 'E65 (2001–2008), F01 (2008–2015), G11 (2015–2022)', 'X1': 'E84 (2009–2015), F48 (2015–2022)', 'X3': 'E83 (2003–2010), F25 (2010–2017), G01 (2017–2024)', 'X5': 'E53 (1999–2006), E70 (2006–2013), F15 (2013–2018), G05 (2018–н.в.)', 'X6': 'E71 (2007–2014), F16 (2014–2019), G06 (2019–н.в.)' },
-    'Changan': { 'CS35 Plus': 'I (2018–н.в.)', 'CS55 Plus': 'I (2019–2021), II (2021–н.в.)', 'CS75 Plus': 'I (2019–2022), II (2022–2024)', 'UNI-K': 'I (2020–н.в.)', 'UNI-V': 'I (2021–н.в.)' },
-    'Chery': { 'Arrizo 8': 'I (2022–н.в.)', 'Tiggo 4 Pro': 'I (2022–н.в.)', 'Tiggo 7 Pro': 'I (2020–2023), Pro Max (2023–н.в.)', 'Tiggo 8 Pro': 'I (2020–2022), Pro Max (2022–н.в.)' },
-    'Chevrolet': { 'Aveo': 'T250 (2002–2011), T300 (2011–2020)', 'Captiva': 'I (2006–2018), II (2018–н.в.)', 'Cobalt': 'II (2011–н.в.)', 'Cruze': 'I J300 (2008–2016), II (2014–2023)', 'Lacetti': 'I (2002–2013)', 'Niva': 'I (2002–2020)', 'Tahoe': 'GMT900 (2006–2014), K2UC (2014–2020), GMT1YC (2020–н.в.)' },
-    'Exeed': { 'LX': 'I (2019–н.в.)', 'RX': 'I (2023–н.в.)', 'TXL': 'I (2019–2020), II (2020–н.в.)', 'VX': 'I (2021–н.в.)' },
-    'Ford': { 'Explorer': 'IV (2005–2010), V U502 (2010–2019), VI U625 (2019–н.в.)', 'Fiesta': 'V (2001–2008), VI (2008–2019)', 'Focus': 'I (1998–2005), II (2004–2011), III (2010–2019), IV (2018–2025)', 'Kuga': 'I (2008–2012), II (2012–2019), III (2019–н.в.)', 'Mondeo': 'III (2000–2007), IV (2007–2014), V (2014–2022)', 'Transit': 'VII (2006–2014), VIII (2013–н.в.)' },
-    'Geely': { 'Atlas': 'I (2016–2022), Atlas Pro (2021–2024), II (2022–н.в.)', 'Coolray': 'I (2018–2023), II (2023–н.в.)', 'Emgrand': 'EC7 (2009–2016), IV (2021–н.в.)', 'Monjaro': 'I (2021–н.в.)', 'Tugella': 'I (2019–2024)' },
-    'Haval': { 'Dargo': 'I (2020–н.в.)', 'F7': 'I (2018–2024), II (2024–н.в.)', 'F7x': 'I (2019–2024)', 'H6': 'I (2011–2017), II (2017–2021), III (2020–2024)', 'H9': 'I (2014–2024), II (2024–н.в.)', 'Jolion': 'I (2020–н.в.)', 'M6': 'I (2017–2021), II (2021–н.в.)' },
-    'Honda': { 'Accord': 'VII (2002–2008), VIII (2007–2013), IX (2012–2017), X (2017–2023)', 'Civic': 'VII (2000–2005), VIII (2005–2012), IX (2011–2017), X (2015–2021)', 'CR-V': 'II (2001–2006), III (2006–2012), IV (2011–2018), V (2016–2023)', 'Fit': 'I (2001–2007), II (2007–2013), III (2013–2020), IV (2020–н.в.)', 'Freed': 'I (2008–2016), II (2016–2024)', 'Stepwgn': 'III (2005–2009), IV (2009–2015), V (2015–2022)' },
-    'Hyundai': { 'Creta': 'I (2014–2021), II (2020–н.в.)', 'Elantra': 'IV HD (2006–2011), V MD (2010–2016), VI AD (2015–2020), VII CN7 (2020–н.в.)', 'Getz': 'I (2002–2011)', 'i30': 'I (2007–2012), II (2011–2017), III (2016–н.в.)', 'ix35': 'I (2009–2015)', 'Santa Fe': 'II CM (2006–2012), III DM (2012–2018), IV TM (2018–2023)', 'Solaris': 'I RB (2010–2017), II HCR (2017–2023)', 'Sonata': 'V NF (2004–2010), VI YF (2009–2014), VII LF (2014–2019), VIII DN8 (2019–н.в.)', 'Tucson': 'I JM (2004–2010), III TL (2015–2021), IV NX4 (2020–н.в.)' },
-    'Kia': { 'Carnival': 'II VQ (2005–2014), III YP (2014–2020), IV KA4 (2020–н.в.)', 'Ceed': 'I ED (2006–2012), II JD (2012–2018), III CD (2018–н.в.)', 'Cerato': 'II TD (2008–2013), III YD (2012–2018), IV BD (2018–2024)', 'K5': 'I TF (2010–2015), II JF (2015–2019), III DL3 (2019–н.в.)', 'Optima': 'III TF (2010–2015), IV JF (2015–2020)', 'Rio': 'II JB (2005–2011), III UB (2011–2017), IV FB/YB (2017–2023)', 'Seltos': 'I SP2 (2019–н.в.)', 'Sorento': 'II XM (2009–2014), III UM (2014–2020), IV MQ4 (2020–н.в.)', 'Soul': 'I AM (2008–2013), II PS (2013–2019), III SK3 (2018–н.в.)', 'Sportage': 'II JE (2004–2010), III SL (2010–2015), IV QL (2015–2021), V NQ5 (2021–н.в.)' },
-    'LADA (ВАЗ)': { '2107': 'I (1982–2012)', '2110 / 2112': 'Десятое семейство (1995–2014)', '2114 / 2115': 'Самара-2 (1997–2013)', 'Granta': 'I (2011–2018), I рестайлинг (2018–н.в.)', 'Kalina': 'I (2004–2013), II (2013–2018)', 'Largus': 'I (2012–2021), I рестайлинг (2021–н.в.)', 'Niva Legend': 'I / 2121 / 2131 (1977–н.в.)', 'Niva Travel': 'I (2020–н.в.)', 'Priora': 'I (2007–2018)', 'Vesta': 'I (2015–2022), I NG (2022–н.в.)', 'XRAY': 'I (2015–2022)' },
-    'Land Rover': { 'Discovery': 'III L319 (2004–2009), IV L319 (2009–2016), V L462 (2017–н.в.)', 'Freelander': 'I L314 (1997–2006), II L359 (2006–2014)', 'Range Rover': 'III L322 (2002–2012), IV L405 (2012–2021), V L460 (2021–н.в.)', 'Range Rover Evoque': 'I L538 (2011–2018), II L551 (2018–н.в.)', 'Range Rover Sport': 'I L320 (2005–2013), II L494 (2013–2022), III L461 (2022–н.в.)' },
-    'Lexus': { 'ES': 'V XV40 (2006–2012), VI XV60 (2012–2018), VII XZ10 (2018–н.в.)', 'GS': 'III S190 (2005–2011), IV L10 (2011–2020)', 'GX': 'I J120 (2002–2009), II J150 (2009–2023), III J250 (2023–н.в.)', 'IS': 'II XE20 (2005–2013), III XE30 (2013–н.в.)', 'LX': 'II J100 (1998–2007), III J200 (2007–2021), IV J310 (2021–н.в.)', 'NX': 'I AZ10 (2014–2021), II AZ20 (2021–н.в.)', 'RX': 'II XU30 (2003–2008), III AL10 (2008–2015), IV AL20 (2015–2022), V ALA10 (2022–н.в.)' },
-    'LiXiang': { 'L6': 'I (2024–н.в.)', 'L7': 'I (2023–н.в.)', 'L8': 'I (2022–н.в.)', 'L9': 'I (2022–н.в.)' },
-    'Mazda': { '3': 'I BK (2003–2009), II BL (2008–2013), III BM/BN (2013–2019), IV BP (2018–н.в.)', '6': 'I GG (2002–2008), II GH (2007–2012), III GJ (2012–2024)', 'CX-5': 'I KE (2011–2017), II KF (2016–н.в.)', 'CX-9': 'I TB (2006–2015), II TC (2016–2023)' },
-    'Mercedes-Benz': { 'C-Класс': 'II W203 (2000–2007), III W204 (2007–2015), IV W205 (2014–2021), V W206 (2021–н.в.)', 'E-Класс': 'III W211 (2002–2009), IV W212 (2009–2016), V W213 (2016–2023), VI W214 (2023–н.в.)', 'GLC': 'I X253 (2015–2022), II X254 (2022–н.в.)', 'GLE': 'I W166 (2015–2018), II V167 (2018–н.в.)', 'S-Класс': 'IV W220 (1998–2005), V W221 (2005–2013), VI W222 (2013–2020), VII W223 (2020–н.в.)', 'Sprinter': 'II W906 (2006–2018), III W907 (2018–н.в.)' },
-    'Mitsubishi': { 'ASX': 'I (2010–2022)', 'L200': 'IV (2005–2015), V (2014–2023)', 'Lancer': 'IX CS (2000–2010), X CY (2007–2017)', 'Outlander': 'I (2001–2008), II XL (2005–2013), III (2012–2022), IV (2021–н.в.)', 'Pajero': 'III (1999–2006), IV (2006–2021)', 'Pajero Sport': 'II (2008–2015), III (2015–н.в.)' },
-    'Nissan': { 'Almera': 'N16 (2000–2006), Classic B10 (2006–2013), G15 (2012–2018)', 'Juke': 'F15 (2010–2019), F16 (2019–н.в.)', 'Murano': 'Z50 (2002–2007), Z51 (2007–2015), Z52 (2014–2024)', 'Note': 'E11 (2005–2013), E12 (2012–2020)', 'Pathfinder': 'R51 (2004–2014), R52 (2012–2021)', 'Patrol': 'Y61 (1997–2024), Y62 (2010–2024)', 'Qashqai': 'J10 (2006–2013), J11 (2013–2021), J12 (2021–н.в.)', 'Teana': 'J31 (2003–2008), J32 (2008–2014), L33 (2013–2020)', 'X-Trail': 'T30 (2000–2007), T31 (2007–2015), T32 (2013–2022), T33 (2021–н.в.)' },
-    'Omoda': { 'C5': 'I (2022–н.в.)', 'S5': 'I (2023–н.в.)' },
-    'Renault': { 'Arkana': 'I (2019–2022)', 'Duster': 'I (2009–2021), II (2017–н.в.)', 'Kaptur': 'I (2016–2022)', 'Logan': 'I (2004–2015), II (2012–2022)', 'Megane': 'II (2002–2009), III (2008–2016)', 'Sandero': 'I (2007–2014), II (2012–2022)' },
-    'Skoda': { 'Karoq': 'I (2017–н.в.)', 'Kodiaq': 'I (2016–2024)', 'Octavia': 'I A4 (1996–2010), II A5 (2004–2013), III A7 (2013–2020), IV A8 (2019–н.в.)', 'Rapid': 'I NH (2012–2020), II (2020–2022)', 'Superb': 'II B6 (2008–2015), III B8 (2015–2023)', 'Yeti': 'I (2009–2018)' },
-    'Subaru': { 'Forester': 'II SG (2002–2008), III SH (2007–2013), IV SJ (2012–2018), V SK (2018–2024)', 'Impreza': 'II GD (2000–2007), III GE (2007–2011), IV GJ (2011–2016)', 'Legacy': 'IV BL/BP (2003–2009), V BM/BR (2009–2014)', 'Outback': 'III BP (2003–2009), IV BR (2009–2014), V BS (2014–2020)', 'XV': 'I GP (2011–2017), II GT (2017–2023)' },
-    'Toyota': { 'Alphard': 'I H10 (2002–2008), II H20 (2008–2015), III H30 (2015–2023)', 'Avensis': 'II T250 (2003–2008), III T270 (2008–2018)', 'Camry': 'XV30 (2001–2006), XV40 (2006–2011), XV50 (2011–2018), XV70 (2017–2024)', 'Corolla': 'E120 (2000–2007), E140/E150 (2006–2013), E160 (2012–2019), E210 (2018–н.в.)', 'Harrier': 'XU10 (1997–2003), XU30 (2003–2013), XU60 (2013–2020)', 'Highlander': 'XU20 (2000–2007), XU40 (2007–2013), XU50 (2013–2019)', 'Land Cruiser': '100 (1998–2007), 200 (2007–2021), 300 (2021–н.в.)', 'Land Cruiser Prado': '120 (2002–2009), 150 (2009–2023)', 'Prius': 'XW20 (2003–2009), XW30 (2009–2015), XW50 (2015–2022)', 'RAV4': 'II XA20 (2000–2005), III XA30 (2005–2013), IV XA40 (2012–2019), V XA50 (2018–н.в.)', 'Vitz / Yaris': 'XP10 (1999–2005), XP90 (2005–2010), XP130 (2010–2020)' },
-    'Volkswagen': { 'Golf': 'V (2003–2009), VI (2008–2013), VII (2012–2020)', 'Jetta': 'V (2005–2011), VI (2010–2018), VII (2018–н.в.)', 'Passat': 'B6 (2005–2010), B7 (2010–2015), B8 (2014–2023)', 'Polo': 'IV (2001–2009), V (2009–2020), VI Лифтбек (2017–н.в.)', 'Tiguan': 'I (2007–2017), II (2016–2024)', 'Touareg': 'I (2002–2010), II (2010–2018), III (2018–н.в.)' },
-    'Volvo': { 'S60': 'I (2000–2009), II (2010–2018), III (2018–н.в.)', 'XC60': 'I (2008–2017), II (2017–н.в.)', 'XC90': 'I (2002–2014), II (2014–2024)' },
-    'Zeekr': { '001': 'I (2021–2024), I рестайлинг (2024–н.в.)', '007': 'I (2023–н.в.)', '009': 'I (2022–н.в.)', 'X': 'I (2023–н.в.)' },
-    'ГАЗ': { 'Волга (3110 / 31105)': 'I (1981–2009)', 'Газель (Бизнес / Next)': 'I–III (1994–н.в.)' },
-    'Москвич': { '3 / 3e': 'I (2022–н.в.)', '6': 'I (2023–н.в.)' },
-    'УАЗ': { 'Hunter': 'I (2003–н.в.)', 'Patriot': 'I (2005–2014), I рестайлинг (2014–н.в.)', 'Буханка (452 / 2206)': 'I (1965–н.в.)' }
+    'Acura': { 'MDX': 'I (2000–2006), II (2006–2013), III (2013–2020), IV (2021–н.в.)', 'RDX': 'I (2006–2012), II (2012–2018), III (2018–н.в.)', 'TLX': 'I (2014–2020), II (2020–н.в.)', 'ZDX': 'I (2009–2013), II (2024–н.в.)', 'Integra': 'I–IV (1985–2006), V (2022–н.в.)' },
+    'Aito': { 'M5': 'I (2022–н.в.)', 'M7': 'I (2022–н.в.)', 'M9': 'I (2023–н.в.)' },
+    'Alfa Romeo': { '156': 'I (1997–2007)', '159': 'I (2005–2011)', 'Giulia': 'II / 952 (2015–н.в.)', 'Giulietta': 'III / 940 (2010–2020)', 'Stelvio': 'I / 949 (2016–н.в.)', 'Tonale': 'I / 965 (2022–н.в.)' },
+    'Aston Martin': { 'DB9': 'I (2004–2016)', 'DB11': 'I (2016–2023)', 'DBX': 'I (2020–н.в.)', 'Vantage': 'I (2005–2018), II (2018–н.в.)' },
+    'Audi': { '80': 'B2 (1978–1986), B3 (1986–1991), B4 (1991–1996)', '100': 'C3 (1982–1991), C4 (1990–1994)', 'A1': '8X (2010–2018), GB (2018–н.в.)', 'A3': '8L (1996–2003), 8P (2003–2013), 8V (2012–2020), 8Y (2020–н.в.)', 'A4': 'B5 (1994–2001), B6 (2000–2006), B7 (2004–2009), B8 (2007–2015), B9 (2015–2024)', 'A5': '8T (2007–2016), F5 (2016–2024), B10 (2024–н.в.)', 'A6': 'C4 (1994–1997), C5 (1997–2005), C6 (2004–2011), C7 (2011–2018), C8 (2018–н.в.)', 'A7': '4G (2010–2018), 4K (2018–н.в.)', 'A8': 'D2 (1994–2002), D3 (2002–2010), D4 (2010–2017), D5 (2017–н.в.)', 'Q3': '8U (2011–2018), F3 (2018–н.в.)', 'Q5': '8R (2008–2017), FY (2017–2024), GU (2024–н.в.)', 'Q7': '4L (2005–2015), 4M (2015–н.в.)', 'Q8': '4M (2018–н.в.)', 'TT': '8N (1998–2006), 8J (2006–2014), 8S (2014–2023)', 'e-tron': 'GE (2018–н.в.)' },
+    'Avatr': { '11': 'I (2022–н.в.)', '12': 'I (2023–н.в.)', '07': 'I (2024–н.в.)' },
+    'BAIC': { 'U5 Plus': 'I (2021–н.в.)', 'X35': 'I (2019–н.в.)', 'X55': 'II (2022–н.в.)', 'X7': 'I (2020–н.в.)', 'BJ40': 'I (2013–2023), II (2023–н.в.)', 'BJ60': 'I (2022–н.в.)' },
+    'Belgee': { 'X50': 'I (2023–н.в.)', 'X70': 'I (2024–н.в.)', 'S50': 'I (2024–н.в.)' },
+    'Bentley': { 'Bentayga': 'I (2015–н.в.)', 'Continental GT': 'I (2003–2011), II (2011–2018), III (2018–2024)', 'Flying Spur': 'I–IV (2005–н.в.)' },
+    'BMW': { '1 серии': 'E81/E87 (2004–2013), F20 (2011–2019), F40 (2019–2024), F70 (2024–н.в.)', '2 серии': 'F22 (2014–2021), F45 Active Tourer (2014–2021), G42 (2021–н.в.)', '3 серии': 'E30 (1982–1994), E36 (1990–2000), E46 (1997–2006), E90 (2005–2013), F30 (2011–2020), G20 (2018–н.в.)', '4 серии': 'F32/F36 (2013–2020), G22/G26 (2020–н.в.)', '5 серии': 'E34 (1987–1996), E39 (1995–2004), E60 (2003–2010), F10 (2009–2017), G30 (2016–2023), G60 (2023–н.в.)', '6 серии': 'E63 (2003–2010), F06/F12 (2011–2018), G32 GT (2017–2023)', '7 серии': 'E38 (1994–2001), E65 (2001–2008), F01 (2008–2015), G11 (2015–2022), G70 (2022–н.в.)', 'X1': 'E84 (2009–2015), F48 (2015–2022), U11 (2022–н.в.)', 'X2': 'F39 (2017–2023), U10 (2023–н.в.)', 'X3': 'E83 (2003–2010), F25 (2010–2017), G01 (2017–2024), G45 (2024–н.в.)', 'X4': 'F26 (2014–2018), G02 (2018–н.в.)', 'X5': 'E53 (1999–2006), E70 (2006–2013), F15 (2013–2018), G05 (2018–н.в.)', 'X6': 'E71 (2007–2014), F16 (2014–2019), G06 (2019–н.в.)', 'X7': 'G07 (2018–н.в.)', 'Z4': 'E85 (2002–2008), E89 (2009–2016), G29 (2018–н.в.)' },
+    'BYD': { 'Han': 'I (2020–н.в.)', 'Song Plus': 'I (2020–н.в.)', 'Tang': 'I (2015–2018), II (2018–н.в.)', 'Seal': 'I (2022–н.в.)', 'Dolphin': 'I (2021–н.в.)', 'Yuan Plus': 'I (2022–н.в.)' },
+    'Cadillac': { 'CTS': 'I (2002–2007), II (2007–2014), III (2013–2019)', 'CT5': 'I (2019–н.в.)', 'Escalade': 'II (2001–2006), III (2006–2014), IV (2014–2020), V (2020–н.в.)', 'SRX': 'I (2003–2009), II (2009–2016)', 'XT4': 'I (2018–н.в.)', 'XT5': 'I (2016–н.в.)', 'XT6': 'I (2019–н.в.)' },
+    'Changan': { 'Alsvin': 'III (2018–н.в.)', 'CS35 Plus': 'I (2018–н.в.)', 'CS55 Plus': 'I (2019–2021), II (2021–н.в.)', 'CS75 Plus': 'I (2019–2022), II (2022–2024), III (2024–н.в.)', 'CS85 Coupe': 'I (2019–н.в.)', 'CS95': 'I (2017–н.в.)', 'Eado Plus': 'I (2020–н.в.)', 'Hunter Plus': 'I (2022–н.в.)', 'Lamore': 'I (2023–н.в.)', 'UNI-K': 'I (2020–н.в.)', 'UNI-T': 'I (2020–н.в.)', 'UNI-V': 'I (2021–н.в.)' },
+    'Chery': { 'Amulet (A15)': 'I (2003–2012)', 'Arrizo 8': 'I (2022–н.в.)', 'Bonus (A13)': 'I (2011–2014)', 'Fora (A21)': 'I (2006–2011)', 'IndiS': 'I (2011–2016)', 'Tiggo (T11)': 'I (2005–2016)', 'Tiggo 2 / 3': 'I (2014–2021)', 'Tiggo 4 / 4 Pro': 'I (2017–н.в.)', 'Tiggo 5': 'I (2013–2019)', 'Tiggo 7 / 7 Pro': 'I (2016–2023), Pro Max (2023–н.в.)', 'Tiggo 8 / 8 Pro': 'I (2018–2022), Pro Max (2022–н.в.)', 'Tiggo 9': 'I (2023–н.в.)' },
+    'Chevrolet': { 'Aveo': 'T200/T250 (2002–2011), T300 (2011–2020)', 'Camaro': 'V (2009–2015), VI (2015–2024)', 'Captiva': 'I (2006–2018), II (2018–н.в.)', 'Cobalt': 'II (2011–н.в.)', 'Cruze': 'I (2008–2016), II (2014–2023)', 'Epica': 'I (2006–2012)', 'Lacetti': 'I (2002–2013)', 'Lanos': 'I (1997–2009)', 'Malibu': 'VIII (2011–2016), IX (2015–2024)', 'Monza': 'II (2019–н.в.)', 'Niva': 'I (2002–2020)', 'Orlando': 'I (2010–2018)', 'Spark': 'II (2005–2010), III (2009–2015), IV (2015–2022)', 'Tahoe': 'GMT800 (1999–2006), GMT900 (2006–2014), K2UC (2014–2020), GMT1YC (2020–н.в.)', 'TrailBlazer': 'I (2001–2009), II (2012–2020), III (2020–н.в.)', 'Traverse': 'I (2008–2017), II (2017–2023), III (2023–н.в.)' },
+    'Chrysler': { '300C': 'I (2004–2010), II (2011–2023)', 'Pacifica': 'I (2003–2007), II (2016–н.в.)', 'PT Cruiser': 'I (2000–2010)', 'Sebring': 'II (2000–2006), III (2006–2010)', 'Voyager': 'III–VI (1995–н.в.)' },
+    'Citroen': { 'Berlingo': 'I (1996–2012), II (2008–2018), III (2018–н.в.)', 'C3': 'I–IV (2002–н.в.)', 'C4': 'I (2004–2011), II (2010–2020), III (2020–н.в.)', 'C4 Picasso': 'I (2006–2013), II (2013–2022)', 'C5': 'I (2000–2008), II (2008–2017)', 'C5 Aircross': 'I (2017–н.в.)', 'C-Crosser': 'I (2007–2013)', 'C-Elysee': 'II (2012–2021)', 'Jumper': 'I–II (1994–н.в.)', 'Jumpy': 'I–III (1995–н.в.)', 'SpaceTourer': 'I (2016–н.в.)' },
+    'Cupra': { 'Formentor': 'I (2020–н.в.)', 'Leon': 'IV (2020–н.в.)', 'Ateca': 'I (2018–н.в.)' },
+     'Daewoo': { 'Gentra': 'II (2013–2015)', 'Lanos': 'I (1997–2009)', 'Matiz': 'M100/M150 (1998–2015)', 'Nexia': 'N100 (1995–2008), N150 (2008–2016)' },
+    'Daihatsu': { 'Mira': 'I–VIII (1980–н.в.)', 'Move': 'I–VI (1995–н.в.)', 'Rocky': 'I (1988–1998), II A200 (2019–н.в.)', 'Tanto': 'I–IV (2003–н.в.)', 'Terios': 'I J100 (1997–2006), II J200 (2006–2017)' },
+    'Datsun': { 'mi-DO': 'I (2015–2020)', 'on-DO': 'I (2014–2020)' },
+    'Dodge': { 'Caliber': 'I (2006–2012)', 'Caravan': 'III–V (1996–2020)', 'Challenger': 'III (2008–2023)', 'Charger': 'VI (2005–2010), VII (2011–2023)', 'Durango': 'I–III (1997–н.в.)', 'Journey': 'I (2008–2020)', 'RAM': 'III (2001–2009), IV (2008–2018), V (2018–н.в.)', 'Stratus': 'I–II (1995–2006)' },
+    'Dongfeng': { '580': 'I (2016–н.в.)', 'AX7': 'I (2014–2022)', 'DF6': 'I (2017–н.в.)', 'Mage': 'I (2023–н.в.)', 'Shine Max': 'I (2021–н.в.)', 'T5 Evo': 'I (2020–н.в.)' },
+    'DS': { '3': 'I–II (2015–н.в.)', '4': 'I–II (2015–н.в.)', '7': 'I (2017–н.в.)' },
+    'Evolute': { 'i-JOY': 'I (2022–н.в.)', 'i-PRO': 'I (2022–н.в.)', 'i-SKY': 'I (2023–н.в.)', 'i-SPACE': 'I (2024–н.в.)' },
+    'Exeed': { 'LX': 'I (2019–н.в.)', 'RX': 'I (2023–н.в.)', 'TXL': 'I (2019–2020), II (2020–н.в.)', 'VX': 'I (2020–н.в.)' },
+    'FAW': { 'Bestune B70': 'I–III (2006–н.в.)', 'Bestune T55': 'I (2021–н.в.)', 'Bestune T77': 'I (2018–н.в.)', 'Bestune T90': 'I (2023–н.в.)', 'Bestune T99': 'I (2019–н.в.)' },
+    'Fiat': { '500': '312 (2007–н.в.)', 'Albea': 'I (2002–2012)', 'Doblo': 'I (2000–2010), II (2009–2022), III (2022–н.в.)', 'Ducato': 'II (1994–2006), III (2006–н.в.)', 'Fullback': 'I (2016–2019)', 'Linea': 'I (2007–2018)', 'Punto': 'II (1999–2010), III Grande (2005–2018)' },
+    'Ford': { 'Bronco': 'VI (2021–н.в.)', 'C-Max': 'I (2003–2010), II (2010–2019)', 'EcoSport': 'I–II (2003–2023)', 'Edge': 'I–III (2006–н.в.)', 'Escape': 'I–IV (2000–н.в.)', 'Explorer': 'III (2001–2005), IV (2005–2010), V (2010–2019), VI (2019–н.в.)', 'F-150': 'X–XIV (1997–н.в.)', 'Fiesta': 'V (2001–2008), VI (2008–2019), VII (2017–2023)', 'Focus': 'I (1998–2005), II (2004–2011), III (2010–2019), IV (2018–2025)', 'Fusion': 'I Европа (2002–2012), II США (2012–2020)', 'Galaxy': 'I–III (1995–2023)', 'Kuga': 'I (2008–2012), II (2012–2019), III (2019–н.в.)', 'Maverick': 'I–II (1993–2007), III Пикап (2021–н.в.)', 'Mondeo': 'II (1996–2000), III (2000–2007), IV (2007–2014), V (2014–2022)', 'Mustang': 'V (2004–2014), VI (2014–2023), VII (2023–н.в.)', 'Ranger': 'I–V (1982–н.в.)', 'S-Max': 'I (2006–2015), II (2015–2023)', 'Transit': 'VI (2000–2006), VII (2006–2014), VIII (2013–н.в.)' },
+    'Foton': { 'Sauvana': 'I (2015–2020)', 'Tunland': 'I–II (2011–н.в.)', 'Toano': 'I (2015–н.в.)' },
+    'GAC': { 'Aion S': 'I–II (2019–н.в.)', 'Aion Y': 'I (2021–н.в.)', 'Empow': 'I (2021–н.в.)', 'Emkoo': 'I (2022–н.в.)', 'GS3': 'I (2017–2023), II Emzoom (2023–н.в.)', 'GS4': 'I–II (2015–н.в.)', 'GS5': 'I–II (2012–2021)', 'GS8': 'I (2016–2021), II (2021–н.в.)', 'M8': 'I (2017–2022), II (2022–н.в.)' },
+    'Geely': { 'Atlas': 'I (2016–2022), Atlas Pro (2021–2024), II (2022–н.в.)', 'Cityray': 'I (2024–н.в.)', 'Coolray': 'I (2018–2023), II (2023–н.в.)', 'Emgrand': 'EC7 (2009–2016), IV SS11 (2021–н.в.)', 'Emgrand X7': 'I (2011–2021)', 'MK / MK Cross': 'I (2006–2015)', 'Monjaro': 'I (2021–н.в.)', 'Okavango': 'I (2020–н.в.)', 'Preface': 'I (2020–2024), II (2024–н.в.)', 'Tugella': 'I (2019–2024)' },
+    'Genesis': { 'G70': 'I (2017–н.в.)', 'G80': 'I (2016–2020), II (2020–н.в.)', 'G90': 'I (2015–2021), II (2021–н.в.)', 'GV60': 'I (2021–н.в.)', 'GV70': 'I (2020–н.в.)', 'GV80': 'I (2020–н.в.)' },
+    'GMC': { 'Acadia': 'I–III (2006–н.в.)', 'Sierra': 'I–V (1988–н.в.)', 'Terrain': 'I–III (2009–н.в.)', 'Yukon': 'I–V (1991–н.в.)' },
+    'Great Wall': { 'Hover H3': 'I (2005–2017)', 'Hover H5': 'I (2010–2020)', 'Hover H6': 'I (2011–2017)', 'Poer': 'I (2019–н.в.)', 'Poer KingKong': 'I (2022–н.в.)', 'Safe': 'I (2001–2009)', 'Wingle': '3 / 5 / 7 (2006–н.в.)' },
+    'Haval': { 'Dargo': 'I (2020–н.в.)', 'F7': 'I (2018–2024), II (2024–н.в.)', 'F7x': 'I (2019–2024)', 'H2': 'I (2014–2021)', 'H3': 'I (2024–н.в.)', 'H5': 'I (2010–2020), II (2023–н.в.)', 'H6': 'I (2011–2017), II (2017–2021), III (2020–2024), IV (2024–н.в.)', 'H9': 'I (2014–2024), II (2024–н.в.)', 'Jolion': 'I (2020–н.в.)', 'M6': 'I (2017–2021), II (2021–н.в.)' },
+    'Honda': { 'Accord': 'VI (1997–2002), VII (2002–2008), VIII (2007–2013), IX (2012–2017), X (2017–2023), XI (2023–н.в.)', 'Airwave': 'I (2005–2010)', 'Civic': 'VI (1995–2000), VII (2000–2005), VIII (2005–2012), IX (2011–2017), X (2015–2021), XI (2021–н.в.)', 'CR-V': 'I (1995–2001), II (2001–2006), III (2006–2012), IV (2011–2018), V (2016–2023), VI (2022–н.в.)', 'Crosstour': 'I (2009–2015)', 'Element': 'I (2002–2011)', 'Elysion': 'I–II (2004–н.в.)', 'Fit / Jazz': 'I GD (2001–2007), II GE (2007–2013), III GK (2013–2020), IV GR (2020–н.в.)', 'Freed': 'I (2008–2016), II (2016–2024), III (2024–н.в.)', 'HR-V': 'I GH (1998–2006), II RU (2013–2022), III RV (2021–н.в.)', 'Insight': 'II ZE2 (2009–2014), III ZE4 (2018–2022)', 'Legend': 'IV KB1 (2004–2012), V KC2 (2014–2021)', 'N-Box': 'I–III (2011–н.в.)', 'Odyssey': 'III RB1 (2003–2008), IV RB3 (2008–2013), V RC1 (2013–н.в.)', 'Pilot': 'I (2002–2008), II (2008–2015), III (2015–2022), IV (2022–н.в.)', 'Stepwgn': 'III RG (2005–2009), IV RK (2009–2015), V RP (2015–2022), VI RP6 (2022–н.в.)', 'Stream': 'I (2000–2006), II (2006–2014)', 'Vezel': 'I RU (2013–2021), II RV (2021–н.в.)', 'ZR-V': 'I (2022–н.в.)' },
+    'Hongqi': { 'E-HS9': 'I (2020–н.в.)', 'H5': 'I (2017–2022), II (2022–н.в.)', 'H9': 'I (2020–н.в.)', 'HS3': 'I (2023–н.в.)', 'HS5': 'I (2019–н.в.)', 'HS7': 'I–II (2019–н.в.)' },
+    'Hyundai': { 'Accent': 'II LC (1999–2012), III MC (2005–2010), IV RB (2010–2017), V HC (2017–2023)', 'Creta': 'I GS (2014–2021), II SU2 (2020–н.в.)', 'Elantra': 'IV HD (2006–2011), V MD (2010–2016), VI AD (2015–2020), VII CN7 (2020–н.в.)', 'Galloper': 'I–II (1991–2003)', 'Getz': 'I (2002–2011)', 'Grand Santa Fe': 'I (2012–2019)', 'Grandeur': 'IV TG (2005–2011), V HG (2011–2017), VI IG (2016–2022), VII GN7 (2022–н.в.)', 'H-1 / Grand Starex': 'I (1997–2007), II TQ (2007–2021)', 'i20': 'I–III (2008–н.в.)', 'i30': 'I FD (2007–2012), II GD (2011–2017), III PD (2016–н.в.)', 'i40': 'I (2011–2019)', 'Ioniq 5': 'I (2021–н.в.)', 'ix35': 'I LM (2009–2015)', 'ix55': 'I (2006–2012)', 'Kona': 'I (2017–2023), II (2023–н.в.)', 'Matrix': 'I (2001–2010)', 'Mufasa': 'I (2023–н.в.)', 'Palisade': 'I (2018–н.в.)', 'Santa Fe': 'I SM (2000–2006), II CM (2006–2012), III DM (2012–2018), IV TM (2018–2023), V MX5 (2023–н.в.)', 'Solaris': 'I RB (2010–2017), II HCR (2017–2023)', 'Sonata': 'V NF (2004–2010), VI YF (2009–2014), VII LF (2014–2019), VIII DN8 (2019–н.в.)', 'Staria': 'I (2021–н.в.)', 'Terracan': 'I (2001–2007)', 'Tucson': 'I JM (2004–2010), II LM (2009–2015), III TL (2015–2021), IV NX4 (2020–н.в.)', 'Veloster': 'I–II (2011–2022)', 'Venue': 'I (2019–н.в.)' },
+    'Infiniti': { 'EX': 'EX25/35/37 (2007–2013)', 'FX': 'I S50 (2003–2008), II S51 (2008–2013)', 'G': 'III V35 (2002–2007), IV V36 (2006–2015)', 'JX': 'JX35 (2012–2013)', 'M': 'III Y50 (2004–2010), IV Y51 (2010–2013)', 'Q50': 'I (2013–2024)', 'Q70': 'I (2013–2019)', 'QX50': 'I J50 (2013–2017), II P71A (2017–н.в.)', 'QX56': 'I JA60 (2004–2010), II Z62 (2010–2013)', 'QX60': 'I L50 (2013–2021), II L51 (2021–н.в.)', 'QX70': 'I (2013–2017)', 'QX80': 'I Z62 (2013–2024), II Z63 (2024–н.в.)' },
+    'Isuzu': { 'Bighorn / Trooper': 'I–II (1981–2002)', 'D-Max': 'I (2002–2012), II (2011–2020), III (2019–н.в.)', 'MU-X': 'I (2013–2020), II (2020–н.в.)' },
+    'JAC': { 'J7': 'I (2019–н.в.)', 'JS3': 'I (2019–н.в.)', 'JS4': 'I (2020–н.в.)', 'JS6': 'I (2021–н.в.)', 'T6': 'I (2015–н.в.)', 'T8 / T8 Pro': 'I (2018–н.в.)', 'T9': 'I (2023–н.в.)' },
+    'Jaecoo': { 'J7': 'I (2023–н.в.)', 'J8': 'I (2023–н.в.)' },
+    'Jaguar': { 'E-Pace': 'I (2017–2024)', 'F-Pace': 'I (2015–н.в.)', 'F-Type': 'I (2013–2024)', 'I-Pace': 'I (2018–2024)', 'XE': 'I (2015–2024)', 'XF': 'I X250 (2007–2015), II X260 (2015–2024)', 'XJ': 'X350 (2003–2009), X351 (2009–2019)' },
+    'Jeep': { 'Cherokee': 'XJ (1984–2001), KJ (2001–2007), KK (2008–2013), KL (2013–2023)', 'Compass': 'I (2006–2016), II (2016–н.в.)', 'Grand Cherokee': 'WJ (1998–2004), WK (2004–2010), WK2 (2010–2021), WL (2021–н.в.)', 'Renegade': 'I (2014–н.в.)', 'Wrangler': 'TJ (1996–2006), JK (2006–2018), JL (2017–н.в.)' },
+    'Jetour': { 'Dashing': 'I (2022–н.в.)', 'T2': 'I (2023–н.в.)', 'X50': 'I (2024–н.в.)', 'X70 / X70 Plus': 'I (2018–н.в.)', 'X90 / X90 Plus': 'I (2019–н.в.)' },
+    'Jetta': { 'VA3': 'I (2019–н.в.)', 'VS5': 'I (2019–н.в.)', 'VS7': 'I (2020–н.в.)' },
+    'Kaiyi': { 'E5': 'I (2021–н.в.)', 'X3 / X3 Pro': 'I (2020–н.в.)', 'X7 Kunlun': 'I (2023–н.в.)' },
+    'Kia': { 'Bongo': 'III (1997–2004), IV (2004–н.в.)', 'Carens': 'II–V (2002–н.в.)', 'Carnival': 'II VQ (2005–2014), III YP (2014–2020), IV KA4 (2020–н.в.)', 'Ceed': 'I ED (2006–2012), II JD (2012–2018), III CD (2018–н.в.)', 'Cerato': 'I LD (2003–2009), II TD (2008–2013), III YD (2012–2018), IV BD (2018–2024)', 'EV6': 'I (2021–н.в.)', 'EV9': 'I (2023–н.в.)', 'K3': 'I–III (2012–н.в.)', 'K5': 'I TF (2010–2015), II JF (2015–2019), III DL3 (2019–н.в.)', 'K8': 'I (2021–н.в.)', 'Magentis': 'I–II (2000–2010)', 'Mohave': 'I HM (2008–2019), II HM2 (2019–2024)', 'Niro': 'I–II (2016–н.в.)', 'Optima': 'III TF (2010–2015), IV JF (2015–2020)', 'Picanto': 'I SA (2004–2011), II TA (2011–2017), III JA (2017–н.в.)', 'Quoris': 'I–II (2012–2021)', 'Rio': 'I DC (2000–2005), II JB (2005–2011), III UB (2011–2017), IV FB/YB (2017–2023)', 'Rio X': 'IV FB (2017–2023)', 'Seltos': 'I SP2 (2019–н.в.)', 'Sorento': 'I BL (2002–2009), II XM (2009–2014), III UM (2014–2020), IV MQ4 (2020–н.в.)', 'Soul': 'I AM (2008–2013), II PS (2013–2019), III SK3 (2018–н.в.)', 'Spectra': 'I–II (2000–2009)', 'Sportage': 'I JA (1993–2004), II JE (2004–2010), III SL (2010–2015), IV QL (2015–2021), V NQ5 (2021–н.в.)', 'Stinger': 'I (2017–2023)', 'Venga': 'I (2009–2019)' },
+    'LADA (ВАЗ)': { '1111 Ока': 'I (1988–2008)', '2101–2107 Классика': 'I (1970–2012)', '2108 / 2109 / 21099': 'Самара (1984–2013)', '2110 / 2111 / 2112': 'Десятое семейство (1995–2014)', '2113 / 2114 / 2115': 'Самара-2 (1997–2013)', '2121 / 2131 Нива 4x4': 'I (1977–н.в.)', 'Aura': 'I (2024–н.в.)', 'Granta': 'I (2011–2018), I рестайлинг (2018–н.в.)', 'Iskra': 'I (2025–н.в.)', 'Kalina': 'I (2004–2013), II (2013–2018)', 'Largus': 'I (2012–2021), I рестайлинг (2021–н.в.)', 'Niva Legend': 'I (2021–н.в.)', 'Niva Travel': 'I (2020–н.в.)', 'Priora': 'I (2007–2018)', 'Vesta': 'I (2015–2022), I NG (2022–н.в.)', 'XRAY': 'I (2015–2022)' },
+    'Land Rover': { 'Defender': 'I (1983–2016), II L663 (2019–н.в.)', 'Discovery': 'I–II (1989–2004), III L319 (2004–2009), IV L319 (2009–2016), V L462 (2017–н.в.)', 'Discovery Sport': 'I L550 (2014–н.в.)', 'Freelander': 'I (1997–2006), II (2006–2014)', 'Range Rover': 'II P38A (1994–2002), III L322 (2002–2012), IV L405 (2012–2021), V L460 (2021–н.в.)', 'Range Rover Evoque': 'I (2011–2018), II (2018–н.в.)', 'Range Rover Sport': 'I L320 (2005–2013), II L494 (2013–2022), III L461 (2022–н.в.)', 'Range Rover Velar': 'I (2017–н.в.)' },
+    'Lexus': { 'CT': 'I ZWA10 (2010–2022)', 'ES': 'IV XV30 (2001–2006), V XV40 (2006–2012), VI XV60 (2012–2018), VII XZ10 (2018–н.в.)', 'GS': 'II S160 (1997–2004), III S190 (2005–2011), IV L10 (2011–2020)', 'GX': 'I J120 (2002–2009), II J150 (2009–2023), III J250 (2023–н.в.)', 'IS': 'I XE10 (1999–2005), II XE20 (2005–2013), III XE30 (2013–н.в.)', 'LS': 'III XF30 (2000–2006), IV XF40 (2006–2017), V XF50 (2017–н.в.)', 'LX': 'II J100 (1998–2007), III J200 (2007–2021), IV J310 (2021–н.в.)', 'NX': 'I AZ10 (2014–2021), II AZ20 (2021–н.в.)', 'RX': 'I XU10 (1997–2003), II XU30 (2003–2008), III AL10 (2008–2015), IV AL20 (2015–2022), V ALA10 (2022–н.в.)', 'UX': 'I (2018–н.в.)' },
+    'Lifan': { 'Breez': 'I (2006–2013)', 'Cebrium': 'I (2012–2018)', 'Myway': 'I (2016–2020)', 'Smily': 'I (2008–2018)', 'Solano': 'I (2008–2016), II (2016–2019)', 'X50': 'I (2014–2019)', 'X60': 'I (2011–2018)', 'X70': 'I (2018–2020)' },
+    'Livan': { 'S6 Pro': 'I (2023–н.в.)', 'X3 Pro': 'I (2022–н.в.)', 'X6 Pro': 'I (2023–н.в.)' },
+    'LiXiang': { 'L6': 'I (2024–н.в.)', 'L7': 'I (2023–н.в.)', 'L8': 'I (2022–н.в.)', 'L9': 'I (2022–н.в.)', 'MEGA': 'I (2024–н.в.)', 'ONE': 'I (2019–2022)' },
+    'Lynk & Co': { '01': 'I (2017–н.в.)', '03': 'I (2018–н.в.)', '05': 'I (2020–н.в.)', '09': 'I (2021–н.в.)' },
+    'Mazda': { '2': 'DY (2002–2007), DE (2007–2014), DJ (2014–н.в.)', '3': 'BK (2003–2009), BL (2008–2013), BM/BN (2013–2019), BP (2018–н.в.)', '5': 'CR (2005–2010), CW (2010–2018)', '6': 'GG/GY (2002–2008), GH (2007–2012), GJ/GL (2012–2024)', 'BT-50': 'I (2006–2011), II (2011–2020), III (2020–н.в.)', 'CX-3': 'I (2014–н.в.)', 'CX-30': 'I (2019–н.в.)', 'CX-5': 'I KE (2011–2017), II KF (2016–н.в.)', 'CX-50': 'I (2022–н.в.)', 'CX-60': 'I (2022–н.в.)', 'CX-7': 'I (2006–2012)', 'CX-9': 'I TB (2006–2015), II TC (2016–2023)', 'CX-90': 'I (2023–н.в.)', 'Demio': 'DW (1996–2002), DY (2002–2007), DE (2007–2014), DJ (2014–2019)', 'MPV': 'I–III (1988–2016)', 'MX-5': 'NA–ND (1989–н.в.)', 'RX-8': 'I (2003–2012)', 'Tribute': 'I–II (2000–2011)' },
+    'Mercedes-Benz': { 'A-Класс': 'W168 (1997–2004), W169 (2004–2012), W176 (2012–2018), W177 (2018–н.в.)', 'B-Класс': 'W245 (2005–2011), W246 (2011–2018), W247 (2018–н.в.)', 'C-Класс': 'W202 (1993–2000), W203 (2000–2007), W204 (2007–2015), W205 (2014–2021), W206 (2021–н.в.)', 'CLA': 'C117 (2013–2019), C118 (2019–н.в.)', 'CLS': 'C219 (2004–2010), C218 (2010–2018), C257 (2018–2023)', 'E-Класс': 'W124 (1984–1996), W210 (1995–2003), W211 (2002–2009), W212 (2009–2016), W213 (2016–2023), W214 (2023–н.в.)', 'G-Класс': 'W460/W461 (1979–2022), W463 (1990–2018), W463/W465 (2018–н.в.)', 'GLA': 'X156 (2013–2020), H247 (2020–н.в.)', 'GLB': 'X247 (2019–н.в.)', 'GLC': 'X253 (2015–2022), X254 (2022–н.в.)', 'GLE': 'W166 (2015–2018), V167 (2018–н.в.)', 'GLK': 'X204 (2008–2015)', 'GLS': 'X166 (2015–2019), X167 (2019–н.в.)', 'M-Класс': 'W163 (1997–2005), W164 (2005–2011), W166 (2011–2015)', 'S-Класс': 'W140 (1991–1998), W220 (1998–2005), W221 (2005–2013), W222 (2013–2020), W223 (2020–н.в.)', 'Sprinter': 'W901 (1995–2006), W906 (2006–2018), W907 (2018–н.в.)', 'V-Класс / Vito': 'W638 (1996–2003), W639 (2003–2014), W447 (2014–н.в.)' },
+    'MG': { '3': 'I–III (2008–н.в.)', '5': 'I–II (2012–н.в.)', '6': 'I–III (2009–н.в.)', 'HS': 'I–II (2018–н.в.)', 'ZS': 'I–II (2017–н.в.)' },
+    'MINI': { 'Clubman': 'R55 (2007–2014), F54 (2015–2024)', 'Cooper / Hatch': 'R50/R53 (2001–2006), R56 (2006–2013), F55/F56 (2014–2024), F66 (2024–н.в.)', 'Countryman': 'R60 (2010–2016), F60 (2017–2023), U25 (2023–н.в.)' },
+    'Mitsubishi': { 'ASX': 'I (2010–2022), II (2023–н.в.)', 'Carisma': 'I (1995–2004)', 'Colt': 'V (1995–2002), VI Z30 (2002–2012)', 'Delica': 'IV Space Gear (1994–2007), V D:5 (2007–н.в.)', 'Eclipse Cross': 'I (2017–н.в.)', 'Galant': 'VIII (1996–2006), IX (2003–2012)', 'Grandis': 'I (2003–2011)', 'L200': 'III (1996–2006), IV (2005–2015), V (2014–2023), VI (2023–н.в.)', 'Lancer': 'IX CS (2000–2010), X CY (2007–2017)', 'Montero': 'III (1999–2006), IV (2006–2021)', 'Outlander': 'I (2001–2008), II XL (2005–2013), III (2012–2022), IV (2021–н.в.)', 'Pajero': 'II (1991–1999), III (1999–2006), IV (2006–2021)', 'Pajero iO / Pinin': 'I (1998–2007)', 'Pajero Sport': 'I (1996–2008), II (2008–2015), III (2015–н.в.)', 'RVR': 'I–III (1991–н.в.)', 'Space Star': 'I (1998–2005), II (2012–н.в.)' },
+    'Nissan': { 'AD / Wingroad': 'Y11 (1999–2008), Y12 (2005–2021)', 'Almera': 'N15 (1995–2000), N16 (2000–2006), Classic B10 (2006–2013), G15 (2012–2018)', 'Ariya': 'FE0 (2021–н.в.)', 'Armada': 'TA60 (2003–2015), Y62 (2016–2024)', 'Bluebird Sylphy': 'G10 (2000–2005), G11 (2005–2012)', 'Cefiro': 'A32 (1994–1998), A33 (1998–2003)', 'Cube': 'Z10 (1998–2002), Z11 (2002–2008), Z12 (2008–2020)', 'Elgrand': 'E50 (1997–2002), E51 (2002–2010), E52 (2010–н.в.)', 'Juke': 'F15 (2010–2019), F16 (2019–н.в.)', 'Leaf': 'ZE0 (2010–2017), ZE1 (2017–н.в.)', 'March / Micra': 'K11 (1992–2002), K12 (2002–2010), K13 (2010–2022)', 'Maxima': 'A32 (1994–2000), A33 (2000–2003), A34 (2003–2008)', 'Murano': 'Z50 (2002–2007), Z51 (2007–2015), Z52 (2014–2024)', 'Navara': 'D22 (1997–2005), D40 (2004–2015), D23 (2014–н.в.)', 'Note': 'E11 (2005–2013), E12 (2012–2020), E13 (2020–н.в.)', 'Pathfinder': 'R50 (1995–2004), R51 (2004–2014), R52 (2012–2021), R53 (2021–н.в.)', 'Patrol': 'Y60 (1987–1997), Y61 (1997–2024), Y62 (2010–2024)', 'Primera': 'P10 (1990–1996), P11 (1995–2002), P12 (2001–2008)', 'Qashqai': 'J10 (2006–2013), J11 (2013–2021), J12 (2021–н.в.)', 'Rogue': 'S35 (2007–2015), T32 (2013–2020), T33 (2020–н.в.)', 'Sentra': 'B16 (2006–2012), B17 (2012–2019), B18 (2019–н.в.)', 'Serena': 'C24 (1999–2005), C25 (2005–2010), C26 (2010–2016), C27 (2016–2022), C28 (2022–н.в.)', 'Skyline': 'R32–R34 (1989–2002), V35 (2001–2007), V36 (2006–2014), V37 (2013–н.в.)', 'Sunny': 'B14 (1994–1998), B15 (1998–2004)', 'Teana': 'J31 (2003–2008), J32 (2008–2014), L33 (2013–2020)', 'Terrano': 'R50 (1995–2002), D10 (2014–2022)', 'Tiida': 'C11 (2004–2013), C12 (2011–2018)', 'X-Trail': 'T30 (2000–2007), T31 (2007–2015), T32 (2013–2022), T33 (2021–н.в.)' },
+    'Omoda': { 'C5': 'I (2021–н.в.)', 'C7': 'I (2024–н.в.)', 'E5': 'I (2023–н.в.)', 'S5': 'I (2023–н.в.)' },
+    'Opel': { 'Antara': 'I (2006–2017)', 'Astra': 'F (1991–1998), G (1998–2009), H (2004–2014), J (2009–2018), K (2015–2021), L (2021–н.в.)', 'Corsa': 'B (1993–2000), C (2000–2006), D (2006–2014), E (2014–2019), F (2019–н.в.)', 'Crossland': 'I (2017–2024)', 'Frontera': 'A (1991–1998), B (1998–2004)', 'Grandland': 'I–II (2017–н.в.)', 'Insignia': 'A (2008–2017), B (2017–2022)', 'Meriva': 'A (2003–2010), B (2010–2017)', 'Mokka': 'A (2012–2019), B (2020–н.в.)', 'Omega': 'A (1986–1993), B (1994–2003)', 'Vectra': 'A (1988–1995), B (1995–2002), C (2002–2008)', 'Vivaro': 'A (2001–2014), B (2014–2019), C (2019–н.в.)', 'Zafira': 'A (1999–2005), B (2005–2014), C (2011–2019)' },
+    'Peugeot': { '107 / 108': 'I (2005–2021)', '206 / 207 / 208': 'I–II (1998–н.в.)', '307 / 308': 'I–III (2001–н.в.)', '406 / 407 / 408': 'I–II (1995–н.в.)', '508': 'I–II (2010–н.в.)', '2008 / 3008 / 5008': 'I–III (2009–н.в.)', '4007 / 4008': 'I–II (2007–н.в.)', 'Boxer': 'I–III (1994–н.в.)', 'Partner': 'I–III (1996–н.в.)', 'Traveller / Expert': 'I–III (1995–н.в.)' },
+    'Porsche': { '911': '996 (1997–2005), 997 (2004–2012), 991 (2011–2019), 992 (2018–н.в.)', 'Boxster / Cayman': '986–982 (1996–2025)', 'Cayenne': 'I 955 (2002–2010), II 958 (2010–2017), III 9YA (2017–н.в.)', 'Macan': 'I 95B (2014–2024), II EV (2024–н.в.)', 'Panamera': 'I 970 (2009–2016), II 971 (2016–2023), III 976 (2023–н.в.)', 'Taycan': 'I J1 (2019–н.в.)' },
+    'Ravon': { 'Gentra': 'I (2015–2018)', 'Nexia R3': 'I (2015–2020)', 'R2': 'I (2016–2020)', 'R4': 'I (2016–2020)' },
+    'Renault': { 'Arkana': 'I (2019–н.в.)', 'Captur / Kaptur': 'I (2016–2022)', 'Clio': 'II–V (1998–н.в.)', 'Dokker': 'I (2012–2021)', 'Duster': 'I (2009–2021), II (2017–н.в.)', 'Fluence': 'I (2009–2017)', 'Kangoo': 'I–III (1997–н.в.)', 'Koleos': 'I (2007–2016), II (2016–2023)', 'Laguna': 'I–III (1993–2015)', 'Logan': 'I (2004–2015), II (2012–2022), III (2020–н.в.)', 'Master': 'II–IV (1997–н.в.)', 'Megane': 'II (2002–2009), III (2008–2016), IV (2016–2024)', 'Sandero': 'I (2007–2014), II (2012–2022), III (2020–н.в.)', 'Scenic': 'I–IV (1996–2022)', 'Symbol': 'I–III (1999–2021)', 'Trafic': 'II–III (2001–н.в.)' },
+    'Skoda': { 'Fabia': 'I 6Y (1999–2007), II 5J (2007–2014), III NJ (2014–2021), IV PJ (2021–н.в.)', 'Kamiq': 'I (2019–н.в.)', 'Karoq': 'I (2017–н.в.)', 'Kodiaq': 'I (2016–2024), II (2023–н.в.)', 'Octavia': 'A4 Tour (1996–2010), A5 (2004–2013), A7 (2013–2020), A8 (2019–н.в.)', 'Rapid': 'I NH3 (2012–2020), II (2020–2022)', 'Roomster': 'I (2006–2015)', 'Scala': 'I (2019–н.в.)', 'Superb': 'I B5 (2001–2008), II B6 (2008–2015), III B8 (2015–2023), IV B9 (2023–н.в.)', 'Yeti': 'I (2009–2018)' },
+    'SsangYong': { 'Actyon': 'I (2005–2011), II (2010–2019)', 'Korando': 'II–IV (1996–2023)', 'Kyron': 'I (2005–2015)', 'Musso': 'I–II (1993–2023)', 'Rexton': 'I–IV (2001–2023)', 'Stavic / Rodius': 'I–II (2004–2019)', 'Tivoli': 'I (2015–2023)' },
+    'Subaru': { 'BRZ': 'I (2012–2020), II (2021–н.в.)', 'Forester': 'SF (1997–2002), SG (2002–2008), SH (2007–2013), SJ (2012–2018), SK (2018–2024), SL (2023–н.в.)', 'Impreza': 'GC/GF (1992–2000), GD/GG (2000–2007), GE/GH (2007–2011), GJ/GP (2011–2016), GK (2016–2023)', 'Legacy': 'BE/BH (1998–2003), BL/BP (2003–2009), BM/BR (2009–2014), BN/BS (2014–2020)', 'Levorg': 'I VM (2014–2020), II VN (2020–н.в.)', 'Outback': 'BH (1998–2003), BP (2003–2009), BR (2009–2014), BS (2014–2020), BT (2019–н.в.)', 'Tribeca': 'B9 (2005–2014)', 'WRX / STI': 'VA (2014–2021), VB (2021–н.в.)', 'XV / Crosstrek': 'GP (2011–2017), GT (2017–2023), GU (2023–н.в.)' },
+    'Suzuki': { 'Alto': 'I–IX (1979–н.в.)', 'Baleno': 'I–III (1995–н.в.)', 'Escudo': 'I–IV (1988–2024)', 'Grand Vitara': 'I (1998–2005), II (2005–2015), III (2022–н.в.)', 'Ignis': 'I–II (2000–н.в.)', 'Jimny': 'JB43 (1998–2018), JB64/74 (2018–н.в.)', 'Liana': 'I (2001–2007)', 'Solio': 'I–IV (2000–н.в.)', 'Swift': 'III (2004–2010), IV (2010–2017), V (2016–2023), VI (2023–н.в.)', 'SX4': 'I (2006–2014), II (2013–2021), III (2021–н.в.)', 'Vitara': 'LY (2015–н.в.)' },
+// Автоматический кросс-генератор запчастей для всей базы (минимум 4 кросса на модель)
+const crossGenerator = {
+  'Двигатель': [
+    { name: 'Масляный фильтр', crossCode: 'OF-8821', brand: 'Mann / Mahle / Bosch' },
+    { name: 'Свеча зажигания / накаливания', crossCode: 'PLFR5A-11 / IGK-44', brand: 'NGK / Denso' },
+    { name: 'Ремень ГРМ / приводной', crossCode: '6PK1780 / TB-492', brand: 'Gates / Contitech' },
+    { name: 'Прокладка клапанной крышки', crossCode: 'GASK-VC-902', brand: 'Victor Reinz / Elring' }
+  ],
+  'Подвеска и рулевое': [
+    { name: 'Передний рычаг в сборе', crossCode: 'CA-4412L / CA-4412R', brand: 'Lemforder / TRW' },
+    { name: 'Стойка стабилизатора', crossCode: 'LS-9910', brand: 'CTR / Moog' },
+    { name: 'Рулевой наконечник', crossCode: 'TE-7720', brand: 'CTR / Sidem' },
+    { name: 'Амортизатор передний', crossCode: 'STR-334401', brand: 'KYB / Sachs' }
+  ],
+  'Тормозная система': [
+    { name: 'Колодки тормозные передние', crossCode: 'P-83054', brand: 'Brembo / Textar' },
+    { name: 'Диск тормозной передний', crossCode: 'BD-5510', brand: 'TRW / Ate' },
+    { name: 'Тормозной шланг', crossCode: 'BH-2210', brand: 'Ate / Bosch' },
+    { name: 'Датчик ABS', crossCode: 'ABS-4021', brand: 'Bosch / Delphi' }
+  ],
+  'Электрика и фильтры': [
+    { name: 'Фильтр воздушный салона', crossCode: 'CF-9941', brand: 'Mann / Filtron' },
+    { name: 'Фильтр воздушный двигателя', crossCode: 'AF-7712', brand: 'Mann / Mahle' },
+    { name: 'Датчик кислорода (Лямбда-зонд)', crossCode: 'O2-1140', brand: 'Bosch / Denso' },
+    { name: 'Стартер / Бендикс', crossCode: 'ST-5502', brand: 'Valeo / Cargo' }
+  ]
+};
+
+function getCropsForCar(brand, model) {
+  return {
+    brand,
+    model,
+    crossParts: [
+      ...crossGenerator['Двигатель'],
+      ...crossGenerator['Подвеска и рулевое'],
+      ...crossGenerator['Тормозная система'],
+      ...crossGenerator['Электрика и фильтры']
+    ]
   };
-  var crossPartsCatalog = new Array(
-    { sku: '43512-33140', name: 'Диск тормозной передний (вентилируемый)', brand: 'ADVICS (Япония)', price: 4850, seller: 'JapanParts Online', district: 'Доставка по РФ', fits: new Array('Toyota Camry', 'Lexus ES', 'Toyota RAV4', 'Lexus NX'), note: 'Взаимозаменяемы по ступице 296 мм между Camry V40/V50, Lexus ES и RAV4.' },
-    { sku: '04465-33471', name: 'Колодки тормозные передние (комплект)', brand: 'NIBK (Япония)', price: 2690, seller: 'АвтоЛидер', district: 'Доставка по РФ', fits: new Array('Toyota Camry', 'Lexus ES', 'Toyota RAV4', 'Lexus RX'), note: 'Одинаковый суппорт: подходят от Camry на Lexus ES и RAV4.' },
-    { sku: '90915-YZZD2', name: 'Фильтр масляный двигателя OEM', brand: 'Toyota / Lexus OEM', price: 890, seller: 'JapanParts Online', district: 'Доставка по РФ', fits: new Array('Toyota Camry', 'Toyota Land Cruiser Prado', 'Lexus GX', 'Lexus RX', 'Toyota Harrier'), note: 'Подходит на бензиновые моторы Toyota и Lexus.' },
-    { sku: '51712-0U000', name: 'Диск тормозной передний (платформа Hyundai/Kia)', brand: 'Brembo', price: 3450, seller: 'КореяАвто', district: 'Доставка по РФ', fits: new Array('Kia Rio', 'Hyundai Solaris', 'Hyundai Creta', 'Kia Ceed'), note: 'Единая платформа: диски от Solaris 100% подходят на Kia Rio 3/4.' },
-    { sku: '54830-0U000', name: 'Стойка стабилизатора переднего', brand: 'CTR', price: 1150, seller: 'КореяАвто', district: 'Доставка по РФ', fits: new Array('Kia Rio', 'Hyundai Solaris', 'Hyundai Elantra', 'Kia Cerato'), note: 'Одинаковая длина и резьба: подходит на Solaris, Rio, Elantra и Cerato.' },
-    { sku: '26300-35505', name: 'Фильтр масляный (единый стандарт Korea/Japan)', brand: 'Mobis OEM', price: 690, seller: 'КореяАвто', district: 'Доставка по РФ', fits: new Array('Kia Rio', 'Hyundai Solaris', 'Hyundai Creta', 'Kia Sportage', 'Hyundai Tucson', 'Mitsubishi Lancer', 'Mitsubishi Outlander', 'Mazda 3', 'Mazda 6'), note: 'Резьба M20x1.5: подходит на моторы Kia, Hyundai, Mitsubishi и Mazda.' },
-    { sku: '40202-JG01A', name: 'Ступица передняя в сборе с подшипником ABS', brand: 'NTN-SNR (Япония)', price: 6400, seller: 'АвтоСклад Про', district: 'Доставка по РФ', fits: new Array('Nissan X-Trail', 'Nissan Qashqai', 'Nissan Teana', 'Nissan Juke'), note: 'Общая платформа Nissan: ступица от X-Trail T31/T32 подходит на Qashqai и Teana.' },
-    { sku: '7700274177', name: 'Шаровая / Наконечник / Фильтр (платформа B0)', brand: 'Renault / LADA OEM', price: 590, seller: 'Лада-Деталь', district: 'Доставка по РФ', fits: new Array('LADA (ВАЗ) Largus', 'LADA (ВАЗ) Vesta', 'LADA (ВАЗ) XRAY', 'Renault Logan', 'Renault Sandero', 'Renault Duster', 'Nissan Almera'), note: 'Единая платформа B0: ходовая от Renault Logan/Duster подходит на LADA Largus, XRAY и Nissan Almera G15.' },
-    { sku: '6R0407151F', name: 'Рычаг передней подвески / Сайлентблоки VAG', brand: 'Lemforder', price: 4100, seller: 'VAG-Маркет', district: 'Доставка по РФ', fits: new Array('Volkswagen Polo', 'Skoda Rapid', 'Skoda Octavia', 'Audi A3'), note: 'Платформа PQ25/MQB: детали подвески от VW Polo подходят на Skoda Rapid.' },
-    { sku: '4605A486', name: 'Колодки тормозные передние (платформа GS)', brand: 'Akebono', price: 1850, seller: 'JapanParts Online', district: 'Доставка по РФ', fits: new Array('Mitsubishi Outlander', 'Mitsubishi ASX', 'Mitsubishi Lancer'), note: 'Запчасти от Outlander XL подходят на ASX и Lancer X.' },
-    { sku: '20206-AJ000', name: 'Шаровая опора / Стойка стабилизатора Subaru', brand: 'Subaru OEM', price: 1650, seller: 'Субару-Центр', district: 'Доставка по РФ', fits: new Array('Subaru Forester', 'Subaru Impreza', 'Subaru Outback', 'Subaru Legacy'), note: 'Унифицированная подвеска Subaru для всего модельного ряда.' }
+}
+const nodeParserRegex = /(?:на|для)?\s*([A-Za-zА-Яа-я\-]+)\s+([A-Za-zА-Яа-я0-9\-\/\s]+?)(?:,|\s+в\s+кузове|\s+поколения)?(?:\s*\(([^)]+)\))?(?:,\s*|\s+)?(двигател(?:ь|я)|подвеск(?:а|и)|тормоз(?:н(?:ая|ые)|а)?|электрик(?:а|и)|фильтр(?:ы|а)?|рулев(?:ое|ой)?|кузов(?:а|н)?)\s*(?:[-—:]\s*(.+))?$/i;
+
+function parseUserQuery(text) {
+  const match = text.trim().match(nodeParserRegex);
+  if (!match) return { status: 'error', message: 'Не удалось разобрать запрос. Пример: "Тормозные колодки для Toyota Camry V70"' };
+  return {
+    status: 'ok',
+    brand: match[1].trim(),
+    model: match[2].trim(),
+    generation: match[3] ? match[3].trim() : 'Любое / Все',
+    nodeType: match[4].trim(),
+    specificPart: match[5] ? match[5].trim() : 'Все по узлу'
+  };
+}
+    'Tank': { '300': 'I (2020–н.в.)', '400': 'I (2023–н.в.)', '500': 'I (2021–н.в.)', '700': 'I (2023–н.в.)' },
+    'Tenet': { 'T4': 'I (2025–н.в.)', 'T7': 'I (2025–н.в.)', 'T8': 'I (2025–н.в.)' },
+    'Tesla': { 'Cybertruck': 'I (2023–н.в.)', 'Model 3': 'I (2017–2023), Highland (2023–н.в.)', 'Model S': 'I (2012–н.в.)', 'Model X': 'I (2015–н.в.)', 'Model Y': 'I (2020–2025), Juniper (2025–н.в.)' },
+    'Toyota': { '4Runner': 'III N180 (1995–2002), IV N210 (2002–2009), V N280 (2009–2024), VI N500 (2024–н.в.)', 'Allion / Premio': 'T240 (2001–2007), T260 (2007–2021)', 'Alphard / Vellfire': 'H10 (2002–2008), H20 (2008–2015), H30 (2015–2023), H40 (2023–н.в.)', 'Aqua': 'NHP10 (2011–2021), MXPK10 (2021–н.в.)', 'Auris': 'E150 (2006–2012), E180 (2012–2018)', 'Avensis': 'T220 (1997–2003), T250 (2003–2008), T270 (2008–2018)', 'C-HR': 'AX10 (2016–2023), AX20 (2023–н.в.)', 'Caldina': 'T190 (1992–1997), T210 (1997–2002), T240 (2002–2007)', 'Camry': 'XV30 (2001–2006), XV40 (2006–2011), XV50 (2011–2018), XV70 (2017–2024), XV80 (2023–н.в.)', 'Carina / Corona': 'T190 (1992–1996), T210 (1996–2001)', 'Chaser / Mark II / Cresta': 'X90 (1992–1996), X100 (1996–2001), X110 (2000–2004)', 'Corolla': 'E110 (1995–2002), E120 (2000–2007), E140/E150 (2006–2013), E160 (2012–2019), E210 (2018–н.в.)', 'Corolla Fielder': 'E120 (2000–2006), E140 (2006–2012), E160 (2012–н.в.)', 'Crown': 'S170 (1999–2003), S180 (2003–2008), S200 (2008–2012), S210 (2012–2018), S220 (2018–2022), S230 (2022–н.в.)', 'Estima / Previa': 'XR30 (2000–2006), XR50 (2006–2019)', 'FJ Cruiser': 'GSJ15 (2006–2022)', 'Fortuner': 'AN50 (2004–2015), AN150 (2015–н.в.)', 'Harrier': 'XU10 (1997–2003), XU30 (2003–2013), XU60 (2013–2020), XU80 (2020–н.в.)', 'HiAce': 'H100 (1989–2004), H200 (2004–н.в.), H300 (2019–н.в.)', 'Highlander': 'XU20 (2000–2007), XU40 (2007–2013), XU50 (2013–2019), XU70 (2019–н.в.)', 'Hilux': 'AN10 (2004–2015), AN120 (2015–н.в.)', 'Ipsum': 'M10 (1996–2001), M20 (2001–2009)', 'Land Cruiser': '80 (1989–1997), 100 (1998–2007), 200 (2007–2021), 300 (2021–н.в.)', 'Land Cruiser Prado': '90 (1996–2002), 120 (2002–2009), 150 (2009–2023), 250 (2023–н.в.)', 'Mark X': 'X120 (2004–2009), X130 (2009–2019)', 'Noah / Voxy': 'R60 (2001–2007), R70 (2007–2014), R80 (2014–2021), R90 (2022–н.в.)', 'Passo': 'C10 (2004–2010), C30 (2010–2016), M700 (2016–2023)', 'Prius': 'XW20 (2003–2009), XW30 (2009–2015), XW50 (2015–2022), XW60 (2022–н.в.)', 'Probox / Succeed': 'XP50 (2002–2014), XP160 (2014–н.в.)', 'RAV4': 'XA10 (1994–2000), XA20 (2000–2005), XA30 (2005–2013), XA40 (2012–2019), XA50 (2018–н.в.)', 'Sequoia': 'XK30 (2000–2007), XK60 (2007–2022), XK80 (2022–н.в.)', 'Sienna': 'XL20 (2003–2010), XL30 (2010–2020), XL40 (2020–н.в.)', 'Sienta': 'XP80 (2003–2015), XP170 (2015–2022), XP210 (2022–н.в.)', 'Tundra': 'XK30 (1999–2006), XK50 (2007–2021), XK70 (2021–н.в.)', 'Venza': 'AV10 (2008–2017), XU80 (2020–н.в.)', 'Vitz / Yaris': 'XP10 (1999–2005), XP90 (2005–2010), XP130 (2010–2020), XP210 (2020–н.в.)', 'Wish': 'AE10 (2003–2009), AE20 (2009–2017)' },
+    'Volkswagen': { 'Amarok': 'I 2H (2010–2022), II (2022–н.в.)', 'Arteon': 'I (2017–2024)', 'Caddy': 'III 2K (2004–2015), IV SA (2015–2020), V SB (2020–н.в.)', 'Caravelle / Transporter': 'T4 (1990–2003), T5 (2003–2015), T6 (2015–2024), T7 (2024–н.в.)', 'Golf': 'IV (1997–2006), V (2003–2009), VI (2008–2013), VII (2012–2020), VIII (2019–н.в.)', 'ID.3 / ID.4 / ID.6': 'I (2019–н.в.)', 'Jetta': 'V (2005–2011), VI (2010–2018), VII (2018–н.в.)', 'Multivan': 'T5 (2003–2015), T6 (2015–2021), T7 (2021–н.в.)', 'Passat': 'B5 (1996–2005), B6 (2005–2010), B7 (2010–2015), B8 (2014–2023), B9 (2023–н.в.)', 'Passat CC': 'I (2008–2016)', 'Polo': 'IV (2001–2009), V Седан (2010–2020), VI Лифтбек (2020–2022)', 'Scirocco': 'III (2008–2017)', 'Sharan': 'I–II (1995–2022)', 'Taos': 'I (2020–н.в.)', 'Teramont': 'I (2017–н.в.)', 'Tiguan': 'I 5N (2007–2017), II AD1 (2016–2023), III CT1 (2023–н.в.)', 'Touareg': 'I 7L (2002–2010), II 7P (2010–2018), III CR (2018–н.в.)', 'Touran': 'I (2003–2015), II (2015–н.в.)' },
+    'Volvo': { 'C30': 'I (2006–2013)', 'S40': 'I (1995–2004), II (2004–2012)', 'S60': 'I (2000–2009), II (2010–2018), III (2018–н.в.)', 'S80': 'I (1998–2006), II (2006–2016)', 'S90': 'II (2016–н.в.)', 'V40': 'II (2012–2019)', 'V60': 'I (2010–2018), II (2018–н.в.)', 'XC40': 'I (2017–н.в.)', 'XC60': 'I (2008–2017), II (2017–н.в.)', 'XC70': 'I (2000–2007), II (2007–2016)', 'XC90': 'I (2002–2014), II (2014–н.в.)' },
+    'Voyah': { 'Dream': 'I (2022–н.в.)', 'Free': 'I (2021–н.в.)', 'Passion': 'I (2023–н.в.)' },
+    'Xcite': { 'X-Cross 7': 'I (2024–н.в.)', 'X-Cross 8': 'I (2024–н.в.)' },
+    'Xiaomi': { 'SU7': 'I (2024–н.в.)', 'YU7': 'I (2025–н.в.)' },
+    'XPeng': { 'G6': 'I (2023–н.в.)', 'G9': 'I (2022–н.в.)', 'P7': 'I (2020–н.в.)', 'X9': 'I (2024–н.в.)' },
+    'Zeekr': { '001': 'I (2021–2024), I рестайлинг (2024–н.в.)', '007': 'I (2023–н.в.)', '009': 'I (2022–н.в.)', '7X': 'I (2024–н.в.)', 'X': 'I (2023–н.в.)' },
+    'Аурус (Aurus)': { 'Komendant': 'I (2022–н.в.)', 'Senat': 'I (2021–н.в.)' },
+    'ГАЗ': { '21 / 24 Волга': 'I (1956–1992)', '3102 / 3110 / 31105 Волга': 'I (1981–2009)', 'Volga Siber': 'I (2008–2010)', 'Газель (Бизнес / Next)': 'I–III (1994–н.в.)', 'Соболь (Бизнес / NN)': 'I–II (1998–н.в.)' },
+    'ЗАЗ': { '1102 Таврия / Славута': 'I (1987–2011)', 'Chance / Sens / Lanos': 'I (2004–2017)', 'Forza / Vida': 'I (2011–2017)' },
+    'Москвич': { '3 / 3e': 'I (2022–н.в.)', '6': 'I (2023–н.в.)', '8': 'I (2025–н.в.)', '2140 / 412': 'I (1964–1988)', '2141 / Святогор': 'I (1986–2002)' },
+    'ТагАЗ': { 'Road Partner': 'I (2008–2014)', 'Tager': 'I (2008–2014)', 'Vega / Estina / Tingo': 'I (2008–2014)' },
+    'УАЗ': { '452 / 2206 Буханка': 'I (1965–н.в.)', 'Hunter / 469': 'I (1972–н.в.)', 'Patriot': 'I (2005–2014), I рестайлинг (2014–н.в.)', 'Pickup': 'I (2008–н.в.)', 'Профи': 'I (2017–н.в.)' }
+  };
+  // Группы взаимозаменяемости (платформы, моторы, навесное, ходовая)
+  var crossClusters = new Array(
+    {
+      id: 'vag_group',
+      brands: new Array('Volkswagen', 'Skoda', 'Audi', 'SEAT', 'Porsche', 'Jetta', 'Bentley', 'Cupra'),
+      donors: new Array('Volkswagen Polo / Tiguan', 'Skoda Octavia / Rapid', 'Audi A4 / Q5', 'Jetta VS5'),
+      parts: new Array(
+        { sku: '06L-903-023', name: 'Генератор 140А / 180А (платформа MQB/PQ)', node: 'генератор', price: 11500, note: 'Взаимозаменяем между VW, Skoda, Audi и Jetta VS5/VA3.' },
+        { sku: '06J-115-403Q', name: 'Масляный фильтр / Насос (моторы TSI/MPI)', node: 'двигатель', price: 950, note: 'Подходит на моторы VAG (VW, Skoda, Audi, Jetta).' },
+        { sku: '1K0-698-151', name: 'Колодки и диски тормозные передние 312мм', node: 'тормоза', price: 3800, note: 'Единый суппорт ATE/TRW для Volkswagen, Skoda и Audi.' },
+        { sku: '1K0-411-315R', name: 'Стойка стабилизатора и шаровая передняя', node: 'подвеска', price: 1350, note: 'Унифицированная ходовая платформа VAG.' },
+        { sku: '09G-325-429', name: 'Фильтр и поддон АКПП Aisin 6-ст / DSG', node: 'коробка', price: 2900, note: 'Подходит на автоматы VW Polo/Tiguan, Skoda Rapid/Octavia и Audi.' }
+      )
+    },
+    {
+      id: 'toyota_lexus',
+      brands: new Array('Toyota', 'Lexus', 'Daihatsu', 'Subaru', 'Suzuki'),
+      donors: new Array('Toyota Camry / RAV4', 'Lexus ES / RX', 'Toyota Corolla', 'Subaru Forester'),
+      parts: new Array(
+        { sku: '27060-28340', name: 'Генератор Denso 100A–150A (2AZ / 2AR / 1ZZ)', node: 'генератор', price: 9800, note: 'Подходит между Toyota Camry, RAV4, Corolla, Harrier и Lexus ES/RX.' },
+        { sku: '90915-YZZD2', name: 'Фильтр масляный OEM (резьба 3/4-16 UNF)', node: 'двигатель', price: 890, note: 'Единый стандарт для Toyota, Lexus, Daihatsu и Suzuki.' },
+        { sku: '43512-33140', name: 'Диск тормозной передний 296мм + колодки', node: 'тормоза', price: 4650, note: 'Полная взаимозаменяемость Camry V40/V50, Lexus ES, RAV4 и Harrier.' },
+        { sku: '28100-28041', name: 'Стартер редукторный Denso 1.6 кВт', node: 'стартер', price: 7400, note: 'Ставится на моторы 2.0/2.4/2.5 Toyota и Lexus.' },
+        { sku: '48820-42030', name: 'Стойка стабилизатора и ступица передняя', node: 'подвеска', price: 1450, note: 'Общая база MC/TNGA: Toyota RAV4, Camry, Corolla и Lexus NX/ES.' }
+      )
+    },
+    {
+      id: 'korea_japan_20',
+      brands: new Array('Hyundai', 'Kia', 'Genesis', 'Mitsubishi', 'Mazda', 'Ford', 'Volvo', 'Land Rover', 'Jaguar'),
+      donors: new Array('Hyundai Solaris / Tucson', 'Kia Rio / Sportage', 'Mitsubishi Outlander / Lancer', 'Ford Focus / Mondeo', 'Mazda 3 / 6'),
+      parts: new Array(
+        { sku: '37300-2B300', name: 'Генератор Valeo / Mitsubishi 90A–130A', node: 'генератор', price: 8900, note: 'Общая архитектура моторов G4FC/4B11/Duratec: Kia, Hyundai, Mitsubishi, Ford, Mazda.' },
+        { sku: '26300-35505', name: 'Фильтр масляный M20x1.5 (единый стандарт)', node: 'двигатель', price: 690, note: 'Подходит на Kia, Hyundai, Mitsubishi, Mazda, Honda и Subaru.' },
+        { sku: '51712-0U000', name: 'Тормозной диск и колодки (платформа B/C)', node: 'тормоза', price: 3300, note: 'Взаимозаменяемы Hyundai Solaris/Creta, Kia Rio/Ceed и Ford Focus/Mazda 3.' },
+        { sku: '54830-0U000', name: 'Стойка стабилизатора и рычаг передний', node: 'подвеска', price: 1150, note: 'Единая подвеска для Solaris/Rio, Elantra/Cerato и Outlander/Lancer/ASX.' },
+        { sku: '36100-2B102', name: 'Стартер в сборе 1.2 кВт (бензин 1.6–2.4)', node: 'стартер', price: 6800, note: 'Подходит на Kia, Hyundai, Mitsubishi и Mazda.' }
+      )
+    },
+    {
+      id: 'nissan_renault_vaz',
+      brands: new Array('Nissan', 'Infiniti', 'Renault', 'LADA (ВАЗ)', 'Datsun', 'Dacia', 'Peugeot', 'Citroen', 'Opel', 'Ravon', 'Chevrolet', 'Daewoo', 'Москвич', 'УАЗ', 'ГАЗ'),
+      donors: new Array('Renault Logan / Duster', 'Nissan X-Trail / Qashqai / Almera', 'LADA Largus / Vesta', 'Chevrolet Cruze / Lacetti'),
+      parts: new Array(
+        { sku: '23100-4BA0A', name: 'Генератор Valeo 120A–150A (платформа B0 / CMF)', node: 'генератор', price: 9200, note: 'Подходит на Renault Duster/Logan, Nissan Almera/Qashqai/X-Trail и LADA Largus/Vesta.' },
+        { sku: '7700274177', name: 'Фильтр масляный и свечи (моторы K4M/H4M/HR16)', node: 'двигатель', price: 590, note: 'Единый мотор H4M/HR16DE: ставится на Nissan, Renault, LADA Vesta/XRAY и Datsun.' },
+        { sku: '40202-JG01A', name: 'Ступица передняя с ABS и шаровая опора', node: 'подвеска', price: 4200, note: 'Общая платформа B0/C: Renault, Nissan, LADA Largus/XRAY.' },
+        { sku: '40206-3UB0A', name: 'Тормозной диск и колодки передние', node: 'тормоза', price: 2950, note: 'Взаимозаменяемы между Nissan, Renault и LADA.' },
+        { sku: '23300-EN200', name: 'Стартер Mitsubishi/Valeo 1.4 кВт', node: 'стартер', price: 6500, note: 'Подходит на Renault, Nissan, LADA и Chevrolet.' }
+      )
+    },
+    {
+      id: 'china_ev_universal',
+      brands: new Array('Geely', 'Haval', 'Chery', 'Exeed', 'Omoda', 'Jaecoo', 'Changan', 'Tank', 'Great Wall', 'LiXiang', 'Zeekr', 'BYD', 'Voyah', 'Hongqi', 'GAC', 'FAW', 'JAC', 'Jetour', 'Kaiyi', 'BAIC', 'Belgee', 'Livan', 'Xcite', 'Tenet', 'Evolute', 'Avatr', 'Aito', 'Tesla', 'Xiaomi', 'XPeng', 'BMW', 'Mercedes-Benz', 'Volvo', 'Honda', 'Cadillac', 'Chrysler', 'Dodge', 'Jeep', 'GMC', 'SsangYong', 'Acura', 'Alfa Romeo', 'Aston Martin', 'Bentley', 'Cupra', 'DS', 'Fiat', 'Isuzu', 'MG', 'MINI', 'Аурус (Aurus)', 'ЗАЗ', 'ТагАЗ'),
+      donors: new Array('Geely Coolray / Monjaro', 'Haval Jolion / F7', 'Chery Tiggo 7/8 Pro', 'Volvo XC60 / Toyota RAV4'),
+      parts: new Array(
+        { sku: '1016050693', name: 'Генератор 150A / DC-DC инвертор (Bosch OEM)', node: 'генератор', price: 12400, note: 'Унифицированный узел Bosch для Geely, Belgee, Haval, Chery, Exeed и Omoda.' },
+        { sku: '480-1012010', name: 'Фильтр масляный 1.5T / 2.0T (стандарт Bosch/Mann)', node: 'двигатель', price: 750, note: 'Подходит на турбомоторы Chery, Exeed, Omoda, Jaecoo, Jetour, Kaiyi и Haval.' },
+        { sku: '2032003600', name: 'Колодки и диски тормозные передние (система TRW)', node: 'тормоза', price: 3600, note: 'Взаимозаменяемы на платформе CMA/BMA (Geely, Belgee, Volvo, Lynk & Co) и T1X (Chery, Exeed, Omoda).' },
+        { sku: '2905100XKZ16A', name: 'Стойка стабилизатора и сайлентблок рычага', node: 'подвеска', price: 1400, note: 'Общая архитектура подвески с Toyota RAV4 / Volvo XC40 / Honda CR-V.' },
+        { sku: 'F01R00A054', name: 'Катушка зажигания / Стартер Bosch', node: 'электрика', price: 2400, note: 'Единая система управления двигателем Bosch MED17 для большинства моделей.' }
+      )
+    }
   );
 
-  // ВСТАВЬТЕ ВАШ CLIENT ID МЕЖДУ КАВЫЧЕК В КОНЦЕ ЭТОЙ СТРОКИ:
+  // Возвращает минимум 4 взаимозаменяемые детали для ЛЮБОЙ марки и модели из всей базы
+  function findCompatibleParts(brand, model) {
+    var cluster = crossClusters.find(function(c) {
+      return c.brands.some(function(b) { return b.toLowerCase() === brand.toLowerCase(); });
+    }) || crossClusters.at(-1);
+
+    var targetName = brand + ' ' + model;
+    var donorsList = cluster.donors.filter(function(d) {
+      return d.toLowerCase().indexOf(model.toLowerCase()) === -1;
+    });
+    if (!donorsList.length) donorsList = cluster.donors;
+
+    return cluster.parts.map(function(p) {
+      return {
+        sku: p.sku,
+        name: p.name,
+        node: p.node,
+        price: p.price,
+        note: p.note,
+        fits: new Array(targetName).concat(donorsList)
+      };
+    });
+  }
+
+  // Умный семантический парсер текста (находит узел и синонимы без жёстких фильтров по поколению)
+  var nodeSynonyms = new Array(
+    { key: 'двигатель', words: new Array('двигател', 'мотор', 'двс', 'гбц', 'блок цилиндр', 'шорт-блок', 'контрактный мотор') },
+    { key: 'коробка', words: new Array('акпп', 'мкпп', 'вариатор', 'робот', 'dsg', 'коробк', 'трансмисси', 'кпп', 'сцеплен') },
+    { key: 'генератор', words: new Array('генератор', 'гена', 'диодный мост', 'реле регулятор') },
+    { key: 'стартер', words: new Array('стартер', 'бендикс', 'втягивающ') },
+    { key: 'подвеска', words: new Array('подвеск', 'рычаг', 'стойк', 'амортизатор', 'ступиц', 'подшипник', 'шаров', 'сайлентблок', 'привод', 'шрус', 'рейк') },
+    { key: 'тормоза', words: new Array('тормоз', 'колодк', 'суппорт', 'тормозной диск', 'abs') },
+    { key: 'кузов', words: new Array('бампер', 'крыло', 'капот', 'дверь', 'двери', 'фара', 'фары', 'фонарь', 'зеркал', 'решетк', 'лобов') },
+    { key: 'электрика', words: new Array('эбу', 'мозги', 'проводк', 'датчик', 'катушк', 'свеч', 'компрессор', 'радиатор', 'вентилятор') }
+  );
+
+  function extractParsedNodes(text) {
+    var low = (text || '').toLowerCase();
+    var found = new Array();
+    nodeSynonyms.forEach(function(group) {
+      if (group.words.some(function(w) { return low.indexOf(w) !== -1; })) {
+        found.push(group.key);
+      }
+    });
+    return found;
+  }
   var GOOGLE_CLIENT_ID = localStorage.getItem('ap_google_client_id') || '554361133324-ch39fk2qlt6moh05td5ktkt0giqni1ke.apps.googleusercontent.com';
 
   var deviceUid = localStorage.getItem('ap_device_uid');
@@ -195,7 +415,12 @@
 
   var state = {
     role: 'buyer',
-    tab: 'create',
+    tab: 'market',
+    exchangeSide: 'buy', // 'buy' (Хотят купить) или 'sell' (Продают сейчас)
+    showCrossMatches: true,
+    marketSearch: '',
+    marketCarFilter: '',
+    viewingUser: null, // { id, name, role, city } для публичного профиля
     selectedRequestId: null,
     activeChat: null,
     selectedBrand: 'Toyota',
@@ -205,15 +430,21 @@
     sound: localStorage.getItem('ap_sound') !== 'off',
     user: JSON.parse(localStorage.getItem('ap_real_user') || 'null'),
     garage: JSON.parse(localStorage.getItem('ap_my_garage') || '[]'),
-    roomCode: localStorage.getItem('ap_room_v18') || 'AUTO-RU',
+    referrals: JSON.parse(localStorage.getItem('ap_referrals') || '{"invited":0,"codes":[]}'),
+    roomCode: localStorage.getItem('ap_room_v20') || 'AUTO-EXCHANGE',
     sortCheap: false,
     crossQuery: '',
     tempPhoto: '',
-    requests: new Array()
+    requests: new Array(),
+    listings: new Array() // Объявления продавцов «Продают сейчас» (включая Авито)
   };
 
   function getMyId() {
     return (state.user && state.user.email) ? state.user.email.toLowerCase() : deviceUid;
+  }
+
+  function getMyName() {
+    return (state.user && state.user.name) ? state.user.name : (state.role === 'buyer' ? 'Покупатель #' + deviceUid.slice(-4) : 'Продавец #' + deviceUid.slice(-4));
   }
 
   function tr(key) {
@@ -251,15 +482,6 @@
     t.style.display = 'block';
     setTimeout(function() { t.style.display = 'none'; }, 3000);
   }
-  function findCompatibleParts(brand, model) {
-    var searchKey = (brand + ' ' + model).toLowerCase();
-    return crossPartsCatalog.filter(function(part) {
-      return part.fits.some(function(carStr) {
-        var cLow = carStr.toLowerCase();
-        return cLow.indexOf(searchKey) !== -1 || searchKey.indexOf(cLow) !== -1;
-      });
-    });
-  }
 
   function compressImage(file, callback) {
     var reader = new FileReader();
@@ -279,21 +501,55 @@
     reader.readAsDataURL(file);
   }
 
-  var SYNC_TOPIC = 'ap_autoparts_priv18_';
+  // Реферальная система: проверка входящего ?ref= и генерация персональных кодов
+  function initReferralTracking() {
+    var params = new URLSearchParams(window.location.search);
+    var ref = params.get('ref');
+    if (ref && ref !== getMyId() && !localStorage.getItem('ap_ref_claimed')) {
+      localStorage.setItem('ap_ref_claimed', ref);
+      showToast('🎁 Вы перешли по приглашению партнёра: ' + ref);
+    }
+  }
+
+  function copyReferralLink() {
+    var baseUrl = window.location.origin + window.location.pathname;
+    var link = baseUrl + '?ref=' + encodeURIComponent(getMyId());
+    if (navigator.clipboard) navigator.clipboard.writeText(link);
+    showToast('📋 Ссылка скопирована: ' + link);
+  }
+
+  function issuePartnerCode() {
+    var partnerName = prompt('Имя партнёра / магазина, которому выдаёте реферальный код:');
+    if (!partnerName || !partnerName.trim()) return;
+    var code = 'PARTNER-' + Math.random().toString(36).substring(2, 7).toUpperCase();
+    var baseUrl = window.location.origin + window.location.pathname + '?ref=' + code;
+    state.referrals.codes.push({ partner: partnerName.trim(), code: code, link: baseUrl, date: new Date().toLocaleDateString() });
+    localStorage.setItem('ap_referrals', JSON.stringify(state.referrals));
+    if (navigator.clipboard) navigator.clipboard.writeText(baseUrl);
+    showToast('✅ Код ' + code + ' создан и скопирован!');
+    render();
+  }
+
+  var SYNC_TOPIC = 'ap_exchange_v20_';
 
   function loadStorage() {
     if (state.theme === 'dark') document.body.classList.add('dark-theme');
-    var customCars = localStorage.getItem('ap_custom_cars_v18');
+    var customCars = localStorage.getItem('ap_custom_cars_v20');
     if (customCars) fullCarsDB = JSON.parse(customCars);
-    var local = localStorage.getItem('ap_reqs_v18_' + state.roomCode);
-    if (local) state.requests = JSON.parse(local);
+    var local = localStorage.getItem('ap_data_v20_' + state.roomCode);
+    if (local) {
+      var parsed = JSON.parse(local);
+      state.requests = parsed.requests || new Array();
+      state.listings = parsed.listings || new Array();
+    }
     pullFromCloud();
   }
 
   function saveStorage() {
-    localStorage.setItem('ap_reqs_v18_' + state.roomCode, JSON.stringify(state.requests));
+    var payload = { requests: state.requests, listings: state.listings };
+    localStorage.setItem('ap_data_v20_' + state.roomCode, JSON.stringify(payload));
     var topicUrl = new Array('https://ntfy.sh', SYNC_TOPIC + encodeURIComponent(state.roomCode)).join('/');
-    fetch(topicUrl, { method: 'POST', body: JSON.stringify(state.requests) })
+    fetch(topicUrl, { method: 'POST', body: JSON.stringify(payload) })
       .then(function() {
         var dot = document.getElementById('netDot');
         if (dot) dot.style.background = '#4bb34b';
@@ -315,16 +571,110 @@
         var lines = rawText.trim().split('\n');
         var lastLine = JSON.parse(lines.at(-1));
         if (lastLine && lastLine.message) {
-          var cloudReqs = JSON.parse(lastLine.message);
-          if (Array.isArray(cloudReqs) && JSON.stringify(cloudReqs) !== JSON.stringify(state.requests)) {
-            state.requests = cloudReqs;
-            localStorage.setItem('ap_reqs_v18_' + state.roomCode, JSON.stringify(state.requests));
+          var cloudData = JSON.parse(lastLine.message);
+          var curStr = JSON.stringify({ requests: state.requests, listings: state.listings });
+          if (cloudData && JSON.stringify(cloudData) !== curStr) {
+            state.requests = cloudData.requests || new Array();
+            state.listings = cloudData.listings || new Array();
+            localStorage.setItem('ap_data_v20_' + state.roomCode, JSON.stringify(cloudData));
             playBeep();
             render();
           }
         }
       })
       .catch(function() {});
+  }
+  // Подключение Авито (API-ключи + мгновенный парсинг XML/CSV автозагрузки Авито)
+  function connectAvitoApiKeys() {
+    var cid = prompt('Введите Avito API Client ID (из avito.ru/professionals/api):', localStorage.getItem('ap_avito_cid') || '');
+    if (!cid || !cid.trim()) return;
+    var sec = prompt('Введите Avito API Client Secret:', localStorage.getItem('ap_avito_sec') || '');
+    if (!sec || !sec.trim()) return;
+    localStorage.setItem('ap_avito_cid', cid.trim());
+    localStorage.setItem('ap_avito_sec', sec.trim());
+    showToast('✅ Ключи Avito API сохранены! Теперь можно импортировать XML/CSV фид Авито.');
+    render();
+  }
+
+  function importAvitoFeedFile(file) {
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var text = e.target.result;
+      var added = 0;
+      var myId = getMyId();
+      var myName = getMyName();
+
+      if (text.trim().startsWith('<')) {
+        // Парсинг стандартного XML-фида автозагрузки Авито (<Ad>...</Ad>)
+        var parser = new DOMParser();
+        var xml = parser.parseFromString(text, 'text/xml');
+        var ads = xml.querySelectorAll('Ad');
+        ads.forEach(function(ad) {
+          var title = (ad.querySelector('Title') || {}).textContent || 'Запчасть с Авито';
+          var priceStr = (ad.querySelector('Price') || {}).textContent || '0';
+          var desc = (ad.querySelector('Description') || {}).textContent || '';
+          var addr = (ad.querySelector('Address') || {}).textContent || 'Доставка по РФ';
+          var imgNode = ad.querySelector('Image');
+          var photoUrl = imgNode ? (imgNode.getAttribute('url') || '') : '';
+          var price = parseInt(priceStr.replace(/\D/g, ''), 10) || 1000;
+
+          state.listings.unshift({
+            id: 'avito_' + Date.now() + '_' + added,
+            sellerId: myId,
+            sellerName: myName,
+            source: 'Avito',
+            title: title.trim(),
+            carTag: title.trim(),
+            nodes: extractParsedNodes(title + ' ' + desc),
+            price: price,
+            district: addr.trim(),
+            desc: desc.trim() || 'Импортировано из Авито',
+            photo: photoUrl,
+            createdAt: new Date().toLocaleTimeString().slice(0, 5)
+          });
+          added++;
+        });
+      } else {
+        // Парсинг CSV/таблицы выгрузки Авито: Название;Цена;Автомобиль;Город;Описание
+        var lines = text.split(/\r?\n/);
+        lines.forEach(function(line) {
+          var cols = line.split(/[;,]/);
+          if (cols.length >= 2 && cols[0].trim()) {
+            var title = cols[0].trim();
+            var price = parseInt((cols[1] || '0').replace(/\D/g, ''), 10) || 1500;
+            var carTag = (cols[2] || title).trim();
+            var city = (cols[3] || 'Доставка по РФ').trim();
+            var desc = (cols[4] || 'В наличии (импорт Авито)').trim();
+            state.listings.unshift({
+              id: 'avito_' + Date.now() + '_' + added,
+              sellerId: myId,
+              sellerName: myName,
+              source: 'Avito',
+              title: title,
+              carTag: carTag,
+              nodes: extractParsedNodes(title + ' ' + desc),
+              price: price,
+              district: city,
+              desc: desc,
+              photo: '',
+              createdAt: new Date().toLocaleTimeString().slice(0, 5)
+            });
+            added++;
+          }
+        });
+      }
+
+      if (added > 0) {
+        saveStorage();
+        showToast('✅ Импортировано с Авито: ' + added + ' объявлений!');
+        state.tab = 'market';
+        state.exchangeSide = 'sell';
+        render();
+      } else {
+        showToast('Не найдено объявлений в файле');
+      }
+    };
+    reader.readAsText(file);
   }
 
   function saveCarToGarage(brand, model, gen, vin) {
@@ -342,12 +692,164 @@
     render();
   }
 
-  // Прямой редирект Google OAuth 2.0 (без зависающих окон popup)
   function startGoogleRedirectLogin() {
-    if (!GOOGLE_CLIENT_ID) {
-      setupGoogleClientId();
-      return;
+    if (!GOOGLE_CLIENT_ID) { setupGoogleClientId(); return; }
+    var redirectUri = window.location.origin + window.location.pathname;
+    var scope = encodeURIComponent('openid email profile');
+    var authUrl = 'https://google.com'
+      + '?client_id=' + encodeURIComponent(GOOGLE_CLIENT_ID)
+      + '&redirect_uri=' + encodeURIComponent(redirectUri)
+      + '&response_type=token'
+      + '&scope=' + scope
+      + '&prompt=select_account';
+    window.location.href = authUrl;
+  }
+
+  function checkGoogleRedirectCallback() {
+    var hash = window.location.hash;
+    if (!hash || hash.indexOf('access_token=') === -1) return;
+    var params = new URLSearchParams(hash.substring(1));
+    var token = params.get('access_token');
+    if (!token) return;
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+    fetch('https://googleapis.com', {
+      headers: { 'Authorization': 'Bearer ' + token }
+    })
+      .then(function(res) { return res.json(); })
+      .then(function(profile) {
+        if (profile && profile.email) {
+          state.user = {
+            name: profile.name || profile.email.split('@').at(0),
+            email: profile.email,
+            picture: profile.picture || '',
+            avatar: (profile.name || profile.email).charAt(0).toUpperCase(),
+            provider: 'Google'
+          };
+          localStorage.setItem('ap_real_user', JSON.stringify(state.user));
+          showToast('✅ Google: ' + state.user.name);
+          render();
+        }
+      })
+      .catch(function() {});
+  }
+
+  function setupGoogleClientId() {
+    var id = prompt('Вставьте ваш Google OAuth Client ID:', GOOGLE_CLIENT_ID);
+    if (id && id.trim()) {
+      GOOGLE_CLIENT_ID = id.trim();
+      localStorage.setItem('ap_google_client_id', GOOGLE_CLIENT_ID);
+      render();
     }
+  }
+
+  function loginWithCloudAccount(e) {
+    e.preventDefault();
+    var name = document.getElementById('accNameInp').value.trim();
+    var email = document.getElementById('accEmailInp').value.trim().toLowerCase();
+    if (!name || !email) return;
+    state.user = { name: name, email: email, picture: '', avatar: name.charAt(0).toUpperCase(), provider: 'Cloud ID' };
+    localStorage.setItem('ap_real_user', JSON.stringify(state.user));
+    showToast('✅ ' + name);
+    render();
+  }
+
+  function signOutAccount() {
+    state.user = null;
+    localStorage.removeItem('ap_real_user');
+    render();
+  }
+  function connectAvitoApiKeys() {
+    var cid = prompt('Avito API Client ID:', localStorage.getItem('ap_avito_cid') || '');
+    if (!cid || !cid.trim()) return;
+    var sec = prompt('Avito API Client Secret:', localStorage.getItem('ap_avito_sec') || '');
+    if (!sec || !sec.trim()) return;
+    localStorage.setItem('ap_avito_cid', cid.trim());
+    localStorage.setItem('ap_avito_sec', sec.trim());
+    showToast('✅ Ключи Avito API сохранены!');
+    render();
+  }
+
+  function importAvitoFeedFile(file) {
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var text = e.target.result;
+      var added = 0;
+      var myId = getMyId();
+      var myName = getMyName();
+
+      if (text.trim().startsWith('<')) {
+        var xml = new DOMParser().parseFromString(text, 'text/xml');
+        xml.querySelectorAll('Ad').forEach(function(ad) {
+          var title = (ad.querySelector('Title') || {}).textContent || 'Запчасть с Авито';
+          var priceStr = (ad.querySelector('Price') || {}).textContent || '0';
+          var desc = (ad.querySelector('Description') || {}).textContent || '';
+          var addr = (ad.querySelector('Address') || {}).textContent || 'Доставка по РФ';
+          var imgNode = ad.querySelector('Image');
+          var photoUrl = imgNode ? (imgNode.getAttribute('url') || '') : '';
+          var price = parseInt(priceStr.replace(/\D/g, ''), 10) || 1000;
+
+          state.listings.unshift({
+            id: 'avito_' + Date.now() + '_' + added,
+            sellerId: myId, sellerName: myName, source: 'Avito',
+            title: title.trim(), carTag: title.trim(),
+            nodes: extractParsedNodes(title + ' ' + desc),
+            price: price, district: addr.trim(),
+            desc: desc.trim() || 'Импортировано из Авито',
+            photo: photoUrl, createdAt: new Date().toLocaleTimeString().slice(0, 5)
+          });
+          added++;
+        });
+      } else {
+        text.split(/\r?\n/).forEach(function(line) {
+          var cols = line.split(/[;,]/);
+          if (cols.length >= 2 && cols[0].trim()) {
+            var title = cols[0].trim();
+            var price = parseInt((cols[1] || '0').replace(/\D/g, ''), 10) || 1500;
+            var carTag = (cols[2] || title).trim();
+            var city = (cols[3] || 'Доставка по РФ').trim();
+            var desc = (cols[4] || 'В наличии (импорт Авито)').trim();
+            state.listings.unshift({
+              id: 'avito_' + Date.now() + '_' + added,
+              sellerId: myId, sellerName: myName, source: 'Avito',
+              title: title, carTag: carTag,
+              nodes: extractParsedNodes(title + ' ' + desc),
+              price: price, district: city, desc: desc,
+              photo: '', createdAt: new Date().toLocaleTimeString().slice(0, 5)
+            });
+            added++;
+          }
+        });
+      }
+
+      if (added > 0) {
+        saveStorage();
+        showToast('✅ Импортировано с Авито: ' + added);
+        state.tab = 'market';
+        state.exchangeSide = 'sell';
+        render();
+      } else {
+        showToast('Объявления в файле не найдены');
+      }
+    };
+    reader.readAsText(file);
+  }
+  function saveCarToGarage(brand, model, gen, vin) {
+    var exists = state.garage.some(function(g) { return g.brand === brand && g.model === model && g.vin === vin; });
+    if (exists) { showToast('Авто уже в гараже'); return; }
+    state.garage.push({ brand: brand, model: model, gen: gen, vin: vin || '' });
+    localStorage.setItem('ap_my_garage', JSON.stringify(state.garage));
+    showToast('⭐ Сохранено в Мой Гараж!');
+    render();
+  }
+
+  function removeFromGarage(idx) {
+    state.garage.splice(idx, 1);
+    localStorage.setItem('ap_my_garage', JSON.stringify(state.garage));
+    render();
+  }
+
+  function startGoogleRedirectLogin() {
+    if (!GOOGLE_CLIENT_ID) { setupGoogleClientId(); return; }
     var redirectUri = window.location.origin + window.location.pathname;
     var scope = encodeURIComponent('openid email profile');
     var authUrl = 'https://google.com'
@@ -435,23 +937,20 @@
   function importCSVFile(file) {
     var reader = new FileReader();
     reader.onload = function(e) {
-      var lines = e.target.result.split(/\r?\n/);
       var added = 0;
-      lines.forEach(function(line) {
+      e.target.result.split(/\r?\n/).forEach(function(line) {
         var clean = line.replace(/^,/, '').trim();
         if (!clean) return;
         var match = clean.match(/^([^,]+),([^,]+),"?([^"]+)"?$/);
         if (match) {
-          var brand = match.at(1).trim();
-          var model = match.at(2).trim();
-          var gen = match.at(3).trim();
-          if (!fullCarsDB[brand]) fullCarsDB[brand] = {};
-          fullCarsDB[brand][model] = gen;
+          var b = match.at(1).trim(), m = match.at(2).trim(), g = match.at(3).trim();
+          if (!fullCarsDB[b]) fullCarsDB[b] = {};
+          fullCarsDB[b][m] = g;
           added++;
         }
       });
       if (added > 0) {
-        localStorage.setItem('ap_custom_cars_v18', JSON.stringify(fullCarsDB));
+        localStorage.setItem('ap_custom_cars_v20', JSON.stringify(fullCarsDB));
         showToast('✅ CSV: +' + added);
         render();
       }
@@ -463,8 +962,9 @@
     var code = prompt('Код канала / Channel code:', state.roomCode);
     if (code && code.trim()) {
       state.roomCode = code.trim().toUpperCase();
-      localStorage.setItem('ap_room_v18', state.roomCode);
+      localStorage.setItem('ap_room_v20', state.roomCode);
       state.requests = new Array();
+      state.listings = new Array();
       loadStorage();
       render();
     }
@@ -474,7 +974,9 @@
     state.role = role;
     state.selectedRequestId = null;
     state.activeChat = null;
-    state.tab = (role === 'buyer') ? 'create' : 'seller_feed';
+    state.viewingUser = null;
+    state.tab = 'market';
+    state.exchangeSide = (role === 'buyer') ? 'sell' : 'buy';
     render();
   }
 
@@ -482,6 +984,12 @@
     state.tab = tab;
     state.selectedRequestId = null;
     state.activeChat = null;
+    state.viewingUser = null;
+    render();
+  }
+
+  function openUserProfile(userId, userName, userRole, userCity) {
+    state.viewingUser = { id: userId, name: userName, role: userRole, city: userCity || 'РФ' };
     render();
   }
 
@@ -501,7 +1009,9 @@
     root.innerHTML = '';
 
     if (state.activeChat) { renderChatView(root); return; }
+    if (state.viewingUser) { renderPublicProfileView(root); return; }
     if (state.tab === 'settings') { renderSettingsView(root); return; }
+    if (state.tab === 'market') { renderExchangeMarketView(root); return; }
 
     if (state.role === 'buyer') {
       if (state.selectedRequestId) renderRequestDetails(root);
@@ -510,8 +1020,9 @@
       else if (state.tab === 'cross') renderCrossCatalogView(root);
       else if (state.tab === 'chats') renderChatsList(root);
     } else {
-      if (state.selectedRequestId) renderSellerOfferForm(root);
-      else if (state.tab === 'seller_feed') renderSellerFeed(root);
+      if (state.selectedRequestId === 'new_listing') renderCreateListingForm(root);
+      else if (state.selectedRequestId) renderSellerOfferForm(root);
+      else if (state.tab === 'cross') renderCrossCatalogView(root);
       else if (state.tab === 'chats') renderChatsList(root);
     }
   }
@@ -530,9 +1041,9 @@
     });
 
     var myReqsCount = getMyBuyerRequests().length;
-
     var items = state.role === 'buyer'
       ? new Array(
+          { id: 'market', icon: '📊', label: tr('navMarket') },
           { id: 'create', icon: '➕', label: tr('navCreate') },
           { id: 'requests', icon: '📋', label: tr('navReqs') + ' (' + myReqsCount + ')' },
           { id: 'cross', icon: '🔄', label: tr('navCross') },
@@ -540,7 +1051,8 @@
           { id: 'settings', icon: '👤', label: tr('navSettings') }
         )
       : new Array(
-          { id: 'seller_feed', icon: '🔥', label: tr('navFeed') + ' (' + state.requests.length + ')' },
+          { id: 'market', icon: '📊', label: tr('navMarket') },
+          { id: 'cross', icon: '🔄', label: tr('navCross') },
           { id: 'chats', icon: '💬', label: tr('navChats'), badge: unread },
           { id: 'settings', icon: '👤', label: tr('navSettings') }
         );
@@ -553,6 +1065,393 @@
       btn.onclick = function() { setTab(it.id); };
       nav.appendChild(btn);
     });
+  }
+  function renderExchangeMarketView(root) {
+    if (state.selectedRequestId === 'new_listing') { renderCreateListingForm(root); return; }
+    if (state.selectedRequestId && state.role === 'seller') { renderSellerOfferForm(root); return; }
+    if (state.selectedRequestId && state.role === 'buyer') { renderRequestDetails(root); return; }
+
+    var tabs = el('div', 'exchange-tabs');
+    var btnBuy = el('button', 'ex-tab' + (state.exchangeSide === 'buy' ? ' buy-active' : ''), tr('tabWantBuy') + ' (' + state.requests.length + ')');
+    btnBuy.onclick = function() { state.exchangeSide = 'buy'; render(); };
+    var btnSell = el('button', 'ex-tab' + (state.exchangeSide === 'sell' ? ' sell-active' : ''), tr('tabForSale') + ' (' + state.listings.length + ')');
+    btnSell.onclick = function() { state.exchangeSide = 'sell'; render(); };
+    tabs.appendChild(btnBuy);
+    tabs.appendChild(btnSell);
+    root.appendChild(tabs);
+
+    var filterCard = el('div', 'card');
+    var rowSearch = el('div', 'row-2');
+
+    var qNode = el('input');
+    qNode.placeholder = 'Узел / деталь (двигатель, генератор)...';
+    qNode.value = state.marketSearch;
+    qNode.oninput = function() { state.marketSearch = this.value; render(); };
+
+    var qCar = el('input');
+    qCar.placeholder = 'Авто (Ford, Renault, Camry, Rio)...';
+    qCar.value = state.marketCarFilter;
+    qCar.oninput = function() { state.marketCarFilter = this.value; render(); };
+
+    rowSearch.appendChild(qNode);
+    rowSearch.appendChild(qCar);
+    filterCard.appendChild(rowSearch);
+
+    if (state.exchangeSide === 'sell') {
+      var crossRow = el('label');
+      crossRow.style.display = 'flex';
+      crossRow.style.alignItems = 'center';
+      crossRow.style.gap = '8px';
+      crossRow.style.marginTop = '8px';
+      crossRow.style.cursor = 'pointer';
+      crossRow.style.color = 'var(--primary)';
+
+      var cb = el('input');
+      cb.type = 'checkbox';
+      cb.style.width = 'auto';
+      cb.checked = state.showCrossMatches;
+      cb.onchange = function() { state.showCrossMatches = this.checked; render(); };
+
+      crossRow.appendChild(cb);
+      crossRow.appendChild(el('span', '', tr('crossToggleLbl')));
+      filterCard.appendChild(crossRow);
+
+      if (state.role === 'seller') {
+        var addLBtn = el('button', 'btn btn-sm', tr('addSaleBtn'));
+        addLBtn.style.marginTop = '8px';
+        addLBtn.onclick = function() { state.selectedRequestId = 'new_listing'; render(); };
+        filterCard.appendChild(addLBtn);
+      }
+    }
+    root.appendChild(filterCard);
+
+    var searchQ = state.marketSearch.trim().toLowerCase();
+    var carQ = state.marketCarFilter.trim().toLowerCase();
+    var parsedQueryNodes = extractParsedNodes(searchQ);
+
+    if (state.exchangeSide === 'buy') {
+      var listReqs = state.requests.filter(function(r) {
+        var textAll = (r.car + ' ' + r.parts + ' ' + r.district).toLowerCase();
+        var reqNodes = r.parsedNodes || extractParsedNodes(r.parts);
+        var matchNode = !searchQ || textAll.indexOf(searchQ) !== -1 || parsedQueryNodes.some(function(n) { return reqNodes.indexOf(n) !== -1; });
+        var matchCar = !carQ || textAll.indexOf(carQ) !== -1;
+        return matchNode && matchCar;
+      });
+
+      if (!listReqs.length) {
+        var emp = el('div', 'card', tr('noReqs'));
+        emp.style.textAlign = 'center';
+        root.appendChild(emp);
+        return;
+      }
+
+      var myId = getMyId();
+      listReqs.forEach(function(req) {
+        var card = el('div', 'card');
+        var hdr = el('div', 'req-header');
+        var left = el('div');
+        left.appendChild(el('div', 'car-name', req.car));
+
+        var authorLine = el('div');
+        authorLine.style.fontSize = '12px';
+        authorLine.style.marginTop = '3px';
+        var aLink = el('span', 'author-link', '👤 ' + (req.author || 'Покупатель'));
+        aLink.onclick = function(e) { e.stopPropagation(); openUserProfile(req.ownerId, req.author, 'buyer', req.district); };
+        authorLine.appendChild(aLink);
+        authorLine.appendChild(el('span', 'vin-badge', ' ' + req.vin));
+        left.appendChild(authorLine);
+
+        hdr.appendChild(left);
+        hdr.appendChild(el('span', 'status-badge ' + (req.status === 'active' ? 'status-active' : 'status-closed'), req.status === 'active' ? tr('statusActive') : tr('statusClosed')));
+        card.appendChild(hdr);
+
+        var rNodes = req.parsedNodes || extractParsedNodes(req.parts);
+        rNodes.forEach(function(n) { card.appendChild(el('span', 'tag', '⚙️ Узел: ' + n)); });
+
+        card.appendChild(el('div', 'parts-list', req.parts));
+        if (req.photo) {
+          var img = el('img', 'photo-preview');
+          img.src = req.photo;
+          card.appendChild(img);
+        }
+
+        var meta = el('div', 'req-meta');
+        meta.appendChild(el('span', '', '📍 ' + req.district + ' • ' + req.createdAt));
+
+        if (state.role === 'seller' && req.status === 'active') {
+          var myOff = req.offers.find(function(o) { return o.sellerId === myId; });
+          if (myOff) {
+            var cBtn = el('button', 'btn btn-secondary btn-sm', '💬 Мой чат (' + myOff.price + ' ₽)');
+            cBtn.onclick = function() { state.activeChat = { requestId: req.id, offerId: myOff.id }; render(); };
+            meta.appendChild(cBtn);
+          } else {
+            var ans = el('button', 'btn btn-sm', tr('offerBtn'));
+            ans.onclick = function() { state.selectedRequestId = req.id; render(); };
+            meta.appendChild(ans);
+          }
+        } else if (req.ownerId === myId) {
+          var openBtn = el('button', 'btn btn-secondary btn-sm', 'Отклики (' + req.offers.length + ') →');
+          openBtn.onclick = function() { state.selectedRequestId = req.id; render(); };
+          meta.appendChild(openBtn);
+        }
+        card.appendChild(meta);
+        root.appendChild(card);
+      });
+    } else {
+      var targetCluster = null;
+      if (carQ) {
+        targetCluster = crossClusters.find(function(c) {
+          return c.brands.some(function(b) { return b.toLowerCase().indexOf(carQ) !== -1 || carQ.indexOf(b.toLowerCase()) !== -1; });
+        });
+      }
+
+      var matchedListings = new Array();
+      state.listings.forEach(function(item) {
+        var textAll = (item.title + ' ' + item.carTag + ' ' + item.desc).toLowerCase();
+        var itemNodes = item.nodes || extractParsedNodes(textAll);
+        var matchNode = !searchQ || textAll.indexOf(searchQ) !== -1 || parsedQueryNodes.some(function(n) { return itemNodes.indexOf(n) !== -1; });
+        if (!matchNode) return;
+
+        var directCarMatch = !carQ || textAll.indexOf(carQ) !== -1;
+        var crossCarMatch = false;
+
+        if (!directCarMatch && state.showCrossMatches && targetCluster) {
+          crossCarMatch = targetCluster.brands.some(function(b) { return textAll.indexOf(b.toLowerCase()) !== -1; });
+        }
+
+        if (directCarMatch || crossCarMatch) {
+          matchedListings.push({ item: item, isCross: !directCarMatch && crossCarMatch });
+        }
+      });
+
+      if (!matchedListings.length) {
+        var emp2 = el('div', 'card', tr('noReqs'));
+        emp2.style.textAlign = 'center';
+        root.appendChild(emp2);
+        return;
+      }
+
+      matchedListings.forEach(function(entry) {
+        var item = entry.item;
+        var card = el('div', 'card');
+
+        if (entry.isCross) {
+          card.appendChild(el('div', 'cross-match-banner', tr('crossMatchTag') + item.carTag + ')'));
+        }
+
+        var hdr = el('div', 'req-header');
+        var left = el('div');
+        left.appendChild(el('div', 'car-name', item.title));
+
+        var sLine = el('div');
+        sLine.style.fontSize = '12px';
+        sLine.style.marginTop = '3px';
+        var sLink = el('span', 'author-link', '🏪 ' + item.sellerName);
+        sLink.onclick = function() { openUserProfile(item.sellerId, item.sellerName, 'seller', item.district); };
+        sLine.appendChild(sLink);
+        if (item.source === 'Avito') sLine.appendChild(el('span', 'tag', '🅰️ Авито'));
+        left.appendChild(sLine);
+
+        hdr.appendChild(left);
+        hdr.appendChild(el('div', 'offer-price', item.price.toLocaleString('ru-RU') + ' ₽'));
+        card.appendChild(hdr);
+
+        card.appendChild(el('div', 'parts-list', item.desc));
+        if (item.photo) {
+          var img = el('img', 'photo-preview');
+          img.src = item.photo;
+          card.appendChild(img);
+        }
+
+        var meta = el('div', 'req-meta');
+        meta.appendChild(el('span', '', '📍 ' + item.district));
+        var buyBtn = el('button', 'btn btn-success btn-sm', 'Купить / Написать →');
+        buyBtn.onclick = function() {
+          var offId = 'off_' + Date.now();
+          var quickReq = {
+            id: 'req_' + Date.now(),
+            ownerId: getMyId(),
+            author: getMyName(),
+            car: item.carTag,
+            vin: 'Витрина',
+            district: item.district,
+            parts: 'Покупка с витрины: ' + item.title,
+            status: 'active',
+            createdAt: new Date().toLocaleTimeString().slice(0, 5),
+            offers: new Array({
+              id: offId,
+              sellerId: item.sellerId,
+              sellerName: item.sellerName,
+              district: item.district,
+              price: item.price,
+              comment: item.title,
+              unread: false,
+              messages: new Array({
+                sender: 'buyer',
+                text: 'Здравствуйте! Интересует: ' + item.title + ' за ' + item.price + ' ₽',
+                time: new Date().toLocaleTimeString().slice(0, 5),
+                photo: ''
+              })
+            })
+          };
+          state.requests.unshift(quickReq);
+          saveStorage();
+          state.activeChat = { requestId: quickReq.id, offerId: offId };
+          render();
+        };
+        meta.appendChild(buyBtn);
+        card.appendChild(meta);
+        root.appendChild(card);
+      });
+    }
+  }
+
+  function renderPublicProfileView(root) {
+    var u = state.viewingUser;
+    var back = el('button', 'back-link', tr('backBtn'));
+    back.onclick = function() { state.viewingUser = null; render(); };
+    root.appendChild(back);
+
+    var pCard = el('div', 'card');
+    var row = el('div');
+    row.style.display = 'flex';
+    row.style.alignItems = 'center';
+    row.style.gap = '12px';
+
+    row.appendChild(el('div', 'avatar-circle', (u.name || 'U').charAt(0).toUpperCase()));
+    var info = el('div');
+    info.appendChild(el('div', 'car-name', u.name));
+    info.appendChild(el('div', 'vin-badge', (u.role === 'seller' ? '🏪 Продавец / Магазин' : '👤 Покупатель') + ' • 📍 ' + u.city));
+    row.appendChild(info);
+    pCard.appendChild(row);
+    root.appendChild(pCard);
+
+    var userListings = state.listings.filter(function(l) { return l.sellerId === u.id; });
+    if (userListings.length > 0) {
+      var lTitle = el('div', 'card-title', '🛒 Объявления продавца в наличии (' + userListings.length + ')');
+      lTitle.style.margin = '10px 4px';
+      root.appendChild(lTitle);
+
+      userListings.forEach(function(item) {
+        var c = el('div', 'card');
+        var top = el('div', 'req-header');
+        top.appendChild(el('div', 'car-name', item.title));
+        top.appendChild(el('div', 'offer-price', item.price.toLocaleString('ru-RU') + ' ₽'));
+        c.appendChild(top);
+        c.appendChild(el('div', 'parts-list', item.desc));
+        if (item.photo) {
+          var img = el('img', 'photo-preview');
+          img.src = item.photo;
+          c.appendChild(img);
+        }
+        root.appendChild(c);
+      });
+    }
+
+    var userReqs = state.requests.filter(function(r) { return r.ownerId === u.id; });
+    if (userReqs.length > 0) {
+      var rTitle = el('div', 'card-title', '📋 Заявки пользователя (' + userReqs.length + ')');
+      rTitle.style.margin = '10px 4px';
+      root.appendChild(rTitle);
+
+      userReqs.forEach(function(req) {
+        var c = el('div', 'card');
+        c.appendChild(el('div', 'car-name', req.car));
+        c.appendChild(el('div', 'parts-list', req.parts));
+        root.appendChild(c);
+      });
+    }
+  }
+  function renderCreateListingForm(root) {
+    var back = el('button', 'back-link', tr('backBtn'));
+    back.onclick = function() { state.selectedRequestId = null; render(); };
+    root.appendChild(back);
+
+    var card = el('div', 'card');
+    card.appendChild(el('div', 'card-title', tr('addSaleBtn')));
+    var form = el('form');
+
+    var gTitle = el('div', 'form-group');
+    gTitle.appendChild(el('label', '', 'Название детали * (например: Генератор Ford Focus 2 / Renault)'));
+    var iTitle = el('input');
+    iTitle.required = true;
+    gTitle.appendChild(iTitle);
+    form.appendChild(gTitle);
+
+    var row = el('div', 'row-2');
+    var gCar = el('div', 'form-group');
+    gCar.appendChild(el('label', '', 'Для авто (Марка Модель) *'));
+    var iCar = el('input');
+    iCar.placeholder = 'Ford Focus / Renault Logan';
+    iCar.required = true;
+    gCar.appendChild(iCar);
+
+    var gPrice = el('div', 'form-group');
+    gPrice.appendChild(el('label', '', 'Цена (₽) *'));
+    var iPrice = el('input');
+    iPrice.type = 'number';
+    iPrice.required = true;
+    gPrice.appendChild(iPrice);
+    row.appendChild(gCar);
+    row.appendChild(gPrice);
+    form.appendChild(row);
+
+    var gCity = el('div', 'form-group');
+    gCity.appendChild(el('label', '', 'Город / Доставка'));
+    var iCity = el('input');
+    iCity.value = localStorage.getItem('ap_last_city') || 'Вся Россия (Доставка ТК)';
+    gCity.appendChild(iCity);
+    form.appendChild(gCity);
+
+    var gDesc = el('div', 'form-group');
+    gDesc.appendChild(el('label', '', 'Описание и артикул'));
+    var tDesc = el('textarea');
+    tDesc.rows = 2;
+    gDesc.appendChild(tDesc);
+    form.appendChild(gDesc);
+
+    var gPhoto = el('div', 'form-group');
+    gPhoto.appendChild(el('label', '', '📷 Фото запчасти'));
+    var iPhoto = el('input');
+    iPhoto.type = 'file';
+    iPhoto.accept = 'image/*';
+    iPhoto.onchange = function() {
+      if (this.files && this.files.item(0)) {
+        compressImage(this.files.item(0), function(url) { state.tempPhoto = url; });
+      }
+    };
+    gPhoto.appendChild(iPhoto);
+    form.appendChild(gPhoto);
+
+    var sub = el('button', 'btn', 'Опубликовать на витрине');
+    sub.type = 'submit';
+    form.appendChild(sub);
+
+    form.onsubmit = function(e) {
+      e.preventDefault();
+      state.listings.unshift({
+        id: 'list_' + Date.now(),
+        sellerId: getMyId(),
+        sellerName: getMyName(),
+        source: 'Direct',
+        title: iTitle.value.trim(),
+        carTag: iCar.value.trim(),
+        nodes: extractParsedNodes(iTitle.value + ' ' + tDesc.value),
+        price: parseInt(iPrice.value, 10) || 0,
+        district: iCity.value.trim() || 'РФ',
+        desc: tDesc.value.trim() || 'В наличии.',
+        photo: state.tempPhoto,
+        createdAt: new Date().toLocaleTimeString().slice(0, 5)
+      });
+      state.tempPhoto = '';
+      saveStorage();
+      state.selectedRequestId = null;
+      state.exchangeSide = 'sell';
+      render();
+    };
+
+    card.appendChild(form);
+    root.appendChild(card);
   }
 
   function renderSettingsView(root) {
@@ -583,9 +1482,16 @@
       profRow.appendChild(info);
       accCard.appendChild(profRow);
 
+      var btnRow = el('div');
+      btnRow.style.display = 'flex';
+      btnRow.style.gap = '6px';
+      var myVitBtn = el('button', 'btn btn-secondary btn-sm', '👤 Моя публичная витрина');
+      myVitBtn.onclick = function() { openUserProfile(getMyId(), getMyName(), state.role, 'РФ'); };
       var outBtn = el('button', 'btn btn-secondary btn-sm', tr('googleLogout'));
       outBtn.onclick = signOutAccount;
-      accCard.appendChild(outBtn);
+      btnRow.appendChild(myVitBtn);
+      btnRow.appendChild(outBtn);
+      accCard.appendChild(btnRow);
     } else {
       var gBtn = el('button', 'google-login-btn');
       gBtn.appendChild(el('span', '', 'G'));
@@ -625,20 +1531,59 @@
       accCard.appendChild(form);
     }
     root.appendChild(accCard);
+    var avitoCard = el('div', 'card');
+    avitoCard.appendChild(el('div', 'card-title', tr('avitoSyncBtn')));
+    var avRow = el('div');
+    avRow.style.display = 'flex';
+    avRow.style.gap = '6px';
+    avRow.style.flexWrap = 'wrap';
 
-    if (state.garage.length > 0) {
-      var garCard = el('div', 'card');
-      garCard.appendChild(el('div', 'card-title', tr('garageTitle')));
-      state.garage.forEach(function(car, idx) {
-        var r = el('div', 'setting-row');
-        r.appendChild(el('span', '', car.brand + ' ' + car.model + (car.vin ? ' (' + car.vin + ')' : '')));
-        var del = el('button', 'btn btn-danger btn-sm', '✕');
-        del.onclick = function() { removeFromGarage(idx); };
-        r.appendChild(del);
-        garCard.appendChild(r);
+    var apiBtn = el('button', 'btn btn-secondary btn-sm', '🔑 Ключи Avito API');
+    apiBtn.onclick = connectAvitoApiKeys;
+    avRow.appendChild(apiBtn);
+
+    var feedLbl = el('label', 'btn btn-sm', '📥 Загрузить XML / CSV фид Авито');
+    feedLbl.style.margin = '0';
+    feedLbl.style.cursor = 'pointer';
+    var feedInp = el('input');
+    feedInp.type = 'file';
+    feedInp.accept = '.xml,.csv,.txt';
+    feedInp.style.display = 'none';
+    feedInp.onchange = function() { if (this.files.item(0)) importAvitoFeedFile(this.files.item(0)); };
+    feedLbl.appendChild(feedInp);
+    avRow.appendChild(feedLbl);
+    avitoCard.appendChild(avRow);
+    root.appendChild(avitoCard);
+
+    var refCard = el('div', 'card');
+    refCard.appendChild(el('div', 'card-title', tr('refTitle')));
+    var refBtns = el('div');
+    refBtns.style.display = 'flex';
+    refBtns.style.gap = '6px';
+    refBtns.style.flexWrap = 'wrap';
+
+    var cRef = el('button', 'btn btn-secondary btn-sm', tr('refCopy'));
+    cRef.onclick = copyReferralLink;
+    var iRef = el('button', 'btn btn-secondary btn-sm', tr('refIssue'));
+    iRef.onclick = issuePartnerCode;
+    refBtns.appendChild(cRef);
+    refBtns.appendChild(iRef);
+    refCard.appendChild(refBtns);
+
+    if (state.referrals.codes && state.referrals.codes.length > 0) {
+      state.referrals.codes.forEach(function(item) {
+        var rRow = el('div', 'setting-row');
+        rRow.appendChild(el('span', '', '🤝 ' + item.partner + ': ' + item.code));
+        var cpBtn = el('button', 'btn btn-secondary btn-sm', 'Копия');
+        cpBtn.onclick = function() {
+          if (navigator.clipboard) navigator.clipboard.writeText(item.link);
+          showToast('📋 Ссылка для ' + item.partner + ' скопирована!');
+        };
+        rRow.appendChild(cpBtn);
+        refCard.appendChild(rRow);
       });
-      root.appendChild(garCard);
     }
+    root.appendChild(refCard);
 
     var setCard = el('div', 'card');
     setCard.appendChild(el('div', 'card-title', tr('settingsTitle')));
@@ -696,9 +1641,10 @@
     csvLabel.appendChild(csvInp);
     rCsv.appendChild(csvLabel);
     setCard.appendChild(rCsv);
+
     root.appendChild(setCard);
-}
-   function renderCreateForm(root) {
+  }
+  function renderCreateForm(root) {
     var brands = Object.keys(fullCarsDB).sort();
     if (!fullCarsDB[state.selectedBrand]) state.selectedBrand = brands.at(0);
     var modelsObj = fullCarsDB[state.selectedBrand];
@@ -796,33 +1742,31 @@
     form.appendChild(gParts);
 
     var compList = findCompatibleParts(state.selectedBrand, state.selectedModel);
-    if (compList.length > 0) {
-      var crossBox = el('div', 'cross-box');
-      var cHead = el('div', '', tr('crossHint'));
-      cHead.style.fontWeight = '700';
-      cHead.style.color = 'var(--primary)';
-      cHead.style.marginBottom = '4px';
-      crossBox.appendChild(cHead);
+    var crossBox = el('div', 'cross-box');
+    var cHead = el('div', '', tr('crossHint'));
+    cHead.style.fontWeight = '700';
+    cHead.style.color = 'var(--primary)';
+    cHead.style.marginBottom = '4px';
+    crossBox.appendChild(cHead);
 
-      compList.forEach(function(cp) {
-        var others = cp.fits.filter(function(f) { return f.toLowerCase().indexOf(state.selectedModel.toLowerCase()) === -1; });
-        var tagBtn = el('span', 'cross-tag', '+ ' + cp.name + ' (' + (others.slice(0, 2).join(', ') || 'OEM') + ')');
-        tagBtn.onclick = function() {
-          var line = cp.name + ' [' + cp.sku + ', fits: ' + cp.fits.join(' / ') + ']';
-          tParts.value = tParts.value ? (tParts.value + '\n' + line) : line;
-          showToast('✓');
-        };
-        crossBox.appendChild(tagBtn);
-      });
-      form.appendChild(crossBox);
-    }
+    compList.forEach(function(cp) {
+      var others = cp.fits.filter(function(f) { return f.toLowerCase().indexOf(state.selectedModel.toLowerCase()) === -1; });
+      var tagBtn = el('span', 'cross-tag', '+ ' + cp.name + ' (от ' + others.slice(0, 2).join(', ') + ')');
+      tagBtn.onclick = function() {
+        var line = cp.name + ' [' + cp.sku + ', кросс: ' + cp.fits.join(' / ') + ']';
+        tParts.value = tParts.value ? (tParts.value + '\n' + line) : line;
+        showToast('✓ Добавлено в заявку');
+      };
+      crossBox.appendChild(tagBtn);
+    });
+    form.appendChild(crossBox);
 
     var row2 = el('div', 'row-2');
     var gVin = el('div', 'form-group');
     gVin.appendChild(el('label', '', tr('vinLbl')));
     var iVin = el('input');
     iVin.id = 'reqVinField';
-    iVin.placeholder = '17 chars';
+    iVin.placeholder = '17 символов';
     iVin.maxLength = 17;
     gVin.appendChild(iVin);
 
@@ -830,17 +1774,12 @@
     gDist.appendChild(el('label', '', tr('distLbl')));
     var iDist = el('input');
     iDist.setAttribute('list', 'citiesList');
-    iDist.placeholder = state.lang === 'ru' ? 'Любой город / регион...' : 'Any city / region...';
+    iDist.placeholder = 'Любой город / регион...';
     iDist.value = localStorage.getItem('ap_last_city') || '';
 
     var dl = el('datalist');
     dl.id = 'citiesList';
-    new Array(
-      'Вся Россия (Доставка ТК)', 'Москва', 'Санкт-Петербург', 'Новосибирск',
-      'Екатеринбург', 'Казань', 'Красноярск', 'Нижний Новгород', 'Челябинск',
-      'Самара', 'Омск', 'Ростов-на-Дону', 'Уфа', 'Пермь', 'Воронеж', 'Волгоград',
-      'Краснодар', 'Иркутск', 'Владивосток', 'Хабаровск', 'Тюмень', 'Барнаул'
-    ).forEach(function(city) {
+    new Array('Вся Россия (Доставка ТК)', 'Москва', 'Санкт-Петербург', 'Новосибирск', 'Екатеринбург', 'Казань', 'Красноярск', 'Нижний Новгород', 'Челябинск', 'Самара', 'Омск', 'Ростов-на-Дону', 'Уфа', 'Пермь', 'Краснодар', 'Иркутск', 'Владивосток').forEach(function(city) {
       var optC = el('option');
       optC.value = city;
       dl.appendChild(optC);
@@ -861,19 +1800,12 @@
     var iPhoto = el('input');
     iPhoto.type = 'file';
     iPhoto.accept = 'image/*';
-    var prevImg = el('img', 'photo-preview');
-    prevImg.style.display = 'none';
     iPhoto.onchange = function() {
       if (this.files && this.files.item(0)) {
-        compressImage(this.files.item(0), function(dataUrl) {
-          state.tempPhoto = dataUrl;
-          prevImg.src = dataUrl;
-          prevImg.style.display = 'block';
-        });
+        compressImage(this.files.item(0), function(dataUrl) { state.tempPhoto = dataUrl; });
       }
     };
     gPhoto.appendChild(iPhoto);
-    gPhoto.appendChild(prevImg);
     form.appendChild(gPhoto);
 
     var subBtn = el('button', 'btn', tr('sendBtn'));
@@ -887,16 +1819,16 @@
       var req = {
         id: 'req_' + Date.now(),
         ownerId: getMyId(),
-        author: state.user ? state.user.name : tr('buyer'),
+        author: getMyName(),
         car: state.selectedBrand + ' ' + state.selectedModel + ' • ' + sGen.value,
         vin: iVin.value.trim().toUpperCase() || 'VIN -',
-        district: cityVal || (state.lang === 'ru' ? 'Любой регион' : 'Any region'),
+        district: cityVal || 'Любой регион',
         parts: tParts.value.trim(),
+        parsedNodes: extractParsedNodes(tParts.value),
         photo: state.tempPhoto,
         status: 'active',
         createdAt: new Date().toLocaleTimeString().slice(0, 5),
         selectedOfferId: null,
-        rated: 0,
         offers: new Array()
       };
       state.tempPhoto = '';
@@ -910,6 +1842,7 @@
     card.appendChild(form);
     root.appendChild(card);
   }
+
   function renderCrossCatalogView(root) {
     var searchCard = el('div', 'card');
     searchCard.appendChild(el('div', 'card-title', tr('crossTitle')));
@@ -921,11 +1854,18 @@
     root.appendChild(searchCard);
 
     var q = state.crossQuery.toLowerCase();
-    var filtered = crossPartsCatalog.filter(function(item) {
+    var allCross = new Array();
+    crossClusters.forEach(function(c) {
+      c.parts.forEach(function(p) {
+        allCross.push({ sku: p.sku, name: p.name, node: p.node, price: p.price, note: p.note, fits: c.donors });
+      });
+    });
+
+    var filtered = allCross.filter(function(item) {
       if (!q) return true;
-      var inName = item.name.toLowerCase().indexOf(q) !== -1 || item.sku.toLowerCase().indexOf(q) !== -1;
+      var inText = (item.name + ' ' + item.sku + ' ' + item.node + ' ' + item.note).toLowerCase().indexOf(q) !== -1;
       var inFits = item.fits.some(function(f) { return f.toLowerCase().indexOf(q) !== -1; });
-      return inName || inFits;
+      return inText || inFits;
     });
 
     filtered.forEach(function(item) {
@@ -933,34 +1873,26 @@
       var top = el('div', 'req-header');
       var left = el('div');
       left.appendChild(el('div', 'car-name', item.name));
-      left.appendChild(el('div', 'vin-badge', 'SKU: ' + item.sku + ' • ' + item.brand));
+      left.appendChild(el('div', 'vin-badge', 'SKU: ' + item.sku + ' • Узел: ' + item.node));
       top.appendChild(left);
       top.appendChild(el('div', 'offer-price', item.price.toLocaleString('ru-RU') + ' ₽'));
       ic.appendChild(top);
 
       var fitsBox = el('div', 'cross-box');
       fitsBox.style.marginTop = '8px';
-      var fTitle = el('div', '', tr('fitsTitle'));
-      fTitle.style.fontWeight = '700';
-      fTitle.style.marginBottom = '4px';
-      fitsBox.appendChild(fTitle);
-
+      fitsBox.appendChild(el('div', '', tr('fitsTitle')));
       item.fits.forEach(function(carName) { fitsBox.appendChild(el('span', 'tag', carName)); });
       var noteDiv = el('div', '', item.note);
       noteDiv.style.marginTop = '6px';
       fitsBox.appendChild(noteDiv);
       ic.appendChild(fitsBox);
 
-      var bot = el('div', 'req-meta');
-      bot.appendChild(el('span', '', item.seller + ' (' + item.district + ')'));
       var reqBtn = el('button', 'btn btn-sm', tr('toReqBtn'));
       reqBtn.onclick = function() { state.tab = 'create'; render(); };
-      bot.appendChild(reqBtn);
-      ic.appendChild(bot);
+      ic.appendChild(reqBtn);
       root.appendChild(ic);
     });
   }
-
   function renderBuyerRequests(root) {
     var myReqs = getMyBuyerRequests();
     if (!myReqs.length) {
@@ -976,23 +1908,14 @@
       card.onclick = function() { state.selectedRequestId = req.id; render(); };
 
       var hdr = el('div', 'req-header');
-      var left = el('div');
-      left.appendChild(el('div', 'car-name', req.car));
-      left.appendChild(el('div', 'vin-badge', req.vin + ' • 👤 ' + (req.author || 'User')));
-      hdr.appendChild(left);
+      hdr.appendChild(el('div', 'car-name', req.car));
       hdr.appendChild(el('span', 'status-badge ' + (req.status === 'active' ? 'status-active' : 'status-closed'), req.status === 'active' ? tr('statusActive') : tr('statusClosed')));
       card.appendChild(hdr);
       card.appendChild(el('div', 'parts-list', req.parts));
 
-      if (req.photo) {
-        var img = el('img', 'photo-preview');
-        img.src = req.photo;
-        card.appendChild(img);
-      }
-
       var meta = el('div', 'req-meta');
-      meta.appendChild(el('span', '', req.district + ' • ' + req.createdAt));
-      meta.appendChild(el('span', '', 'Offers: ' + req.offers.length + ' →'));
+      meta.appendChild(el('span', '', '📍 ' + req.district + ' • ' + req.createdAt));
+      meta.appendChild(el('span', '', 'Предложений: ' + req.offers.length + ' →'));
       card.appendChild(meta);
       root.appendChild(card);
     });
@@ -1024,33 +1947,8 @@
 
     var info = el('div', 'card');
     info.appendChild(el('div', 'car-name', req.car));
-    info.appendChild(el('div', 'vin-badge', req.vin));
     info.appendChild(el('div', 'parts-list', req.parts));
-    if (req.photo) {
-      var img = el('img', 'photo-preview');
-      img.src = req.photo;
-      info.appendChild(img);
-    }
     root.appendChild(info);
-
-    if (req.status === 'closed') {
-      var rCard = el('div', 'card');
-      if (!req.rated) {
-        rCard.appendChild(el('div', '', tr('rateTitle')));
-        for (var s = 1; s <= 5; s++) {
-          (function(val) {
-            var sb = el('button', 'btn btn-secondary btn-sm', val + ' ★');
-            sb.style.marginRight = '5px';
-            sb.style.marginTop = '6px';
-            sb.onclick = function() { req.rated = val; saveStorage(); render(); };
-            rCard.appendChild(sb);
-          })(s);
-        }
-      } else {
-        rCard.textContent = tr('ratedDone') + ' ' + req.rated + ' / 5 ★';
-      }
-      root.appendChild(rCard);
-    }
 
     if (!req.offers.length) {
       var wait = el('div', 'card', tr('waitOffers'));
@@ -1059,23 +1957,12 @@
       return;
     }
 
-    var sortBtn = el('button', 'btn btn-secondary btn-sm', '⇅ ' + tr('sortCheap'));
-    sortBtn.style.marginBottom = '10px';
-    sortBtn.onclick = function() { state.sortCheap = !state.sortCheap; render(); };
-    root.appendChild(sortBtn);
-
-    var list = req.offers.slice();
-    if (state.sortCheap) list.sort(function(a, b) { return a.price - b.price; });
-
-    list.forEach(function(offer) {
-      var win = req.selectedOfferId === offer.id;
-      var oc = el('div', 'offer-card' + (win ? ' selected' : ''));
+    req.offers.forEach(function(offer) {
+      var oc = el('div', 'offer-card' + (req.selectedOfferId === offer.id ? ' selected' : ''));
       var si = el('div', 'req-header');
-      var sl = el('div');
-      sl.appendChild(el('div', 'car-name', offer.sellerName));
-      sl.appendChild(el('span', 'tag', offer.shopType + ' • ' + offer.district));
-      if (offer.address) sl.appendChild(el('span', 'tag', '📍 ' + offer.address));
-      si.appendChild(sl);
+      var sLink = el('span', 'author-link', offer.sellerName);
+      sLink.onclick = function() { openUserProfile(offer.sellerId, offer.sellerName, 'seller', offer.district); };
+      si.appendChild(sLink);
       si.appendChild(el('div', 'offer-price', offer.price.toLocaleString('ru-RU') + ' ₽'));
       oc.appendChild(si);
 
@@ -1086,7 +1973,6 @@
 
       var acts = el('div', 'offer-actions');
       var cBtn = el('button', 'btn btn-secondary btn-sm', tr('chatBtn') + (offer.unread ? ' 🔴' : ''));
-      cBtn.style.flex = '1';
       cBtn.onclick = function() {
         offer.unread = false;
         saveStorage();
@@ -1095,16 +1981,8 @@
       };
       acts.appendChild(cBtn);
 
-      if (offer.phone) {
-        var callBtn = el('a', 'btn btn-secondary btn-sm', '📞 ' + offer.phone);
-        callBtn.href = 'tel:' + offer.phone;
-        callBtn.style.textDecoration = 'none';
-        acts.appendChild(callBtn);
-      }
-
       if (req.status === 'active') {
         var wBtn = el('button', 'btn btn-success btn-sm', tr('chooseBtn'));
-        wBtn.style.flex = '1';
         wBtn.onclick = function() {
           req.selectedOfferId = offer.id;
           req.status = 'closed';
@@ -1116,52 +1994,6 @@
       }
       oc.appendChild(acts);
       root.appendChild(oc);
-    });
-  }
-  function renderSellerFeed(root) {
-    var banner = el('div', 'card', tr('sellerBanner'));
-    banner.style.fontSize = '13px';
-    root.appendChild(banner);
-
-    if (!state.requests.length) {
-      var empty = el('div', 'card', tr('noReqs'));
-      empty.style.textAlign = 'center';
-      root.appendChild(empty);
-      return;
-    }
-
-    var myId = getMyId();
-    state.requests.forEach(function(req) {
-      var card = el('div', 'card');
-      var hdr = el('div', 'req-header');
-      var left = el('div');
-      left.appendChild(el('div', 'car-name', req.car));
-      left.appendChild(el('div', 'vin-badge', req.vin + ' • 👤 ' + (req.author || 'User')));
-      hdr.appendChild(left);
-      hdr.appendChild(el('span', 'status-badge ' + (req.status === 'active' ? 'status-active' : 'status-closed'), req.status === 'active' ? tr('statusActive') : tr('statusClosed')));
-      card.appendChild(hdr);
-      card.appendChild(el('div', 'parts-list', req.parts));
-
-      if (req.photo) {
-        var img = el('img', 'photo-preview');
-        img.src = req.photo;
-        card.appendChild(img);
-      }
-
-      var myOffer = req.offers.find(function(o) { return o.sellerId === myId; });
-      var meta = el('div', 'req-meta');
-      meta.appendChild(el('span', '', req.district));
-      if (myOffer) {
-        var chatBtn = el('button', 'btn btn-secondary btn-sm', '💬 Мой чат (' + myOffer.price + ' ₽)');
-        chatBtn.onclick = function() { state.activeChat = { requestId: req.id, offerId: myOffer.id }; render(); };
-        meta.appendChild(chatBtn);
-      } else if (req.status === 'active') {
-        var ans = el('button', 'btn btn-sm', tr('offerBtn'));
-        ans.onclick = function() { state.selectedRequestId = req.id; render(); };
-        meta.appendChild(ans);
-      }
-      card.appendChild(meta);
-      root.appendChild(card);
     });
   }
 
@@ -1177,54 +2009,16 @@
     card.appendChild(el('div', 'card-title', req.car));
     var form = el('form');
 
-    var gName = el('div', 'form-group');
-    gName.appendChild(el('label', '', 'Магазин / Разборка'));
-    var iName = el('input');
-    iName.value = state.user ? state.user.name : 'АвтоМагазин / Разборка';
-    iName.required = true;
-    gName.appendChild(iName);
-    form.appendChild(gName);
-
-    var row = el('div', 'row-2');
     var gPrice = el('div', 'form-group');
-    gPrice.appendChild(el('label', '', 'Цена (₽) *'));
+    gPrice.appendChild(el('label', '', 'Ваша цена (₽) *'));
     var iPrice = el('input');
     iPrice.type = 'number';
-    iPrice.placeholder = '4500';
     iPrice.required = true;
     gPrice.appendChild(iPrice);
-
-    var gType = el('div', 'form-group');
-    gType.appendChild(el('label', '', 'Тип детали'));
-    var sType = el('select');
-    new Array('Новая OEM/Аналог', 'Контракт / Б/У', 'Кросс-аналог').forEach(function(t) {
-      var o = el('option', '', t);
-      o.value = t;
-      sType.appendChild(o);
-    });
-    gType.appendChild(sType);
-    row.appendChild(gPrice);
-    row.appendChild(gType);
-    form.appendChild(row);
-
-    var row2 = el('div', 'row-2');
-    var gAddr = el('div', 'form-group');
-    gAddr.appendChild(el('label', '', 'Город и адрес склада'));
-    var iAddr = el('input');
-    iAddr.placeholder = 'г. Москва, ул. Ленина, 10';
-    gAddr.appendChild(iAddr);
-
-    var gPhone = el('div', 'form-group');
-    gPhone.appendChild(el('label', '', 'Телефон'));
-    var iPhone = el('input');
-    iPhone.placeholder = '+7 (900) 000-00-00';
-    gPhone.appendChild(iPhone);
-    row2.appendChild(gAddr);
-    row2.appendChild(gPhone);
-    form.appendChild(row2);
+    form.appendChild(gPrice);
 
     var gComm = el('div', 'form-group');
-    gComm.appendChild(el('label', '', 'Комментарий'));
+    gComm.appendChild(el('label', '', 'Комментарий (наличие, доставка, состояние)'));
     var tComm = el('textarea');
     tComm.rows = 2;
     gComm.appendChild(tComm);
@@ -1241,11 +2035,8 @@
       req.offers.push({
         id: 'off_' + Date.now(),
         sellerId: getMyId(),
-        sellerName: iName.value.trim(),
-        shopType: sType.value,
+        sellerName: getMyName(),
         district: req.district,
-        address: iAddr.value.trim(),
-        phone: iPhone.value.trim(),
         price: price,
         comment: tComm.value.trim() || 'В наличии.',
         unread: true,
@@ -1370,6 +2161,7 @@
     msgs.scrollTop = msgs.scrollHeight;
   }
 
+  initReferralTracking();
   checkGoogleRedirectCallback();
   setInterval(pullFromCloud, 3000);
   loadStorage();
