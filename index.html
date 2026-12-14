@@ -1793,52 +1793,65 @@
     var searchCard = el('div', 'card');
     searchCard.appendChild(el('div', 'card-title', tr('crossTitle')));
     var qInp = el('input');
+    qInp.id = 'crossSearchInp';
     qInp.placeholder = tr('crossPh');
     qInp.value = state.crossQuery;
-    qInp.oninput = function() { state.crossQuery = this.value; render(); };
+    qInp.oninput = function() {
+      state.crossQuery = this.value;
+      var pos = this.selectionStart;
+      render();
+      var nextInp = document.getElementById('crossSearchInp');
+      if (nextInp) {
+        nextInp.focus();
+        nextInp.setSelectionRange(pos, pos);
+      }
+    };
     searchCard.appendChild(qInp);
     root.appendChild(searchCard);
 
-    var q = state.crossQuery.toLowerCase();
-    var allCross = new Array();
-    crossClusters.forEach(function(c) {
-      c.parts.forEach(function(p) {
-        allCross.push({ sku: p.sku, name: p.name, node: p.node, price: p.price, note: p.note, fits: c.donors });
+    var q = state.crossQuery.trim().toLowerCase();
+    var matchedClusters = crossClusters.filter(function(c) {
+      if (!q) return true;
+      var inBrand = c.brands.some(function(b) { return b.toLowerCase().indexOf(q) !== -1 || q.indexOf(b.toLowerCase()) !== -1; });
+      var inDonor = c.donors.some(function(d) { return d.toLowerCase().indexOf(q) !== -1; });
+      var inPart = c.parts.some(function(p) { return (p.name + ' ' + p.sku + ' ' + p.node + ' ' + p.note).toLowerCase().indexOf(q) !== -1; });
+      return inBrand || inDonor || inPart;
+    });
+
+    if (!matchedClusters.length) {
+      matchedClusters = new Array(crossClusters.at(-1));
+    }
+
+    matchedClusters.forEach(function(c) {
+      c.parts.forEach(function(item) {
+        var ic = el('div', 'card');
+        var top = el('div', 'req-header');
+        var left = el('div');
+        left.appendChild(el('div', 'car-name', item.name));
+        left.appendChild(el('div', 'vin-badge', 'SKU: ' + item.sku + ' • Узел: ' + item.node));
+        top.appendChild(left);
+        top.appendChild(el('div', 'offer-price', item.price.toLocaleString('ru-RU') + ' ₽'));
+        ic.appendChild(top);
+
+        var fitsBox = el('div', 'cross-box');
+        fitsBox.style.marginTop = '8px';
+        fitsBox.appendChild(el('div', '', tr('fitsTitle')));
+        var showBrands = q ? c.brands.filter(function(b) { return b.toLowerCase().indexOf(q) !== -1 || q.indexOf(b.toLowerCase()) !== -1; }) : new Array();
+        var tagsList = showBrands.concat(c.donors).slice(0, 6);
+        tagsList.forEach(function(carName) { fitsBox.appendChild(el('span', 'tag', carName)); });
+        var noteDiv = el('div', '', item.note);
+        noteDiv.style.marginTop = '6px';
+        fitsBox.appendChild(noteDiv);
+        ic.appendChild(fitsBox);
+
+        var reqBtn = el('button', 'btn btn-sm', tr('toReqBtn'));
+        reqBtn.onclick = function() { state.tab = 'create'; render(); };
+        ic.appendChild(reqBtn);
+        root.appendChild(ic);
       });
     });
-
-    var filtered = allCross.filter(function(item) {
-      if (!q) return true;
-      var inText = (item.name + ' ' + item.sku + ' ' + item.node + ' ' + item.note).toLowerCase().indexOf(q) !== -1;
-      var inFits = item.fits.some(function(f) { return f.toLowerCase().indexOf(q) !== -1; });
-      return inText || inFits;
-    });
-
-    filtered.forEach(function(item) {
-      var ic = el('div', 'card');
-      var top = el('div', 'req-header');
-      var left = el('div');
-      left.appendChild(el('div', 'car-name', item.name));
-      left.appendChild(el('div', 'vin-badge', 'SKU: ' + item.sku + ' • Узел: ' + item.node));
-      top.appendChild(left);
-      top.appendChild(el('div', 'offer-price', item.price.toLocaleString('ru-RU') + ' ₽'));
-      ic.appendChild(top);
-
-      var fitsBox = el('div', 'cross-box');
-      fitsBox.style.marginTop = '8px';
-      fitsBox.appendChild(el('div', '', tr('fitsTitle')));
-      item.fits.forEach(function(carName) { fitsBox.appendChild(el('span', 'tag', carName)); });
-      var noteDiv = el('div', '', item.note);
-      noteDiv.style.marginTop = '6px';
-      fitsBox.appendChild(noteDiv);
-      ic.appendChild(fitsBox);
-
-      var reqBtn = el('button', 'btn btn-sm', tr('toReqBtn'));
-      reqBtn.onclick = function() { state.tab = 'create'; render(); };
-      ic.appendChild(reqBtn);
-      root.appendChild(ic);
-    });
   }
+
   function renderBuyerRequests(root) {
     var myReqs = getMyBuyerRequests();
     if (!myReqs.length) {
