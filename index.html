@@ -223,60 +223,6 @@
     'SsangYong': { 'Actyon': 'I (2005–2011), II (2010–2019)', 'Korando': 'II–IV (1996–2023)', 'Kyron': 'I (2005–2015)', 'Musso': 'I–II (1993–2023)', 'Rexton': 'I–IV (2001–2023)', 'Stavic / Rodius': 'I–II (2004–2019)', 'Tivoli': 'I (2015–2023)' },
     'Subaru': { 'BRZ': 'I (2012–2020), II (2021–н.в.)', 'Forester': 'SF (1997–2002), SG (2002–2008), SH (2007–2013), SJ (2012–2018), SK (2018–2024), SL (2023–н.в.)', 'Impreza': 'GC/GF (1992–2000), GD/GG (2000–2007), GE/GH (2007–2011), GJ/GP (2011–2016), GK (2016–2023)', 'Legacy': 'BE/BH (1998–2003), BL/BP (2003–2009), BM/BR (2009–2014), BN/BS (2014–2020)', 'Levorg': 'I VM (2014–2020), II VN (2020–н.в.)', 'Outback': 'BH (1998–2003), BP (2003–2009), BR (2009–2014), BS (2014–2020), BT (2019–н.в.)', 'Tribeca': 'B9 (2005–2014)', 'WRX / STI': 'VA (2014–2021), VB (2021–н.в.)', 'XV / Crosstrek': 'GP (2011–2017), GT (2017–2023), GU (2023–н.в.)' },
     'Suzuki': { 'Alto': 'I–IX (1979–н.в.)', 'Baleno': 'I–III (1995–н.в.)', 'Escudo': 'I–IV (1988–2024)', 'Grand Vitara': 'I (1998–2005), II (2005–2015), III (2022–н.в.)', 'Ignis': 'I–II (2000–н.в.)', 'Jimny': 'JB43 (1998–2018), JB64/74 (2018–н.в.)', 'Liana': 'I (2001–2007)', 'Solio': 'I–IV (2000–н.в.)', 'Swift': 'III (2004–2010), IV (2010–2017), V (2016–2023), VI (2023–н.в.)', 'SX4': 'I (2006–2014), II (2013–2021), III (2021–н.в.)', 'Vitara': 'LY (2015–н.в.)' },
-// Автоматический кросс-генератор запчастей для всей базы (минимум 4 кросса на модель)
-const crossGenerator = {
-  'Двигатель': [
-    { name: 'Масляный фильтр', crossCode: 'OF-8821', brand: 'Mann / Mahle / Bosch' },
-    { name: 'Свеча зажигания / накаливания', crossCode: 'PLFR5A-11 / IGK-44', brand: 'NGK / Denso' },
-    { name: 'Ремень ГРМ / приводной', crossCode: '6PK1780 / TB-492', brand: 'Gates / Contitech' },
-    { name: 'Прокладка клапанной крышки', crossCode: 'GASK-VC-902', brand: 'Victor Reinz / Elring' }
-  ],
-  'Подвеска и рулевое': [
-    { name: 'Передний рычаг в сборе', crossCode: 'CA-4412L / CA-4412R', brand: 'Lemforder / TRW' },
-    { name: 'Стойка стабилизатора', crossCode: 'LS-9910', brand: 'CTR / Moog' },
-    { name: 'Рулевой наконечник', crossCode: 'TE-7720', brand: 'CTR / Sidem' },
-    { name: 'Амортизатор передний', crossCode: 'STR-334401', brand: 'KYB / Sachs' }
-  ],
-  'Тормозная система': [
-    { name: 'Колодки тормозные передние', crossCode: 'P-83054', brand: 'Brembo / Textar' },
-    { name: 'Диск тормозной передний', crossCode: 'BD-5510', brand: 'TRW / Ate' },
-    { name: 'Тормозной шланг', crossCode: 'BH-2210', brand: 'Ate / Bosch' },
-    { name: 'Датчик ABS', crossCode: 'ABS-4021', brand: 'Bosch / Delphi' }
-  ],
-  'Электрика и фильтры': [
-    { name: 'Фильтр воздушный салона', crossCode: 'CF-9941', brand: 'Mann / Filtron' },
-    { name: 'Фильтр воздушный двигателя', crossCode: 'AF-7712', brand: 'Mann / Mahle' },
-    { name: 'Датчик кислорода (Лямбда-зонд)', crossCode: 'O2-1140', brand: 'Bosch / Denso' },
-    { name: 'Стартер / Бендикс', crossCode: 'ST-5502', brand: 'Valeo / Cargo' }
-  ]
-};
-
-function getCropsForCar(brand, model) {
-  return {
-    brand,
-    model,
-    crossParts: [
-      ...crossGenerator['Двигатель'],
-      ...crossGenerator['Подвеска и рулевое'],
-      ...crossGenerator['Тормозная система'],
-      ...crossGenerator['Электрика и фильтры']
-    ]
-  };
-}
-const nodeParserRegex = /(?:на|для)?\s*([A-Za-zА-Яа-я\-]+)\s+([A-Za-zА-Яа-я0-9\-\/\s]+?)(?:,|\s+в\s+кузове|\s+поколения)?(?:\s*\(([^)]+)\))?(?:,\s*|\s+)?(двигател(?:ь|я)|подвеск(?:а|и)|тормоз(?:н(?:ая|ые)|а)?|электрик(?:а|и)|фильтр(?:ы|а)?|рулев(?:ое|ой)?|кузов(?:а|н)?)\s*(?:[-—:]\s*(.+))?$/i;
-
-function parseUserQuery(text) {
-  const match = text.trim().match(nodeParserRegex);
-  if (!match) return { status: 'error', message: 'Не удалось разобрать запрос. Пример: "Тормозные колодки для Toyota Camry V70"' };
-  return {
-    status: 'ok',
-    brand: match[1].trim(),
-    model: match[2].trim(),
-    generation: match[3] ? match[3].trim() : 'Любое / Все',
-    nodeType: match[4].trim(),
-    specificPart: match[5] ? match[5].trim() : 'Все по узлу'
-  };
-}
     'Tank': { '300': 'I (2020–н.в.)', '400': 'I (2023–н.в.)', '500': 'I (2021–н.в.)', '700': 'I (2023–н.в.)' },
     'Tenet': { 'T4': 'I (2025–н.в.)', 'T7': 'I (2025–н.в.)', 'T8': 'I (2025–н.в.)' },
     'Tesla': { 'Cybertruck': 'I (2023–н.в.)', 'Model 3': 'I (2017–2023), Highland (2023–н.в.)', 'Model S': 'I (2012–н.в.)', 'Model X': 'I (2015–н.в.)', 'Model Y': 'I (2020–2025), Juniper (2025–н.в.)' },
