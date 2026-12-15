@@ -1186,6 +1186,19 @@
     });
   }
 
+    function getSellerRating(sellerId) {
+    var sum = 0, cnt = 0, list = [];
+    state.requests.forEach(function(r) {
+      r.offers.forEach(function(o) {
+        if (o.sellerId === sellerId && o.rating) {
+          sum += o.rating; cnt++;
+          list.push({ rating: o.rating, text: o.reviewText || '', author: r.author || 'Покупатель', car: r.car });
+        }
+      });
+    });
+    return { avg: cnt ? (sum / cnt).toFixed(1) : '', count: cnt, reviews: list };
+  }
+
   function renderExchangeMarketView(root) {
     if (state.selectedRequestId === 'new_listing') { renderCreateListingForm(root); return; }
     if (state.selectedRequestId && state.role === 'seller') { renderSellerOfferForm(root); return; }
@@ -1241,6 +1254,11 @@
         addLBtn.style.marginTop = '8px';
         addLBtn.onclick = function() { state.selectedRequestId = 'new_listing'; render(); };
         filterCard.appendChild(addLBtn);
+       var sortBtn = el('button', 'btn btn-secondary btn-sm', state.sortCheap ? '💰 Сначала дешевле ✅' : '↕️ Сортировать по цене');
+       sortBtn.style.marginTop = '8px';
+       sortBtn.style.marginRight = '6px';
+       sortBtn.onclick = function() { state.sortCheap = !state.sortCheap; render(); };
+       filterCard.appendChild(sortBtn);
       }
     }
     root.appendChild(filterCard);
@@ -1343,7 +1361,10 @@
           matchedListings.push({ item: item, isCross: !directCarMatch && crossCarMatch });
         }
       });
-
+      
+      if (state.sortCheap) {
+        matchedListings.sort(function(a, b) { return (a.item.price || 0) - (b.item.price || 0); });
+      }
       if (!matchedListings.length) {
         var emp2 = el('div', 'card', tr('noReqs'));
         emp2.style.textAlign = 'center';
@@ -1445,6 +1466,17 @@
     row.appendChild(info);
     pCard.appendChild(row);
     root.appendChild(pCard);
+        var rInfo = getSellerRating(u.id);
+    if (rInfo.reviews.length > 0) {
+      root.appendChild(el('div', 'card-title', '⭐ Отзывы (' + rInfo.avg + ' ★ / ' + rInfo.count + ')'));
+      rInfo.reviews.forEach(function(rev) {
+        var rc = el('div', 'card');
+        rc.appendChild(el('div', 'car-name', '👤 ' + rev.author + ' • ' + '★'.repeat(rev.rating)));
+        if (rev.text) rc.appendChild(el('div', 'parts-list', rev.text));
+        root.appendChild(rc);
+      });
+    }
+
 
     var userListings = state.listings.filter(function(l) { return l.sellerId === u.id; });
     if (userListings.length > 0) {
@@ -1996,7 +2028,7 @@
       e.preventDefault();
       var cityVal = iDist.value.trim();
       if (cityVal) localStorage.setItem('ap_last_city', cityVal);
-      var req = {
+      var req = { ownerTgId: localStorage.getItem('ap_tg_chat') || ''
         id: 'req_' + Date.now(),
         ownerId: getMyId(),
         author: getMyName(),
@@ -2191,6 +2223,22 @@
       root.appendChild(oc);
     });
   }
+          } else if (req.selectedOfferId === offer.id && !offer.rating) {
+        var revBtn = el('button', 'btn btn-sm', '⭐ Оставить отзыв');
+        revBtn.onclick = function() {
+          var s = parseInt(prompt('Оцените продавца от 1 до 5:', '5'), 10);
+          if (!s || s < 1 || s > 5) return;
+          offer.rating = s;
+          offer.reviewText = (prompt('Короткий отзыв о продавце:', 'Всё подошло, спасибо!') || '').trim();
+          saveStorage();
+          showToast('⭐ Отзыв опубликован!');
+          render();
+        };
+        acts.appendChild(revBtn);
+      }
+      if (offer.rating) {
+        oc.appendChild(el('div', 'cross-match-banner', '⭐ Оценка: ' + '★'.repeat(offer.rating) + (offer.reviewText ? ' — ' + offer.reviewText : '')));
+      }
 
   function renderSellerOfferForm(root) {
     var req = state.requests.find(function(r) { return r.id === state.selectedRequestId; });
@@ -2243,6 +2291,7 @@
         })
       });
       saveStorage();
+      sendTelegramNotification('💰 <b>Новый отклик на заявку!</b>\n🚗 ' + req.car + '\n💵 Цена: ' + price + ' ₽\n🏪 От: ' + getMyName(), req.ownerTgId || '');
       state.selectedRequestId = null;
       render();
     };
@@ -2329,6 +2378,8 @@
         compressImage(this.files.item(0), function(dataUrl) {
           offer.messages.push({ sender: state.role, text: '📷 Фото', time: new Date().toLocaleTimeString().slice(0, 5), photo: dataUrl });
           saveStorage();
+          var toTg = (state.role === 'buyer') ? (offer.sellerTgId || '') : (req.ownerTgId || '');
+      sendTelegramNotification('💬 <b>Новое сообщение в чате!</b>\n🚗 ' + req.car + '\n👤 ' + getMyName() + ': ' + inp.value.trim(), toTg);
           render();
         });
       }
