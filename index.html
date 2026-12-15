@@ -1310,15 +1310,35 @@
     var filterCard = el('div', 'card');
     var rowSearch = el('div', 'row-2');
 
-    var qNode = el('input');
+      var qNode = el('input');
+    qNode.id = 'marketNodeInp';
     qNode.placeholder = 'Узел / деталь (двигатель, генератор)...';
     qNode.value = state.marketSearch;
-    qNode.oninput = function() { state.marketSearch = this.value; render(); };
+    qNode.oninput = function() {
+      state.marketSearch = this.value;
+      var pos = this.selectionStart;
+      render();
+      var next = document.getElementById('marketNodeInp');
+      if (next) {
+        next.focus();
+        next.setSelectionRange(pos, pos);
+      }
+    };
 
     var qCar = el('input');
+    qCar.id = 'marketCarInp';
     qCar.placeholder = 'Авто (Ford, Renault, Camry, Rio)...';
     qCar.value = state.marketCarFilter;
-    qCar.oninput = function() { state.marketCarFilter = this.value; render(); };
+    qCar.oninput = function() {
+      state.marketCarFilter = this.value;
+      var pos = this.selectionStart;
+      render();
+      var next = document.getElementById('marketCarInp');
+      if (next) {
+        next.focus();
+        next.setSelectionRange(pos, pos);
+      }
+    };
 
     rowSearch.appendChild(qNode);
     rowSearch.appendChild(qCar);
