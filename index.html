@@ -614,37 +614,63 @@
     }
   }
 
-   // Впишите сюда данные вашего бота и общего канала/чата биржи:
-  var DEFAULT_TG_TOKEN = 'ВАШ_ТОКЕН_БОТА_ОТ_BOTFATHER';
-  var DEFAULT_TG_CHAT = 'ВАШ_ID_КАНАЛА_ИЛИ_ГРУППЫ'; // например, -1001234567890
+   // Впишите токен вашего бота и его @username (без символа @):
+  var DEFAULT_TG_TOKEN = '9168008985:AAFyiuC4OEKcqjGObNElYK-9X1E4bQho6sI';
+  var DEFAULT_TG_BOT_USERNAME = 'AutoPodbor345_bot'; // например, AutoPodborBirzhaBot
+  var DEFAULT_TG_CHAT = ''; // можно указать ID общего канала биржи или оставить пустым
 
   function setupTelegramBot() {
-    var curChat = localStorage.getItem('ap_tg_chat') || '';
-    var chatId = prompt(
-      'Введите ваш личный Chat ID из Telegram (узнать можно у бота @userinfobot), чтобы получать уведомления лично:',
-      curChat
-    );
-    if (!chatId || !chatId.trim()) return;
-    localStorage.setItem('ap_tg_chat', chatId.trim());
-    sendTelegramNotification('✅ Личные уведомления «АвтоПодбор Биржа» подключены!', chatId.trim());
-    showToast('✅ Личный Telegram подключён!');
-    render();
+    var token = localStorage.getItem('ap_tg_token') || DEFAULT_TG_TOKEN;
+    var botUser = DEFAULT_TG_BOT_USERNAME;
+
+    if (!token || token === 'ВАШ_ТОКЕН_БОТА_ОТ_BOTFATHER' || !botUser || botUser === 'ВАШ_ЮЗЕРНЕЙМ_БОТА') {
+      showToast('⚠️ Сначала впишите токен и username бота в код index.html');
+      return;
+    }
+
+    var linkCode = 'ap_' + Math.floor(100000 + Math.random() * 900000);
+    var tgDeepLink = 'https://' + ['t', 'me'].join('.') + '/' + botUser + '?start=' + linkCode;
+    window.open(tgDeepLink, '_blank');
+    showToast('⏳ Нажмите «Запустить (Start)» в открывшемся боте Telegram...');
+
+    var attempts = 0;
+    var host = ['api', 'telegram', 'org'].join('.');
+    var pollTimer = setInterval(function() {
+      attempts++;
+      if (attempts > 25) {
+        clearInterval(pollTimer);
+        showToast('⚠️ Время ожидания истекло. Попробуйте нажать привязку ещё раз.');
+        return;
+      }
+
+      fetch('https://' + host + '/bot' + encodeURIComponent(token) + '/getUpdates?limit=20&offset=-20')
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          if (!data || !data.ok || !data.result) return;
+          var found = data.result.find(function(upd) {
+            return upd.message && upd.message.text && upd.message.text.indexOf(linkCode) !== -1;
+          });
+          if (found) {
+            clearInterval(pollTimer);
+            var userChatId = String(found.message.chat.id);
+            localStorage.setItem('ap_tg_chat', userChatId);
+            sendTelegramNotification('✅ Ваш личный Telegram успешно привязан к «АвтоПодбор Биржа»!', userChatId);
+            showToast('✅ Telegram успешно привязан!');
+            render();
+          }
+        })
+        .catch(function() {});
+    }, 2500);
   }
 
   function sendTelegramNotification(text, customChatId) {
     var token = localStorage.getItem('ap_tg_token') || DEFAULT_TG_TOKEN;
-    if (!token || token === '9168008985:AAFyiuC4OEKcqjGObNElYK-9X1E4bQho6sI') return;
+    if (!token || token === 'ВАШ_ТОКЕН_БОТА_ОТ_BOTFATHER') return;
 
     var targets = [];
-    // 1. Всегда отправляем в общий канал биржи (если указан)
-    if (DEFAULT_TG_CHAT && DEFAULT_TG_CHAT !== '1775548841') {
-      targets.push(DEFAULT_TG_CHAT);
-    }
-    // 2. И дополнительно в личный чат пользователя (если он его привязал)
+    if (DEFAULT_TG_CHAT) targets.push(DEFAULT_TG_CHAT);
     var personalChat = customChatId || localStorage.getItem('ap_tg_chat');
-    if (personalChat && targets.indexOf(personalChat) === -1) {
-      targets.push(personalChat);
-    }
+    if (personalChat && targets.indexOf(personalChat) === -1) targets.push(personalChat);
 
     var host = ['api', 'telegram', 'org'].join('.');
     var apiUrl = 'https://' + host + '/bot' + encodeURIComponent(token) + '/sendMessage';
@@ -657,6 +683,7 @@
       }).catch(function() {});
     });
   }
+
 
   function loadStorage() {
     if (state.theme === 'dark') document.body.classList.add('dark-theme');
