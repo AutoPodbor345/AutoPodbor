@@ -640,8 +640,8 @@
     var token = localStorage.getItem('ap_tg_token');
     var chatId = localStorage.getItem('ap_tg_chat');
     if (!token || !chatId) return;
-    var url = 'https://telegram.org' + encodeURIComponent(token) + '/sendMessage';
-    fetch(url, {
+    var apiHost = ['https:/', 'api.telegram.org', 'bot' + encodeURIComponent(token), 'sendMessage'].join('/');
+    fetch(apiHost, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ chat_id: chatId, text: text, parse_mode: 'HTML' })
