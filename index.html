@@ -452,6 +452,36 @@
         { sku: 'F01R00A054', name: 'Катушка зажигания Bosch (1.5T / 2.0T)', node: 'электрика', price: 2400, origPrice: 6500, fitType: '100% Болт-он', note: 'Единая система впрыска Bosch MED17 для большинства китайских турбомоторов.' }
       )
     }
+        ,
+    {
+      id: 'honda_mazda_ford_subaru',
+      platform: 'Япония / Европа (Honda K20/K24/R18, Mazda SkyActiv/MZR, Ford Duratec, Subaru FB/EJ)',
+      brands: new Array('Honda', 'Mazda', 'Ford', 'Subaru', 'Suzuki', 'Volvo'),
+      models: new Array('Accord', 'Civic', 'CR-V', 'Fit / Jazz', 'Stepwgn', 'Mazda 3', 'Mazda 6', 'CX-5', 'Focus', 'Mondeo', 'Kuga', 'Forester', 'Outback', 'Impreza', 'XV / Crosstrek', 'Grand Vitara', 'SX4', 'Vitara'),
+      donors: new Array('Honda CR-V / Accord / Civic', 'Mazda 3 / 6 / CX-5', 'Ford Focus 2/3 / Mondeo 4', 'Subaru Forester / Outback'),
+      parts: new Array(
+        { sku: '31100-RAA-A01', name: 'Генератор Denso / Mitsubishi 105A–130A', node: 'генератор', price: 9600, origPrice: 29000, fitType: '100% Болт-он', analogs: 'Denso DAN1015, Krauf ALN1420, Bosch 0986081', note: 'Прямая совместимость для Honda Accord, CR-V, Civic и Mazda 3/6 / Ford Focus (Duratec).' },
+        { sku: '15400-PLM-A02', name: 'Фильтр масляный OEM M20x1.5 (Honda / Subaru / Mazda / Suzuki)', node: 'двигатель', price: 780, origPrice: 1950, fitType: '100% Болт-он', analogs: 'Mann W610/6, Vic C-809, Nitto 4HM-113', note: 'Единый стандарт резьбы и давления клапана для Honda, Subaru, Mazda и Suzuki.' },
+        { sku: '339114 / 341362', name: 'Амортизаторы и стойки подвески (база C1 / CD3)', node: 'подвеска', price: 4800, origPrice: 14500, fitType: '100% Болт-он', analogs: 'KYB Excel-G, Sachs 313, Bilstein B4, CTR', note: 'Общая платформа Ford C1: стойки и рычаги подходят между Ford Focus 2/3, Mazda 3 (BK/BL) и Volvo S40/V50.' },
+        { sku: 'BP4K-33-28Z', name: 'Тормозные колодки и диски передние (система ATE)', node: 'тормоза', price: 3500, origPrice: 10200, fitType: '100% Болт-он', analogs: 'TRW GDB1583, Brembo P24061, Sangsin SP1401', note: 'Взаимозаменяемы для Mazda 3, Ford Focus 2/3, C-Max и Volvo S40.' },
+        { sku: '31200-RAA-A51', name: 'Стартер Mitsuba / Denso 1.4–1.6 кВт', node: 'стартер', price: 7200, origPrice: 21500, fitType: '100% Болт-он', analogs: 'Denso DSN942, Wai 17915N, Krauf STM1240', note: 'Встаёт болт-он на моторы K20/K24 (Honda) и MZR/Duratec (Mazda/Ford).' },
+        { sku: '25430-PLR-003', name: 'Фильтр АКПП выносной / внутренний (Honda / Subaru / Mazda)', node: 'коробка', price: 1950, origPrice: 5200, fitType: '100% Болт-он', analogs: 'Asakashi JT484, Febest 0320, Mann H6003z', note: 'Выносной магистральный фильтр подходит для большинства 5-ст АКПП Honda, Subaru и Mazda.' }
+      )
+    },
+    {
+      id: 'bmw_merc_premium',
+      platform: 'Европейский премиум (BMW N20/N47/B48/B58, Mercedes M274/M276/OM651)',
+      brands: new Array('BMW', 'Mercedes-Benz', 'MINI', 'Land Rover', 'Jaguar'),
+      models: new Array('1 серии', '3 серии', '5 серии', 'X1', 'X3', 'X5', 'C-Класс', 'E-Класс', 'GLC', 'GLE', 'GLK', 'Cooper / Hatch', 'Range Rover Evoque', 'Discovery Sport', 'XF'),
+      donors: new Array('BMW 3 (F30) / 5 (F10) / X3 (F25)', 'Mercedes C (W204/W205) / E (W212) / GLC', 'Land Rover Evoque / Ford Mondeo EcoBoost'),
+      parts: new Array(
+        { sku: '12-31-7-605-478', name: 'Генератор Valeo / Denso 180A–210A (BMW / Mercedes)', node: 'генератор', price: 15500, origPrice: 48000, fitType: '100% Болт-он', analogs: 'Valeo 439765, Bosch 0125811056, Krauf ALV1980', note: 'Единый генератор для моторов N20/B48 (BMW F30/F10/F25/F48) и MINI Cooper S.' },
+        { sku: '24-11-8-612-901', name: 'Поддон-фильтр АКПП ZF 8HP45 / 8HP50 / 8HP70', node: 'коробка', price: 6400, origPrice: 18500, fitType: '100% Болт-он', analogs: 'ZF 1087.298.364, Mann H50003z, Meyle 3001350102', note: 'Единая 8-ступенчатая АКПП ZF: ставится на BMW (1/3/5/X1/X3/X5), Jaguar XF, Land Rover и Audi.' },
+        { sku: '11-42-7-640-862', name: 'Фильтр масляный (BMW N20/N55/B58 и Mercedes M274)', node: 'двигатель', price: 1100, origPrice: 2900, fitType: '100% Болт-он', analogs: 'Mann HU816x, Mahle OX387D, Hengst E204HD218', note: 'Унифицированный картридж для большинства 4- и 6-цилиндровых моторов BMW и MINI.' },
+        { sku: '34-11-6-850-568', name: 'Тормозные колодки и диски (BMW F30/F25 / Mercedes W205)', node: 'тормоза', price: 5400, origPrice: 16000, fitType: '100% Болт-он', analogs: 'TRW GDB1926, Brembo P06075, ATE 13.0460-7278', note: 'Единые суппорты Brembo/ATE для седанов и кроссоверов.' },
+        { sku: 'A274-200-07-15', name: 'Помпа водяная и термостат (моторы M274 / N20)', node: 'двигатель', price: 8900, origPrice: 26500, fitType: '100% Болт-он', analogs: 'INA 538036110, Pierburg 7.04901, Hepu P1528', note: 'Подходит на Mercedes C180/C200/E200/GLC (M274) и Infiniti Q50 2.0T.' }
+      )
+    }
   );
 
   var userCrossList = JSON.parse(localStorage.getItem('ap_user_cross_v20') || '[]');
@@ -1512,6 +1542,31 @@
 
         var meta = el('div', 'req-meta');
         meta.appendChild(el('span', '', '📍 ' + item.district));
+                if (item.sellerId === getMyId()) {
+          var editPBtn = el('button', 'btn btn-secondary btn-sm', '✏️ Цена');
+          editPBtn.onclick = function() {
+            var newP = parseInt(prompt('Новая цена для «' + item.title + '» (₽):', String(item.price)), 10);
+            if (newP && newP > 0) {
+              item.price = newP;
+              saveStorage();
+              showToast('✅ Цена обновлена!');
+              render();
+            }
+          };
+          var delLBtn = el('button', 'btn btn-danger btn-sm', '🗑 Снять');
+          delLBtn.onclick = function() {
+            var idx = state.listings.findIndex(function(x) { return x.id === item.id; });
+            if (idx !== -1) {
+              state.listings.splice(idx, 1);
+              saveStorage();
+              showToast('🗑 Товар снят с витрины');
+              render();
+            }
+          };
+          meta.appendChild(editPBtn);
+          meta.appendChild(delLBtn);
+        } else {
+                  
         var buyBtn = el('button', 'btn btn-success btn-sm', 'Купить / Написать →');
         buyBtn.onclick = function() {
           var offId = 'off_' + Date.now();
@@ -1546,7 +1601,7 @@
           state.activeChat = { requestId: quickReq.id, offerId: offId };
           render();
         };
-        meta.appendChild(buyBtn);
+        meta.appendChild(buyBtn);}
         card.appendChild(meta);
         root.appendChild(card);
       });
@@ -2377,61 +2432,83 @@
       root.appendChild(ic);
     });
 
-    // 2. Затем показываем достоверные платформенные кластеры
-    var matchedClusters = crossClusters.filter(function(c) {
-      if (!q) return true;
-      var inBrand = c.brands.some(function(b) { return b.toLowerCase().indexOf(q) !== -1 || q.indexOf(b.toLowerCase()) !== -1; });
-      var inModel = c.models && c.models.some(function(m) { return m.toLowerCase().indexOf(q) !== -1 || q.indexOf(m.toLowerCase()) !== -1; });
-      var inPlatform = (c.platform || '').toLowerCase().indexOf(q) !== -1;
-      var inPart = c.parts.some(function(p) { return (p.name + ' ' + p.sku + ' ' + p.node + ' ' + p.note).toLowerCase().indexOf(q) !== -1; });
-      return inBrand || inModel || inPlatform || inPart;
+    // 2. Показываем ТОЛЬКО те детали из кластеров, которые точно совпадают с запросом (двигатель -> только двигатель, генератор -> только генератор)
+    var foundItems = new Array();
+    var queryNodes = extractParsedNodes(q);
+
+    crossClusters.forEach(function(c) {
+      var inClusterCar = !q
+        || c.brands.some(function(b) { return b.toLowerCase().indexOf(q) !== -1 || q.indexOf(b.toLowerCase()) !== -1; })
+        || (c.models && c.models.some(function(m) { return m.toLowerCase().indexOf(q) !== -1 || q.indexOf(m.toLowerCase()) !== -1; }))
+        || (c.platform || '').toLowerCase().indexOf(q) !== -1;
+
+      c.parts.forEach(function(item) {
+        var partText = (item.name + ' ' + item.sku + ' ' + item.node + ' ' + (item.analogs || '') + ' ' + item.note).toLowerCase();
+        var inPartText = !q
+          || partText.indexOf(q) !== -1
+          || (queryNodes.length > 0 && queryNodes.indexOf(item.node) !== -1);
+
+        // Если ввели название детали/узла/аналога — показываем строго только подходящие детали!
+        // Если ввели название авто/платформы — показываем детали для этого авто.
+        if (!q || inPartText || (inClusterCar && queryNodes.length === 0)) {
+          foundItems.push({ cluster: c, item: item });
+        }
+      });
     });
 
-    if (!matchedClusters.length && !filteredUserCross.length) {
-      var noRes = el('div', 'card', 'По этому запросу в базе пока нет проверенных кроссов. Вы можете добавить свой через кнопку «➕ Добавить кросс» выше!');
+    if (!foundItems.length && !filteredUserCross.length) {
+      var noRes = el('div', 'card', 'По запросу «' + state.crossQuery + '» ничего не найдено. Попробуйте ввести узел (двигатель, генератор, акпп, тормоза) или добавьте свой кросс!');
       noRes.style.textAlign = 'center';
       root.appendChild(noRes);
       return;
     }
 
-    matchedClusters.forEach(function(c) {
-      c.parts.forEach(function(item) {
-        var ic = el('div', 'card');
-        var top = el('div', 'req-header');
-        var left = el('div');
-        left.appendChild(el('div', 'car-name', item.name));
-        left.appendChild(el('div', 'vin-badge', 'SKU: ' + item.sku + ' • ' + (item.fitType || '100% Болт-он')));
-        top.appendChild(left);
-        top.appendChild(el('div', 'offer-price', item.price.toLocaleString('ru-RU') + ' ₽'));
-        ic.appendChild(top);
+    foundItems.forEach(function(entry) {
+      var c = entry.cluster;
+      var item = entry.item;
+      var ic = el('div', 'card');
+      var top = el('div', 'req-header');
+      var left = el('div');
+      left.appendChild(el('div', 'car-name', item.name));
+      left.appendChild(el('div', 'vin-badge', 'SKU: ' + item.sku + ' • Узел: ' + item.node + ' • ' + (item.fitType || '100% Болт-он')));
+      top.appendChild(left);
+      top.appendChild(el('div', 'offer-price', item.price.toLocaleString('ru-RU') + ' ₽'));
+      ic.appendChild(top);
 
-        if (item.origPrice && item.origPrice > item.price) {
-          var economy = item.origPrice - item.price;
-          ic.appendChild(el('div', 'cross-match-banner', '💰 Новый оригинал: ~' + item.origPrice.toLocaleString('ru-RU') + ' ₽ ➔ Выгода на кроссе: ~' + economy.toLocaleString('ru-RU') + ' ₽'));
-        }
+      if (item.analogs) {
+        var anBadge = el('div', 'vin-badge', '🏷 Проверенные аналоги: ' + item.analogs);
+        anBadge.style.display = 'block';
+        anBadge.style.marginTop = '6px';
+        anBadge.style.color = '#7cc0ff';
+        ic.appendChild(anBadge);
+      }
 
-        var fitsBox = el('div', 'cross-box');
-        fitsBox.style.marginTop = '8px';
-        if (c.platform) {
-          var platDiv = el('div', '', '⚙️ ' + c.platform);
-          platDiv.style.fontWeight = '700';
-          platDiv.style.marginBottom = '6px';
-          fitsBox.appendChild(platDiv);
-        }
-        fitsBox.appendChild(el('div', '', tr('fitsTitle')));
-        var showModels = q ? (c.models || new Array()).filter(function(m) { return m.toLowerCase().indexOf(q) !== -1; }) : new Array();
-        var tagsList = showModels.concat(c.donors).slice(0, 6);
-        tagsList.forEach(function(carName) { fitsBox.appendChild(el('span', 'tag', carName)); });
-        var noteDiv = el('div', '', item.note);
-        noteDiv.style.marginTop = '6px';
-        fitsBox.appendChild(noteDiv);
-        ic.appendChild(fitsBox);
+      if (item.origPrice && item.origPrice > item.price) {
+        var economy = item.origPrice - item.price;
+        ic.appendChild(el('div', 'cross-match-banner', '💰 Новый оригинал: ~' + item.origPrice.toLocaleString('ru-RU') + ' ₽ ➔ Выгода на кроссе: ~' + economy.toLocaleString('ru-RU') + ' ₽'));
+      }
 
-        var reqBtn = el('button', 'btn btn-sm', tr('toReqBtn'));
-        reqBtn.onclick = function() { state.tab = 'create'; render(); };
-        ic.appendChild(reqBtn);
-        root.appendChild(ic);
-      });
+      var fitsBox = el('div', 'cross-box');
+      fitsBox.style.marginTop = '8px';
+      if (c.platform) {
+        var platDiv = el('div', '', '⚙️ ' + c.platform);
+        platDiv.style.fontWeight = '700';
+        platDiv.style.marginBottom = '6px';
+        fitsBox.appendChild(platDiv);
+      }
+      fitsBox.appendChild(el('div', '', tr('fitsTitle')));
+      var showModels = q ? (c.models || new Array()).filter(function(m) { return m.toLowerCase().indexOf(q) !== -1; }) : new Array();
+      var tagsList = showModels.concat(c.donors).slice(0, 6);
+      tagsList.forEach(function(carName) { fitsBox.appendChild(el('span', 'tag', carName)); });
+      var noteDiv = el('div', '', item.note);
+      noteDiv.style.marginTop = '6px';
+      fitsBox.appendChild(noteDiv);
+      ic.appendChild(fitsBox);
+
+      var reqBtn = el('button', 'btn btn-sm', tr('toReqBtn'));
+      reqBtn.onclick = function() { state.tab = 'create'; render(); };
+      ic.appendChild(reqBtn);
+      root.appendChild(ic);
     });
   }
 
