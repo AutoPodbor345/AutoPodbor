@@ -362,89 +362,152 @@
   // Группы взаимозаменяемости (платформы, моторы, навесное, ходовая)
   var crossClusters = new Array(
     {
-      id: 'vag_group',
-      brands: new Array('Volkswagen', 'Skoda', 'Audi', 'SEAT', 'Porsche', 'Jetta', 'Bentley', 'Cupra'),
-      donors: new Array('Volkswagen Polo / Tiguan', 'Skoda Octavia / Rapid', 'Audi A4 / Q5', 'Jetta VS5'),
+      id: 'vag_mqb_pq',
+      platform: 'Платформа VAG PQ35/PQ46/MQB (моторы 1.4/1.8/2.0 TSI, 1.6 CWVA)',
+      brands: new Array('Volkswagen', 'Skoda', 'Audi', 'Jetta', 'Cupra'),
+      models: new Array('Polo', 'Rapid', 'Octavia', 'Golf', 'Jetta', 'Tiguan', 'Kodiaq', 'Karoq', 'Passat', 'Superb', 'A3', 'A4', 'Q3', 'Q5', 'VS5', 'VS7', 'VA3', 'Formentor'),
+      donors: new Array('VW Tiguan / Passat', 'Skoda Octavia / Rapid', 'Audi A4 / Q3', 'Jetta VS5'),
       parts: new Array(
-        { sku: '06L-903-023', name: 'Генератор 140А / 180А (платформа MQB/PQ)', node: 'генератор', price: 11500, note: 'Взаимозаменяем между VW, Skoda, Audi и Jetta VS5/VA3.' },
-        { sku: '06J-115-403Q', name: 'Масляный фильтр / Насос (моторы TSI/MPI)', node: 'двигатель', price: 950, note: 'Подходит на моторы VAG (VW, Skoda, Audi, Jetta).' },
-        { sku: '1K0-698-151', name: 'Колодки и диски тормозные передние 312мм', node: 'тормоза', price: 3800, note: 'Единый суппорт ATE/TRW для Volkswagen, Skoda и Audi.' },
-        { sku: '1K0-411-315R', name: 'Стойка стабилизатора и шаровая передняя', node: 'подвеска', price: 1350, note: 'Унифицированная ходовая платформа VAG.' },
-        { sku: '09G-325-429', name: 'Фильтр и поддон АКПП Aisin 6-ст / DSG', node: 'коробка', price: 2900, note: 'Подходит на автоматы VW Polo/Tiguan, Skoda Rapid/Octavia и Audi.' }
+        { sku: '06L-903-023', name: 'Генератор Bosch/Valeo 140А–180А (TSI / CWVA)', node: 'генератор', price: 11500, origPrice: 34000, fitType: '100% Болт-он', note: 'Единое крепление и разъём LIN для VW, Skoda, Audi и Jetta VS5/VA3.' },
+        { sku: '06J-115-403Q', name: 'Масляный фильтр / Насос (моторы EA888 / EA211)', node: 'двигатель', price: 950, origPrice: 2400, fitType: '100% Болт-он', note: 'Прямая совместимость по моторам 1.4/1.8/2.0 TSI и 1.6 MPI.' },
+        { sku: '1K0-698-151', name: 'Тормозные диски 312мм + колодки (суппорт ATE)', node: 'тормоза', price: 4200, origPrice: 12500, fitType: '100% Болт-он', note: 'Одинаковая ступица 5x112 и скоба суппорта для Octavia, Golf, Passat, Tiguan, A3.' },
+        { sku: '1K0-411-315R', name: 'Стойка стабилизатора и шаровая передняя (MQB/PQ)', node: 'подвеска', price: 1350, origPrice: 4100, fitType: '100% Болт-он', note: 'Унифицированная передняя подвеска McPherson концерна VAG.' },
+        { sku: '09G-325-429', name: 'Фильтр и прокладка поддона АКПП Aisin 09G (6-ст)', node: 'коробка', price: 2900, origPrice: 7800, fitType: '100% Болт-он', note: 'Подходит на классический автомат Aisin на Polo, Rapid, Octavia, Jetta и Tiguan.' },
+        { sku: '1K0-121-251', name: 'Радиатор охлаждения основной + вентиляторы', node: 'электрика', price: 6800, origPrice: 19500, fitType: '100% Болт-он', note: 'Единая кассета радиаторов для платформы PQ35/MQB.' },
+        { sku: '02M-911-023', name: 'Стартер Bosch 1.1–1.7 кВт (АКПП/DSG)', node: 'стартер', price: 6400, origPrice: 18000, fitType: '100% Болт-он', note: 'Встаёт без переделок на моторы 1.4–2.0 концерна VAG.' },
+        { sku: '5Q1-423-051', name: 'Рулевая рейка с ЭУР (платформа MQB)', node: 'подвеска', price: 24500, origPrice: 75000, fitType: 'Требует адаптации ПО', note: 'Механически идентична для Octavia A7, Golf 7, Tiguan 2, Kodiaq и Audi A3.' }
       )
     },
     {
-      id: 'toyota_lexus',
-      brands: new Array('Toyota', 'Lexus', 'Daihatsu', 'Subaru', 'Suzuki'),
-      donors: new Array('Toyota Camry / RAV4', 'Lexus ES / RX', 'Toyota Corolla', 'Subaru Forester'),
+      id: 'toyota_sedan_cross',
+      platform: 'Платформа Toyota MC / K / TNGA (моторы 2AZ-FE, 2AR-FE, 1ZZ/1ZR, 2GR-FE)',
+      brands: new Array('Toyota', 'Lexus'),
+      models: new Array('Camry', 'RAV4', 'Harrier', 'Highlander', 'Corolla', 'Corolla Fielder', 'Auris', 'Avensis', 'Allion / Premio', 'Venza', 'Alphard / Vellfire', 'Prius', 'ES', 'RX', 'NX', 'IS', 'GS', 'CT'),
+      donors: new Array('Toyota Camry V40/V50/V70', 'Toyota RAV4 XA30/XA40', 'Toyota Harrier / Highlander', 'Lexus ES / RX / NX'),
       parts: new Array(
-        { sku: '27060-28340', name: 'Генератор Denso 100A–150A (2AZ / 2AR / 1ZZ)', node: 'генератор', price: 9800, note: 'Подходит между Toyota Camry, RAV4, Corolla, Harrier и Lexus ES/RX.' },
-        { sku: '90915-YZZD2', name: 'Фильтр масляный OEM (резьба 3/4-16 UNF)', node: 'двигатель', price: 890, note: 'Единый стандарт для Toyota, Lexus, Daihatsu и Suzuki.' },
-        { sku: '43512-33140', name: 'Диск тормозной передний 296мм + колодки', node: 'тормоза', price: 4650, note: 'Полная взаимозаменяемость Camry V40/V50, Lexus ES, RAV4 и Harrier.' },
-        { sku: '28100-28041', name: 'Стартер редукторный Denso 1.6 кВт', node: 'стартер', price: 7400, note: 'Ставится на моторы 2.0/2.4/2.5 Toyota и Lexus.' },
-        { sku: '48820-42030', name: 'Стойка стабилизатора и ступица передняя', node: 'подвеска', price: 1450, note: 'Общая база MC/TNGA: Toyota RAV4, Camry, Corolla и Lexus NX/ES.' }
+        { sku: '27060-28340', name: 'Генератор Denso 100A–150A (моторы 2AZ / 2AR)', node: 'генератор', price: 9800, origPrice: 32000, fitType: '100% Болт-он', note: 'Полная взаимозаменяемость между Camry, RAV4, Harrier, Highlander и Lexus ES/RX.' },
+        { sku: '43512-33140', name: 'Передние тормозные диски 296мм + колодки', node: 'тормоза', price: 4650, origPrice: 14000, fitType: '100% Болт-он', note: 'Единая тормозная система для Camry, Lexus ES, RAV4 и Harrier.' },
+        { sku: '28100-28041', name: 'Стартер редукторный Denso 1.6 кВт (2.0 / 2.4 / 2.5)', node: 'стартер', price: 7400, origPrice: 23000, fitType: '100% Болт-он', note: 'Ставится болт-он на рядные четвёрки Toyota и Lexus.' },
+        { sku: '48820-42030', name: 'Стойки стабилизатора и ступицы (база MC/TNGA)', node: 'подвеска', price: 1550, origPrice: 4800, fitType: '100% Болт-он', note: 'Общая ходовая база RAV4, Corolla, Auris, Prius и Lexus NX.' },
+        { sku: '35330-33050', name: 'Фильтр АКПП U660E / U760E / U250E + прокладка', node: 'коробка', price: 2400, origPrice: 6900, fitType: '100% Болт-он', note: 'Единые автоматы Aisin на Camry 2.4/2.5/3.5, RAV4, Highlander и Lexus ES/RX.' },
+        { sku: '16400-28560', name: 'Радиатор охлаждения ДВС (2.4 / 2.5 бензин)', node: 'электрика', price: 6200, origPrice: 18500, fitType: '100% Болт-он', note: 'Подходит между Camry V40/V50 и Lexus ES250/350.' },
+        { sku: '90919-02244', name: 'Катушка зажигания Denso (моторы AZ / AR / ZR / GR)', node: 'электрика', price: 1800, origPrice: 5400, fitType: '100% Болт-он', note: 'Унифицированная катушка почти для всех бензиновых Toyota и Lexus.' }
       )
     },
     {
-      id: 'korea_japan_20',
-      brands: new Array('Hyundai', 'Kia', 'Genesis', 'Mitsubishi', 'Mazda', 'Ford', 'Volvo', 'Land Rover', 'Jaguar'),
-      donors: new Array('Hyundai Solaris / Tucson', 'Kia Rio / Sportage', 'Mitsubishi Outlander / Lancer', 'Ford Focus / Mondeo', 'Mazda 3 / 6'),
+      id: 'toyota_frame_4x4',
+      platform: 'Рамная платформа Toyota / Lexus 4x4 (моторы 1GR-FE, 2TR-FE, 1KD/1GD, 3UR-FE)',
+      brands: new Array('Toyota', 'Lexus'),
+      models: new Array('Land Cruiser', 'Land Cruiser Prado', 'Hilux', 'Fortuner', '4Runner', 'FJ Cruiser', 'Sequoia', 'Tundra', 'GX', 'LX'),
+      donors: new Array('Land Cruiser Prado 120/150', 'Toyota Hilux / Fortuner', 'Land Cruiser 200', 'Lexus GX460 / LX570'),
       parts: new Array(
-        { sku: '37300-2B300', name: 'Генератор Valeo / Mitsubishi 90A–130A', node: 'генератор', price: 8900, note: 'Общая архитектура моторов G4FC/4B11/Duratec: Kia, Hyundai, Mitsubishi, Ford, Mazda.' },
-        { sku: '26300-35505', name: 'Фильтр масляный M20x1.5 (единый стандарт)', node: 'двигатель', price: 690, note: 'Подходит на Kia, Hyundai, Mitsubishi, Mazda, Honda и Subaru.' },
-        { sku: '51712-0U000', name: 'Тормозной диск и колодки (платформа B/C)', node: 'тормоза', price: 3300, note: 'Взаимозаменяемы Hyundai Solaris/Creta, Kia Rio/Ceed и Ford Focus/Mazda 3.' },
-        { sku: '54830-0U000', name: 'Стойка стабилизатора и рычаг передний', node: 'подвеска', price: 1150, note: 'Единая подвеска для Solaris/Rio, Elantra/Cerato и Outlander/Lancer/ASX.' },
-        { sku: '36100-2B102', name: 'Стартер в сборе 1.2 кВт (бензин 1.6–2.4)', node: 'стартер', price: 6800, note: 'Подходит на Kia, Hyundai, Mitsubishi и Mazda.' }
+        { sku: '43512-60191', name: 'Передний тормозной диск 338мм + суппорт 4-поршн.', node: 'тормоза', price: 6900, origPrice: 19500, fitType: '100% Болт-он', note: 'Единый узел для Prado 120/150, Lexus GX460/470, Hilux, Fortuner и 4Runner.' },
+        { sku: '27060-31060', name: 'Генератор Denso усиленный 130A–150A (1GR / 2TR)', node: 'генератор', price: 12500, origPrice: 38000, fitType: '100% Болт-он', note: 'Подходит на Prado 120/150, Hilux, Fortuner, FJ Cruiser и GX.' },
+        { sku: '43502-60201', name: 'Ступица передняя в сборе (6 шпилек, 4WD)', node: 'подвеска', price: 7800, origPrice: 22000, fitType: '100% Болт-он', note: 'Полная взаимозаменяемость Prado 120/150, GX460, Hilux и FJ Cruiser.' },
+        { sku: '35330-60050', name: 'Фильтр АКПП A750F / AB60F (5-ст и 6-ст)', node: 'коробка', price: 3200, origPrice: 8900, fitType: '100% Болт-он', note: 'Общие автоматы для Land Cruiser 100/200, Prado, Hilux, GX и LX.' },
+        { sku: '28100-31070', name: 'Стартер Denso 2.0 кВт (V6 4.0 / V8 4.7 / 5.7)', node: 'стартер', price: 9400, origPrice: 27000, fitType: '100% Болт-он', note: 'Встаёт на моторы 1GR-FE и 2UZ/3UR без переделок.' }
       )
     },
     {
-      id: 'nissan_renault_vaz',
-      brands: new Array('Nissan', 'Infiniti', 'Renault', 'LADA (ВАЗ)', 'Datsun', 'Dacia', 'Peugeot', 'Citroen', 'Opel', 'Ravon', 'Chevrolet', 'Daewoo', 'Москвич', 'УАЗ', 'ГАЗ'),
-      donors: new Array('Renault Logan / Duster', 'Nissan X-Trail / Qashqai / Almera', 'LADA Largus / Vesta', 'Chevrolet Cruze / Lacetti'),
+      id: 'korea_mitsu_platform',
+      platform: 'Платформа Hyundai/Kia/Mitsubishi (моторы G4FC/G4KD/G4NA, 4B11/4B12)',
+      brands: new Array('Hyundai', 'Kia', 'Mitsubishi', 'Genesis'),
+      models: new Array('Solaris', 'Rio', 'Rio X', 'Creta', 'Elantra', 'Cerato', 'Ceed', 'i30', 'Tucson', 'ix35', 'Sportage', 'Sonata', 'Optima', 'K5', 'Santa Fe', 'Sorento', 'Outlander', 'Lancer', 'ASX', 'Eclipse Cross'),
+      donors: new Array('Hyundai Solaris / Creta', 'Kia Rio / Ceed / Cerato', 'Hyundai Tucson / Kia Sportage', 'Mitsubishi Outlander / Lancer X / ASX'),
       parts: new Array(
-        { sku: '23100-4BA0A', name: 'Генератор Valeo 120A–150A (платформа B0 / CMF)', node: 'генератор', price: 9200, note: 'Подходит на Renault Duster/Logan, Nissan Almera/Qashqai/X-Trail и LADA Largus/Vesta.' },
-        { sku: '7700274177', name: 'Фильтр масляный и свечи (моторы K4M/H4M/HR16)', node: 'двигатель', price: 590, note: 'Единый мотор H4M/HR16DE: ставится на Nissan, Renault, LADA Vesta/XRAY и Datsun.' },
-        { sku: '40202-JG01A', name: 'Ступица передняя с ABS и шаровая опора', node: 'подвеска', price: 4200, note: 'Общая платформа B0/C: Renault, Nissan, LADA Largus/XRAY.' },
-        { sku: '40206-3UB0A', name: 'Тормозной диск и колодки передние', node: 'тормоза', price: 2950, note: 'Взаимозаменяемы между Nissan, Renault и LADA.' },
-        { sku: '23300-EN200', name: 'Стартер Mitsubishi/Valeo 1.4 кВт', node: 'стартер', price: 6500, note: 'Подходит на Renault, Nissan, LADA и Chevrolet.' }
+        { sku: '37300-2B300', name: 'Генератор Valeo 90A–130A (моторы 1.6 Gamma / 2.0 Theta)', node: 'генератор', price: 8900, origPrice: 26000, fitType: '100% Болт-он', note: 'Общая архитектура моторов G4KD/G4NA и Mitsubishi 4B11/4B12 (Outlander, ASX, Sportage, Tucson).' },
+        { sku: '26300-35505', name: 'Фильтр масляный OEM M20x1.5 (все бензиновые ДВС)', node: 'двигатель', price: 690, origPrice: 1600, fitType: '100% Болт-он', note: 'Единый стандарт для всех моделей Kia, Hyundai и Mitsubishi.' },
+        { sku: '51712-0U000', name: 'Диски тормозные передние + колодки (база B/C)', node: 'тормоза', price: 3400, origPrice: 9800, fitType: '100% Болт-он', note: 'Взаимозаменяемы для Solaris, Rio, Creta, Elantra, Cerato и Ceed.' },
+        { sku: '54830-0U000', name: 'Стойки стабилизатора, рычаги и сайлентблоки', node: 'подвеска', price: 1200, origPrice: 3600, fitType: '100% Болт-он', note: 'Общая платформа GS для Outlander XL/III, ASX, Lancer X, Tucson и Sportage.' },
+        { sku: '46321-3B600', name: 'Фильтр АКПП A6MF1 / A6GF1 (6-ст автомат)', node: 'коробка', price: 2100, origPrice: 5900, fitType: '100% Болт-он', note: 'Единая 6-ступенчатая АКПП для Solaris, Rio, Creta, Elantra, Sportage, Tucson и Optima.' },
+        { sku: '36100-2B102', name: 'Стартер Valeo 1.2 кВт (1.4 / 1.6 / 2.0)', node: 'стартер', price: 6800, origPrice: 19000, fitType: '100% Болт-он', note: 'Подходит на Solaris, Rio, Creta, Ceed, Cerato и Elantra.' }
       )
     },
     {
-      id: 'china_ev_universal',
-      brands: new Array('Geely', 'Haval', 'Chery', 'Exeed', 'Omoda', 'Jaecoo', 'Changan', 'Tank', 'Great Wall', 'LiXiang', 'Zeekr', 'BYD', 'Voyah', 'Hongqi', 'GAC', 'FAW', 'JAC', 'Jetour', 'Kaiyi', 'BAIC', 'Belgee', 'Livan', 'Xcite', 'Tenet', 'Evolute', 'Avatr', 'Aito', 'Tesla', 'Xiaomi', 'XPeng', 'BMW', 'Mercedes-Benz', 'Volvo', 'Honda', 'Cadillac', 'Chrysler', 'Dodge', 'Jeep', 'GMC', 'SsangYong', 'Acura', 'Alfa Romeo', 'Aston Martin', 'Bentley', 'Cupra', 'DS', 'Fiat', 'Isuzu', 'MG', 'MINI', 'Аурус (Aurus)', 'ЗАЗ', 'ТагАЗ'),
-      donors: new Array('Geely Coolray / Monjaro', 'Haval Jolion / F7', 'Chery Tiggo 7/8 Pro', 'Volvo XC60 / Toyota RAV4'),
+      id: 'renault_nissan_b0',
+      platform: 'Альянс Renault-Nissan-LADA (платформа B0 / CMF, моторы K4M, K7M, H4M, HR16DE, F4R)',
+      brands: new Array('Renault', 'Nissan', 'LADA (ВАЗ)', 'Datsun', 'Москвич'),
+      models: new Array('Logan', 'Sandero', 'Duster', 'Captur / Kaptur', 'Arkana', 'Megane', 'Fluence', 'Almera', 'Terrano', 'Qashqai', 'X-Trail', 'Juke', 'Note', 'Tiida', 'Vesta', 'XRAY', 'Largus', 'on-DO', 'mi-DO'),
+      donors: new Array('Renault Logan / Sandero / Duster', 'Nissan Almera G15 / Terrano / Qashqai', 'LADA Vesta / Largus / XRAY'),
       parts: new Array(
-        { sku: '1016050693', name: 'Генератор 150A / DC-DC инвертор (Bosch OEM)', node: 'генератор', price: 12400, note: 'Унифицированный узел Bosch для Geely, Belgee, Haval, Chery, Exeed и Omoda.' },
-        { sku: '480-1012010', name: 'Фильтр масляный 1.5T / 2.0T (стандарт Bosch/Mann)', node: 'двигатель', price: 750, note: 'Подходит на турбомоторы Chery, Exeed, Omoda, Jaecoo, Jetour, Kaiyi и Haval.' },
-        { sku: '2032003600', name: 'Колодки и диски тормозные передние (система TRW)', node: 'тормоза', price: 3600, note: 'Взаимозаменяемы на платформе CMA/BMA (Geely, Belgee, Volvo, Lynk & Co) и T1X (Chery, Exeed, Omoda).' },
-        { sku: '2905100XKZ16A', name: 'Стойка стабилизатора и сайлентблок рычага', node: 'подвеска', price: 1400, note: 'Общая архитектура подвески с Toyota RAV4 / Volvo XC40 / Honda CR-V.' },
-        { sku: 'F01R00A054', name: 'Катушка зажигания / Стартер Bosch', node: 'электрика', price: 2400, note: 'Единая система управления двигателем Bosch MED17 для большинства моделей.' }
+        { sku: '23100-4BA0A', name: 'Генератор Valeo 120A–150A (моторы H4M / K4M / F4R)', node: 'генератор', price: 9200, origPrice: 27500, fitType: '100% Болт-он', note: 'Прямая совместимость для Duster, Kaptur, Arkana, Nissan Terrano, Qashqai и LADA Vesta/XRAY.' },
+        { sku: '7700274177', name: 'Комплект ТО: фильтр масляный + свечи (K4M / H4M)', node: 'двигатель', price: 1450, origPrice: 3800, fitType: '100% Болт-он', note: 'Двигатель H4M (HR16DE) ставится без изменений на Vesta, XRAY, Duster, Kaptur, Qashqai и Juke.' },
+        { sku: '40202-JG01A', name: 'Ступица передняя с магнитным кольцом ABS + шаровая', node: 'подвеска', price: 3900, origPrice: 11200, fitType: '100% Болт-он', note: 'Единая передняя подвеска платформы B0: Logan, Sandero, Largus, XRAY и Almera G15.' },
+        { sku: '40206-3UB0A', name: 'Тормозные диски вентилируемые 260/280мм + колодки', node: 'тормоза', price: 3100, origPrice: 8900, fitType: '100% Болт-он', note: 'Взаимозаменяемы между Renault, Nissan и LADA Vesta/Largus/XRAY.' },
+        { sku: '31728-3JX0A', name: 'Фильтр вариатора Jatco JF015E / JF011E + прокладка', node: 'коробка', price: 2300, origPrice: 6400, fitType: '100% Болт-он', note: 'Единый вариатор для LADA Vesta AT, Renault Kaptur/Arkana, Nissan Qashqai, Juke и X-Trail.' },
+        { sku: '23300-EN200', name: 'Стартер Valeo / Mitsubishi 1.4 кВт (B0 / CMF)', node: 'стартер', price: 6500, origPrice: 18500, fitType: '100% Болт-он', note: 'Подходит на Renault, Nissan и LADA с моторами 1.6 и 2.0.' }
+      )
+    },
+    {
+      id: 'china_cma_t1x',
+      platform: 'Платформы Geely/Volvo CMA-BMA и Chery/Exeed/Omoda T1X (моторы 1.5T / 2.0T)',
+      brands: new Array('Geely', 'Belgee', 'Volvo', 'Chery', 'Exeed', 'Omoda', 'Jaecoo', 'Jetour', 'Kaiyi', 'Haval', 'Changan'),
+      models: new Array('Coolray', 'X50', 'Atlas', 'X70', 'Monjaro', 'Tugella', 'Emgrand', 'XC40', 'XC60', 'Tiggo 4 / 4 Pro', 'Tiggo 7 / 7 Pro', 'Tiggo 8 / 8 Pro', 'LX', 'TXL', 'VX', 'RX', 'C5', 'S5', 'J7', 'J8', 'Dashing', 'X70 / X70 Plus', 'E5', 'Jolion', 'F7', 'CS35 Plus', 'CS55 Plus', 'UNI-K'),
+      donors: new Array('Geely Coolray / Belgee X50', 'Geely Monjaro / Tugella / Volvo XC60', 'Chery Tiggo 7/8 Pro / Exeed TXL / Omoda C5'),
+      parts: new Array(
+        { sku: '1016050693', name: 'Генератор Bosch 150A (турбомоторы 1.5T / 2.0T)', node: 'генератор', price: 12400, origPrice: 35000, fitType: '100% Болт-он', note: 'Унифицированный генератор Bosch для Geely, Belgee, Chery, Exeed, Omoda и Jetour.' },
+        { sku: '480-1012010', name: 'Фильтр масляный OEM (моторы Acteco 1.5T / 1.6TGDI)', node: 'двигатель', price: 750, origPrice: 1900, fitType: '100% Болт-он', note: 'Единый мотор Chery Group: ставится на Tiggo 4/7/8, Exeed LX/TXL, Omoda C5, Jaecoo J7, Jetour и Kaiyi E5.' },
+        { sku: '2032003600', name: 'Колодки и тормозные диски (система TRW / Volvo)', node: 'тормоза', price: 3800, origPrice: 11500, fitType: '100% Болт-он', note: 'Совместная разработка Volvo и Geely: подходит на Coolray, Belgee X50, Tugella, Monjaro и Volvo XC40/XC60.' },
+        { sku: '2905100XKZ16A', name: 'Стойки стабилизатора и шаровые (платформа T1X / CMA)', node: 'подвеска', price: 1450, origPrice: 4200, fitType: '100% Болт-он', note: 'Платформа T1X едина для Chery Tiggo 7/8, Exeed TXL/LX, Omoda C5 и Jaecoo J7.' },
+        { sku: 'F01R00A054', name: 'Катушка зажигания Bosch (1.5T / 2.0T)', node: 'электрика', price: 2400, origPrice: 6500, fitType: '100% Болт-он', note: 'Единая система впрыска Bosch MED17 для большинства китайских турбомоторов.' }
       )
     }
   );
 
-  // Возвращает минимум 4 взаимозаменяемые детали для ЛЮБОЙ марки и модели из всей базы
+  var userCrossList = JSON.parse(localStorage.getItem('ap_user_cross_v20') || '[]');
+
   function findCompatibleParts(brand, model) {
+    var bLow = (brand || '').toLowerCase();
+    var mLow = (model || '').toLowerCase();
+
     var cluster = crossClusters.find(function(c) {
-      return c.brands.some(function(b) { return b.toLowerCase() === brand.toLowerCase(); });
-    }) || crossClusters.at(-1);
+      var brandMatch = c.brands.some(function(b) { return b.toLowerCase() === bLow; });
+      var modelMatch = c.models && c.models.some(function(m) {
+        return m.toLowerCase() === mLow || mLow.indexOf(m.toLowerCase()) !== -1 || m.toLowerCase().indexOf(mLow) !== -1;
+      });
+      return brandMatch && modelMatch;
+    });
 
     var targetName = brand + ' ' + model;
-    var donorsList = cluster.donors.filter(function(d) {
-      return d.toLowerCase().indexOf(model.toLowerCase()) === -1;
-    });
-    if (!donorsList.length) donorsList = cluster.donors;
+    var results = new Array();
 
-    return cluster.parts.map(function(p) {
-      return {
-        sku: p.sku,
-        name: p.name,
-        node: p.node,
-        price: p.price,
-        note: p.note,
-        fits: new Array(targetName).concat(donorsList)
-      };
+    userCrossList.forEach(function(uc) {
+      var pairText = (uc.donorCar + ' ' + uc.targetCar).toLowerCase();
+      if (pairText.indexOf(bLow) !== -1 && pairText.indexOf(mLow) !== -1) {
+        results.push({
+          sku: uc.sku || 'USER-CROSS',
+          name: uc.partName,
+          node: uc.node || 'деталь',
+          price: uc.price || 0,
+          origPrice: 0,
+          fitType: uc.fitType || '100% Болт-он',
+          note: 'Проверено сообществом (👍 ' + (uc.votes || 1) + '): ' + uc.note,
+          fits: new Array(uc.targetCar, uc.donorCar)
+        });
+      }
     });
+
+    if (cluster) {
+      var donorsList = cluster.donors.filter(function(d) {
+        return d.toLowerCase().indexOf(mLow) === -1;
+      });
+      if (!donorsList.length) donorsList = cluster.donors;
+
+      cluster.parts.forEach(function(p) {
+        results.push({
+          sku: p.sku,
+          name: p.name,
+          node: p.node,
+          price: p.price,
+          origPrice: p.origPrice || 0,
+          fitType: p.fitType || '100% Болт-он',
+          note: p.note,
+          fits: new Array(targetName).concat(donorsList)
+        });
+      });
+    }
+
+    return results;
   }
 
   // Умный семантический парсер текста (находит узел и синонимы без жёстких фильтров по поколению)
@@ -1269,12 +1332,49 @@
     var parsedQueryNodes = extractParsedNodes(searchQ);
 
     if (state.exchangeSide === 'buy') {
-      var listReqs = state.requests.filter(function(r) {
+            if (state.role === 'seller') {
+        var radarRow = el('div');
+        radarRow.style.marginBottom = '10px';
+        var radarBtn = el('button', 'btn btn-secondary btn-sm', state.sellerCrossRadar ? '🎯 Кросс-радар: Показаны совместимые ✅' : '🎯 Показать заявки, куда подходят мои детали');
+        radarBtn.onclick = function() { state.sellerCrossRadar = !state.sellerCrossRadar; render(); };
+        radarRow.appendChild(radarBtn);
+        root.appendChild(radarRow);
+      }
+
+        var myId = getMyId();
+      var mySellerCarsText = '';
+      if (state.role === 'seller') {
+        state.listings.filter(function(l) { return l.sellerId === myId; }).forEach(function(l) { mySellerCarsText += ' ' + l.carTag + ' ' + l.title; });
+        state.garage.forEach(function(g) { mySellerCarsText += ' ' + g.brand + ' ' + g.model; });
+        mySellerCarsText = mySellerCarsText.toLowerCase();
+      }
+
+      var listReqs = new Array();
+      state.requests.forEach(function(r) {
         var textAll = (r.car + ' ' + r.parts + ' ' + r.district).toLowerCase();
         var reqNodes = r.parsedNodes || extractParsedNodes(r.parts);
         var matchNode = !searchQ || textAll.indexOf(searchQ) !== -1 || parsedQueryNodes.some(function(n) { return reqNodes.indexOf(n) !== -1; });
         var matchCar = !carQ || textAll.indexOf(carQ) !== -1;
-        return matchNode && matchCar;
+        if (!matchNode || !matchCar) return;
+
+        // Проверяем, подходит ли деталь продавца по кросс-кластеру к этой заявке
+        var crossDonorMatch = '';
+        if (state.role === 'seller' && mySellerCarsText.trim()) {
+          var reqCluster = crossClusters.find(function(c) {
+            var bOk = c.brands.some(function(b) { return textAll.indexOf(b.toLowerCase()) !== -1; });
+            var mOk = c.models && c.models.some(function(m) { return textAll.indexOf(m.toLowerCase()) !== -1; });
+            return bOk && mOk;
+          });
+          if (reqCluster) {
+            var matchedModel = reqCluster.models.find(function(m) { return mySellerCarsText.indexOf(m.toLowerCase()) !== -1; });
+            if (matchedModel && textAll.indexOf(matchedModel.toLowerCase()) === -1) {
+              crossDonorMatch = matchedModel;
+            }
+          }
+        }
+
+        if (state.sellerCrossRadar && !crossDonorMatch) return;
+        listReqs.push({ req: r, crossDonor: crossDonorMatch });
       });
 
       if (!listReqs.length) {
@@ -1284,8 +1384,13 @@
         return;
       }
 
-      var myId = getMyId();
-      listReqs.forEach(function(req) {
+      listReqs.forEach(function(entry) {
+        var req = entry.req;
+        var card = el('div', 'card');
+        if (entry.crossDonor) {
+          card.appendChild(el('div', 'cross-match-banner', '🎯 Кросс-совпадение! Сюда подойдёт деталь от вашего ' + entry.crossDonor));
+        }
+
         var card = el('div', 'card');
         var hdr = el('div', 'req-header');
         var left = el('div');
@@ -2059,9 +2164,144 @@
     root.appendChild(card);
   }
 
+  var CROSS_SYNC_URL = ['https:/', 'ntfy.sh', 'ap_user_cross_v20'].join('/');
+
+  function syncUserCrossToCloud() {
+    localStorage.setItem('ap_user_cross_v20', JSON.stringify(userCrossList));
+    fetch(CROSS_SYNC_URL, { method: 'POST', body: JSON.stringify(userCrossList) }).catch(function() {});
+  }
+
+  function pullUserCrossFromCloud() {
+    fetch(CROSS_SYNC_URL + '/json?poll=1&since=all')
+      .then(function(r) { return r.ok ? r.text() : ''; })
+      .then(function(txt) {
+        if (!txt.trim()) return;
+        var lines = txt.trim().split('\n');
+        var last = JSON.parse(lines.at(-1));
+        if (last && last.message) {
+          var cloudList = JSON.parse(last.message);
+          if (Array.isArray(cloudList) && JSON.stringify(cloudList) !== JSON.stringify(userCrossList)) {
+            userCrossList = cloudList;
+            localStorage.setItem('ap_user_cross_v20', JSON.stringify(userCrossList));
+            if (state.tab === 'cross') render();
+          }
+        }
+      })
+      .catch(function() {});
+  }
+
   function renderCrossCatalogView(root) {
+    pullUserCrossFromCloud();
+
     var searchCard = el('div', 'card');
-    searchCard.appendChild(el('div', 'card-title', tr('crossTitle')));
+    var topTitleRow = el('div', 'card-title');
+    topTitleRow.appendChild(el('span', '', tr('crossTitle')));
+
+    var addCrossBtn = el('button', 'btn btn-sm', state.addingCross ? '✕ Закрыть форму' : '➕ Добавить кросс');
+    addCrossBtn.onclick = function() {
+      state.addingCross = !state.addingCross;
+      render();
+    };
+    topTitleRow.appendChild(addCrossBtn);
+    searchCard.appendChild(topTitleRow);
+
+    if (state.addingCross) {
+      var cForm = el('form');
+      cForm.style.marginTop = '10px';
+      cForm.style.paddingTop = '10px';
+      cForm.style.borderTop = '1px solid var(--border)';
+
+      var r1 = el('div', 'row-2');
+      var gDonor = el('div', 'form-group');
+      gDonor.appendChild(el('label', '', 'От какого авто (Донор) *'));
+      var iDonor = el('input');
+      iDonor.placeholder = 'Toyota Wish 1.8';
+      iDonor.required = true;
+      gDonor.appendChild(iDonor);
+
+      var gTarget = el('div', 'form-group');
+      gTarget.appendChild(el('label', '', 'На какое авто подходит *'));
+      var iTarget = el('input');
+      iTarget.placeholder = 'Toyota Corolla Fielder 140';
+      iTarget.required = true;
+      gTarget.appendChild(iTarget);
+      r1.appendChild(gDonor);
+      r1.appendChild(gTarget);
+      cForm.appendChild(r1);
+
+      var r2 = el('div', 'row-2');
+      var gPart = el('div', 'form-group');
+      gPart.appendChild(el('label', '', 'Название детали *'));
+      var iPart = el('input');
+      iPart.placeholder = 'Рулевая рейка ЭУР';
+      iPart.required = true;
+      gPart.appendChild(iPart);
+
+      var gFit = el('div', 'form-group');
+      gFit.appendChild(el('label', '', 'Установка'));
+      var sFit = el('select');
+      new Array('100% Болт-он', 'Требует мелкой доработки', 'Требует адаптации ПО').forEach(function(ft) {
+        var o = el('option', '', ft);
+        o.value = ft;
+        sFit.appendChild(o);
+      });
+      gFit.appendChild(sFit);
+      r2.appendChild(gPart);
+      r2.appendChild(gFit);
+      cForm.appendChild(r2);
+
+      var r3 = el('div', 'row-2');
+      var gSku = el('div', 'form-group');
+      gSku.appendChild(el('label', '', 'Артикул OEM (если есть)'));
+      var iSku = el('input');
+      iSku.placeholder = '45510-12450';
+      gSku.appendChild(iSku);
+
+      var gPrice = el('div', 'form-group');
+      gPrice.appendChild(el('label', '', 'Средняя цена донора (₽)'));
+      var iPrice = el('input');
+      iPrice.type = 'number';
+      iPrice.placeholder = '7500';
+      gPrice.appendChild(iPrice);
+      r3.appendChild(gSku);
+      r3.appendChild(gPrice);
+      cForm.appendChild(r3);
+
+      var gNote = el('div', 'form-group');
+      gNote.appendChild(el('label', '', 'Комментарий механика / нюансы установки *'));
+      var iNote = el('input');
+      iNote.placeholder = 'Встаёт по креплениям 1 в 1, фишка подходит без перепиновки';
+      iNote.required = true;
+      gNote.appendChild(iNote);
+      cForm.appendChild(gNote);
+
+      var saveCBtn = el('button', 'btn btn-success', '✅ Опубликовать в общую кросс-базу');
+      saveCBtn.type = 'submit';
+      cForm.appendChild(saveCBtn);
+
+      cForm.onsubmit = function(e) {
+        e.preventDefault();
+        userCrossList.unshift({
+          id: 'uc_' + Date.now(),
+          donorCar: iDonor.value.trim(),
+          targetCar: iTarget.value.trim(),
+          partName: iPart.value.trim(),
+          fitType: sFit.value,
+          sku: iSku.value.trim() || 'OEM-CROSS',
+          price: parseInt(iPrice.value, 10) || 0,
+          note: iNote.value.trim(),
+          author: getMyName(),
+          votes: 1,
+          votedBy: new Array(getMyId())
+        });
+        syncUserCrossToCloud();
+        state.addingCross = false;
+        showToast('✅ Проверенный кросс добавлен в общую базу!');
+        render();
+      };
+      searchCard.appendChild(cForm);
+    }
+
     var qInp = el('input');
     qInp.id = 'crossSearchInp';
     qInp.placeholder = tr('crossPh');
@@ -2080,16 +2320,78 @@
     root.appendChild(searchCard);
 
     var q = state.crossQuery.trim().toLowerCase();
+
+    // 1. Сначала показываем проверенные народные кроссы сообщества
+    var filteredUserCross = userCrossList.filter(function(uc) {
+      if (!q) return true;
+      return (uc.donorCar + ' ' + uc.targetCar + ' ' + uc.partName + ' ' + uc.sku + ' ' + uc.note).toLowerCase().indexOf(q) !== -1;
+    });
+
+    filteredUserCross.forEach(function(uc) {
+      var ic = el('div', 'card');
+      var top = el('div', 'req-header');
+      var left = el('div');
+      left.appendChild(el('div', 'car-name', uc.partName));
+      left.appendChild(el('div', 'vin-badge', 'SKU: ' + uc.sku + ' • ' + uc.fitType + ' • Добавил: ' + uc.author));
+      top.appendChild(left);
+      if (uc.price > 0) {
+        top.appendChild(el('div', 'offer-price', uc.price.toLocaleString('ru-RU') + ' ₽'));
+      }
+      ic.appendChild(top);
+
+      var fitsBox = el('div', 'cross-box');
+      fitsBox.style.marginTop = '8px';
+      fitsBox.appendChild(el('div', '', '🔄 Связка: ' + uc.donorCar + ' ➔ ' + uc.targetCar));
+      var noteDiv = el('div', '', uc.note);
+      noteDiv.style.marginTop = '6px';
+      fitsBox.appendChild(noteDiv);
+      ic.appendChild(fitsBox);
+
+      var foot = el('div');
+      foot.style.display = 'flex';
+      foot.style.gap = '8px';
+      foot.style.flexWrap = 'wrap';
+
+      var myId = getMyId();
+      var alreadyVoted = uc.votedBy && uc.votedBy.indexOf(myId) !== -1;
+      var voteBtn = el('button', 'btn btn-secondary btn-sm', (alreadyVoted ? '👍 Подтверждено (' : '👍 Подтверждаю (') + (uc.votes || 1) + ')');
+      voteBtn.onclick = function() {
+        if (!uc.votedBy) uc.votedBy = new Array();
+        if (uc.votedBy.indexOf(myId) !== -1) {
+          showToast('Вы уже подтвердили этот кросс');
+          return;
+        }
+        uc.votedBy.push(myId);
+        uc.votes = (uc.votes || 1) + 1;
+        syncUserCrossToCloud();
+        showToast('👍 Спасибо! Рейтинг совместимости повышен.');
+        render();
+      };
+      foot.appendChild(voteBtn);
+
+      var reqBtn = el('button', 'btn btn-sm', tr('toReqBtn'));
+      reqBtn.onclick = function() { state.tab = 'create'; render(); };
+      foot.appendChild(reqBtn);
+
+      ic.appendChild(foot);
+      root.appendChild(ic);
+    });
+
+    // 2. Затем показываем достоверные платформенные кластеры
     var matchedClusters = crossClusters.filter(function(c) {
       if (!q) return true;
       var inBrand = c.brands.some(function(b) { return b.toLowerCase().indexOf(q) !== -1 || q.indexOf(b.toLowerCase()) !== -1; });
-      var inDonor = c.donors.some(function(d) { return d.toLowerCase().indexOf(q) !== -1; });
+      var inModel = c.models && c.models.some(function(m) { return m.toLowerCase().indexOf(q) !== -1 || q.indexOf(m.toLowerCase()) !== -1; });
+      var inPlatform = (c.platform || '').toLowerCase().indexOf(q) !== -1;
       var inPart = c.parts.some(function(p) { return (p.name + ' ' + p.sku + ' ' + p.node + ' ' + p.note).toLowerCase().indexOf(q) !== -1; });
-      return inBrand || inDonor || inPart;
+      return inBrand || inModel || inPlatform || inPart;
     });
 
-    if (!matchedClusters.length) {
-      matchedClusters = new Array(crossClusters.at(-1));
+    if (!matchedClusters.length && !filteredUserCross.length) {
+      var noRes = el('div', 'card', 'По этому запросу в базе пока нет проверенных кроссов. Вы можете добавить свой через кнопку «➕ Добавить кросс» выше!');
+      noRes.style.textAlign = 'center';
+      root.appendChild(noRes);
+      return;
     }
 
     matchedClusters.forEach(function(c) {
@@ -2098,16 +2400,27 @@
         var top = el('div', 'req-header');
         var left = el('div');
         left.appendChild(el('div', 'car-name', item.name));
-        left.appendChild(el('div', 'vin-badge', 'SKU: ' + item.sku + ' • Узел: ' + item.node));
+        left.appendChild(el('div', 'vin-badge', 'SKU: ' + item.sku + ' • ' + (item.fitType || '100% Болт-он')));
         top.appendChild(left);
         top.appendChild(el('div', 'offer-price', item.price.toLocaleString('ru-RU') + ' ₽'));
         ic.appendChild(top);
 
+        if (item.origPrice && item.origPrice > item.price) {
+          var economy = item.origPrice - item.price;
+          ic.appendChild(el('div', 'cross-match-banner', '💰 Новый оригинал: ~' + item.origPrice.toLocaleString('ru-RU') + ' ₽ ➔ Выгода на кроссе: ~' + economy.toLocaleString('ru-RU') + ' ₽'));
+        }
+
         var fitsBox = el('div', 'cross-box');
         fitsBox.style.marginTop = '8px';
+        if (c.platform) {
+          var platDiv = el('div', '', '⚙️ ' + c.platform);
+          platDiv.style.fontWeight = '700';
+          platDiv.style.marginBottom = '6px';
+          fitsBox.appendChild(platDiv);
+        }
         fitsBox.appendChild(el('div', '', tr('fitsTitle')));
-        var showBrands = q ? c.brands.filter(function(b) { return b.toLowerCase().indexOf(q) !== -1 || q.indexOf(b.toLowerCase()) !== -1; }) : new Array();
-        var tagsList = showBrands.concat(c.donors).slice(0, 6);
+        var showModels = q ? (c.models || new Array()).filter(function(m) { return m.toLowerCase().indexOf(q) !== -1; }) : new Array();
+        var tagsList = showModels.concat(c.donors).slice(0, 6);
         tagsList.forEach(function(carName) { fitsBox.appendChild(el('span', 'tag', carName)); });
         var noteDiv = el('div', '', item.note);
         noteDiv.style.marginTop = '6px';
