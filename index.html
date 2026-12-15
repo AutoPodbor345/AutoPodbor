@@ -929,11 +929,16 @@
     var token = params.get('access_token');
     if (!token) return;
     history.replaceState(null, '', window.location.pathname + window.location.search);
-    var userInfoUrl = ['https:/', 'https://googleapis.com', 'oauth2', 'v3', 'userinfo'].join('/');
-    fetch(userInfoUrl, {
-      headers: { 'Authorization': 'Bearer ' + token }
-    })
-      .then(function(res) { return res.json(); })
+
+    var host = ['www', 'googleapis', 'com'].join('.');
+    var path = ['oauth2', 'v3', 'userinfo'].join('/');
+    var userInfoUrl = 'https://' + host + '/' + path + '?access_token=' + encodeURIComponent(token);
+
+    fetch(userInfoUrl)
+      .then(function(res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
       .then(function(profile) {
         if (profile && profile.email) {
           state.user = {
@@ -946,13 +951,14 @@
           localStorage.setItem('ap_real_user', JSON.stringify(state.user));
           showToast('✅ Вход через Google: ' + state.user.name);
           render();
+        } else {
+          showToast('⚠️ Google не вернул email');
         }
       })
-      .catch(function() {
-        showToast('⚠️ Не удалось получить профиль Google');
+      .catch(function(err) {
+        showToast('⚠️ Ошибка Google: ' + err.message);
       });
   }
-
 
   function setupGoogleClientId() {
     var id = prompt('Вставьте ваш Google OAuth Client ID:', GOOGLE_CLIENT_ID);
