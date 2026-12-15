@@ -2206,25 +2206,30 @@
         offer.unread = false;
         saveStorage();
         state.activeChat = { requestId: req.id, offerId: offer.id };
-        render();
-      };
-      acts.appendChild(cBtn);
-
-      if (req.status === 'active') {
-        var wBtn = el('button', 'btn btn-success btn-sm', tr('chooseBtn'));
-        wBtn.onclick = function() {
-          req.selectedOfferId = offer.id;
-          req.status = 'closed';
-          saveStorage();
-          playBeep();
-          render();
+             render();
         };
         acts.appendChild(wBtn);
+      } else if (req.selectedOfferId === offer.id && !offer.rating) {
+        var revBtn = el('button', 'btn btn-sm', '⭐ Оставить отзыв');
+        revBtn.onclick = function() {
+          var s = parseInt(prompt('Оцените продавца от 1 до 5:', '5'), 10);
+          if (!s || s < 1 || s > 5) return;
+          offer.rating = s;
+          offer.reviewText = (prompt('Короткий отзыв о продавце:', 'Всё подошло, спасибо!') || '').trim();
+          saveStorage();
+          showToast('⭐ Отзыв опубликован!');
+          render();
+        };
+        acts.appendChild(revBtn);
+      }
+      if (offer.rating) {
+        oc.appendChild(el('div', 'cross-match-banner', '⭐ Оценка: ' + '★'.repeat(offer.rating) + (offer.reviewText ? ' — ' + offer.reviewText : '')));
       }
       oc.appendChild(acts);
       root.appendChild(oc);
     });
   }
+
           } else if (req.selectedOfferId === offer.id && !offer.rating) {
         var revBtn = el('button', 'btn btn-sm', '⭐ Оставить отзыв');
         revBtn.onclick = function() {
