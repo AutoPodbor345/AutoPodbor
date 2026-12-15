@@ -2206,7 +2206,18 @@
         offer.unread = false;
         saveStorage();
         state.activeChat = { requestId: req.id, offerId: offer.id };
-             render();
+        render();
+      };
+      acts.appendChild(cBtn);
+
+      if (req.status === 'active') {
+        var wBtn = el('button', 'btn btn-success btn-sm', tr('chooseBtn'));
+        wBtn.onclick = function() {
+          req.selectedOfferId = offer.id;
+          req.status = 'closed';
+          saveStorage();
+          playBeep();
+          render();
         };
         acts.appendChild(wBtn);
       } else if (req.selectedOfferId === offer.id && !offer.rating) {
@@ -2225,6 +2236,7 @@
       if (offer.rating) {
         oc.appendChild(el('div', 'cross-match-banner', '⭐ Оценка: ' + '★'.repeat(offer.rating) + (offer.reviewText ? ' — ' + offer.reviewText : '')));
       }
+      
       oc.appendChild(acts);
       root.appendChild(oc);
     });
