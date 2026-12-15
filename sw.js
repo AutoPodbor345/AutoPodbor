@@ -7,9 +7,12 @@ self.addEventListener('activate', function(e) {
 });
 
 self.addEventListener('fetch', function(e) {
+  if (e.request.method !== 'GET') return;
   e.respondWith(
     fetch(e.request).catch(function() {
-      return caches.match(e.request);
+      return caches.match(e.request).then(function(res) {
+        return res || new Response('Offline', { status: 503, statusText: 'Offline' });
+      });
     })
   );
 });
