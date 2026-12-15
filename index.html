@@ -3,13 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>АвтоПодбор Биржа — Премиум поиск запчастей</title>
+<title>CROSS-BAZA — Биржа автозапчастей и кросс-подбор</title>
 <meta name="theme-color" content="#070d19">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="АвтоПодбор">
-<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='%230b162c'/><text x='50%' y='55%' dominant-baseline='middle' text-anchor='middle' font-size='96'>🚗</text></svg>">
-<link rel="manifest" href="./manifest.json">
+<meta name="apple-mobile-web-app-title" content="CROSS-BAZA">
+<link rel="apple-touch-icon" href="./image.jpg">
+<link rel="icon" type="image/jpeg" href="./logo.jpg">
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
@@ -202,7 +203,11 @@
 <body>
 <div class="app">
   <div class="header">
-    <div class="header-title"><span class="net-dot" id="netDot"></span> <span>АвтоПодбор Биржа</span></div>
+<div class="header-title">
+  <img src="./logo.jpg" alt="CROSS-BAZA" style="width:30px;height:30px;border-radius:8px;object-fit:cover;box-shadow:0 0 10px rgba(41,151,255,0.4);">
+  <span style="letter-spacing:0.5px;font-weight:800;">CROSS-<span style="color:#38a8ff;">BAZA</span></span>
+  <span class="net-dot" id="netDot" title="Онлайн"></span>
+</div>
     <div class="role-switcher">
       <button class="role-btn active" id="roleBuyer" onclick="setRole('buyer')">Покупатель</button>
       <button class="role-btn" id="roleSeller" onclick="setRole('seller')">Продавец</button>
@@ -747,7 +752,7 @@
             clearInterval(pollTimer);
             var userChatId = String(found.message.chat.id);
             localStorage.setItem('ap_tg_chat', userChatId);
-            sendTelegramNotification('✅ Ваш личный Telegram успешно привязан к «АвтоПодбор Биржа»!', userChatId);
+            sendTelegramNotification('✅ Ваш личный Telegram успешно привязан к «CROSS-BAZA»!', userChatId);
             showToast('✅ Telegram успешно привязан!');
             render();
           }
