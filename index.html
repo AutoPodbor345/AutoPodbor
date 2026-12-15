@@ -614,28 +614,48 @@
     }
   }
 
+   // Впишите сюда данные вашего бота и общего канала/чата биржи:
+  var DEFAULT_TG_TOKEN = 'ВАШ_ТОКЕН_БОТА_ОТ_BOTFATHER';
+  var DEFAULT_TG_CHAT = 'ВАШ_ID_КАНАЛА_ИЛИ_ГРУППЫ'; // например, -1001234567890
+
   function setupTelegramBot() {
-    var token = prompt('1/2. Вставьте Token вашего Telegram-бота (от @BotFather):', localStorage.getItem('ap_tg_token') || '');
-    if (!token || !token.trim()) return;
-    var chatId = prompt('2/2. Вставьте ваш Chat ID или ID канала/группы (например, -100123456789):', localStorage.getItem('ap_tg_chat') || '');
+    var curChat = localStorage.getItem('ap_tg_chat') || '';
+    var chatId = prompt(
+      'Введите ваш личный Chat ID из Telegram (узнать можно у бота @userinfobot), чтобы получать уведомления лично:',
+      curChat
+    );
     if (!chatId || !chatId.trim()) return;
-    localStorage.setItem('ap_tg_token', token.trim());
     localStorage.setItem('ap_tg_chat', chatId.trim());
-    sendTelegramNotification('✅ Тестовое уведомление: бот «АвтоПодбор Биржа» успешно подключён!');
-    showToast('✅ Telegram-бот подключён!');
+    sendTelegramNotification('✅ Личные уведомления «АвтоПодбор Биржа» подключены!', chatId.trim());
+    showToast('✅ Личный Telegram подключён!');
     render();
   }
 
-  function sendTelegramNotification(text) {
-    var token = localStorage.getItem('ap_tg_token');
-    var chatId = localStorage.getItem('ap_tg_chat');
-    if (!token || !chatId) return;
-    var apiHost = ['https:/', 'api.telegram.org', 'bot' + encodeURIComponent(token), 'sendMessage'].join('/');
-    fetch(apiHost, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: chatId, text: text, parse_mode: 'HTML' })
-    }).catch(function() {});
+  function sendTelegramNotification(text, customChatId) {
+    var token = localStorage.getItem('ap_tg_token') || DEFAULT_TG_TOKEN;
+    if (!token || token === '9168008985:AAFyiuC4OEKcqjGObNElYK-9X1E4bQho6sI') return;
+
+    var targets = [];
+    // 1. Всегда отправляем в общий канал биржи (если указан)
+    if (DEFAULT_TG_CHAT && DEFAULT_TG_CHAT !== '1775548841') {
+      targets.push(DEFAULT_TG_CHAT);
+    }
+    // 2. И дополнительно в личный чат пользователя (если он его привязал)
+    var personalChat = customChatId || localStorage.getItem('ap_tg_chat');
+    if (personalChat && targets.indexOf(personalChat) === -1) {
+      targets.push(personalChat);
+    }
+
+    var host = ['api', 'telegram', 'org'].join('.');
+    var apiUrl = 'https://' + host + '/bot' + encodeURIComponent(token) + '/sendMessage';
+
+    targets.forEach(function(id) {
+      fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: id, text: text, parse_mode: 'HTML' })
+      }).catch(function() {});
+    });
   }
 
   function loadStorage() {
