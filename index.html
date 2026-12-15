@@ -799,160 +799,113 @@
     render();
   }
 
-  function startGoogleRedirectLogin() {
-    if (!GOOGLE_CLIENT_ID) { setupGoogleClientId(); return; }
-    var redirectUri = window.location.origin + window.location.pathname;
-    var scope = encodeURIComponent('openid email profile');
-    var authUrl = 'https://google.com'
-      + '?client_id=' + encodeURIComponent(GOOGLE_CLIENT_ID)
-      + '&redirect_uri=' + encodeURIComponent(redirectUri)
-      + '&response_type=token'
-      + '&scope=' + scope
-      + '&prompt=select_account';
-    window.location.href = authUrl;
-  }
-
-  function checkGoogleRedirectCallback() {
-    var hash = window.location.hash;
-    if (!hash || hash.indexOf('access_token=') === -1) return;
-    var params = new URLSearchParams(hash.substring(1));
-    var token = params.get('access_token');
-    if (!token) return;
-    history.replaceState(null, '', window.location.pathname + window.location.search);
-    fetch('https://googleapis.com', {
-      headers: { 'Authorization': 'Bearer ' + token }
-    })
-      .then(function(res) { return res.json(); })
-      .then(function(profile) {
-        if (profile && profile.email) {
-          state.user = {
-            name: profile.name || profile.email.split('@').at(0),
-            email: profile.email,
-            picture: profile.picture || '',
-            avatar: (profile.name || profile.email).charAt(0).toUpperCase(),
-            provider: 'Google'
-          };
-          localStorage.setItem('ap_real_user', JSON.stringify(state.user));
-          showToast('✅ Google: ' + state.user.name);
-          render();
-        }
-      })
-      .catch(function() {});
-  }
-
-  function setupGoogleClientId() {
-    var id = prompt('Вставьте ваш Google OAuth Client ID:', GOOGLE_CLIENT_ID);
-    if (id && id.trim()) {
-      GOOGLE_CLIENT_ID = id.trim();
-      localStorage.setItem('ap_google_client_id', GOOGLE_CLIENT_ID);
-      render();
+  // === АВТОРИЗАЦИЯ (GOOGLE + ОБЛАЧНЫЙ АККАУНТ С ПАРОЛЕМ) ===
+  async function hashPassword(password) {
+    try {
+      var msgUint8 = new TextEncoder().encode(password + '_ap_salt_2026');
+      var hashBuffer = await crypto.subtle.digest('SHA-256', msgUint8);
+      var hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(function(b) { return b.toString(16).padStart(2, '0'); }).join('');
+    } catch (e) {
+      return btoa(unescape(encodeURIComponent(password)));
     }
   }
 
-  function loginWithCloudAccount(e) {
+  function getAuthTopicUrl(email) {
+    var safeKey = email.toLowerCase().replace(/[^a-z0-9]/g, '_');
+    return 'https://ntfy.sh_' + safeKey;
+  }
+
+  async function handleAccountAuth(e) {
     e.preventDefault();
-    var name = document.getElementById('accNameInp').value.trim();
-    var email = document.getElementById('accEmailInp').value.trim().toLowerCase();
-    if (!name || !email) return;
-    state.user = { name: name, email: email, picture: '', avatar: name.charAt(0).toUpperCase(), provider: 'Cloud ID' };
-    localStorage.setItem('ap_real_user', JSON.stringify(state.user));
-    showToast('✅ ' + name);
-    render();
-  }
+    var nameInp = document.getElementById('accNameInp');
+    var emailInp = document.getElementById('accEmailInp');
+    var passInp = document.getElementById('accPassInp');
+    var submitBtn = document.getElementById('accSubmitBtn');
 
-  function signOutAccount() {
-    state.user = null;
-    localStorage.removeItem('ap_real_user');
-    render();
-  }
-  function connectAvitoApiKeys() {
-    var cid = prompt('Avito API Client ID:', localStorage.getItem('ap_avito_cid') || '');
-    if (!cid || !cid.trim()) return;
-    var sec = prompt('Avito API Client Secret:', localStorage.getItem('ap_avito_sec') || '');
-    if (!sec || !sec.trim()) return;
-    localStorage.setItem('ap_avito_cid', cid.trim());
-    localStorage.setItem('ap_avito_sec', sec.trim());
-    showToast('✅ Ключи Avito API сохранены!');
-    render();
-  }
+    var name = nameInp ? nameInp.value.trim() : '';
+    var email = emailInp ? emailInp.value.trim().toLowerCase() : '';
+    var pass = passInp ? passInp.value : '';
 
-  function importAvitoFeedFile(file) {
-    var reader = new FileReader();
-    reader.onload = function(e) {
-      var text = e.target.result;
-      var added = 0;
-      var myId = getMyId();
-      var myName = getMyName();
+    if (!email || pass.length < 4) {
+      showToast('⚠️ Введите Email и пароль (минимум 4 символа)');
+      return;
+    }
 
-      if (text.trim().startsWith('<')) {
-        var xml = new DOMParser().parseFromString(text, 'text/xml');
-        xml.querySelectorAll('Ad').forEach(function(ad) {
-          var title = (ad.querySelector('Title') || {}).textContent || 'Запчасть с Авито';
-          var priceStr = (ad.querySelector('Price') || {}).textContent || '0';
-          var desc = (ad.querySelector('Description') || {}).textContent || '';
-          var addr = (ad.querySelector('Address') || {}).textContent || 'Доставка по РФ';
-          var imgNode = ad.querySelector('Image');
-          var photoUrl = imgNode ? (imgNode.getAttribute('url') || '') : '';
-          var price = parseInt(priceStr.replace(/\D/g, ''), 10) || 1000;
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = '⏳ Проверка...';
+    }
 
-          state.listings.unshift({
-            id: 'avito_' + Date.now() + '_' + added,
-            sellerId: myId, sellerName: myName, source: 'Avito',
-            title: title.trim(), carTag: title.trim(),
-            nodes: extractParsedNodes(title + ' ' + desc),
-            price: price, district: addr.trim(),
-            desc: desc.trim() || 'Импортировано из Авито',
-            photo: photoUrl, createdAt: new Date().toLocaleTimeString().slice(0, 5)
-          });
-          added++;
-        });
+    try {
+      var passHash = await hashPassword(pass);
+      var topicUrl = getAuthTopicUrl(email);
+      var existingUser = null;
+
+      // Проверяем, есть ли уже такой аккаунт в облаке или локально
+      var localAccounts = JSON.parse(localStorage.getItem('ap_accounts_db') || '{}');
+      if (localAccounts[email]) {
+        existingUser = localAccounts[email];
       } else {
-        text.split(/\r?\n/).forEach(function(line) {
-          var cols = line.split(/[;,]/);
-          if (cols.length >= 2 && cols[0].trim()) {
-            var title = cols[0].trim();
-            var price = parseInt((cols[1] || '0').replace(/\D/g, ''), 10) || 1500;
-            var carTag = (cols[2] || title).trim();
-            var city = (cols[3] || 'Доставка по РФ').trim();
-            var desc = (cols[4] || 'В наличии (импорт Авито)').trim();
-            state.listings.unshift({
-              id: 'avito_' + Date.now() + '_' + added,
-              sellerId: myId, sellerName: myName, source: 'Avito',
-              title: title, carTag: carTag,
-              nodes: extractParsedNodes(title + ' ' + desc),
-              price: price, district: city, desc: desc,
-              photo: '', createdAt: new Date().toLocaleTimeString().slice(0, 5)
-            });
-            added++;
+        var res = await fetch(topicUrl + '/json?poll=1&since=all');
+        if (res.ok) {
+          var rawText = await res.text();
+          if (rawText.trim()) {
+            var lines = rawText.trim().split('\n');
+            var lastMsg = JSON.parse(lines.at(-1));
+            if (lastMsg && lastMsg.message) {
+              existingUser = JSON.parse(lastMsg.message);
+            }
           }
-        });
+        }
       }
 
-      if (added > 0) {
-        saveStorage();
-        showToast('✅ Импортировано с Авито: ' + added);
-        state.tab = 'market';
-        state.exchangeSide = 'sell';
+      if (existingUser) {
+        // Вход в существующий аккаунт: сверяем пароль
+        if (existingUser.passHash !== passHash) {
+          showToast('❌ Неверный пароль для ' + email);
+          if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Войти / Зарегистрироваться'; }
+          return;
+        }
+        state.user = {
+          name: name || existingUser.name,
+          email: email,
+          picture: '',
+          avatar: (name || existingUser.name).charAt(0).toUpperCase(),
+          provider: 'Email + Пароль'
+        };
+        localAccounts[email] = existingUser;
+        localStorage.setItem('ap_accounts_db', JSON.stringify(localAccounts));
+        localStorage.setItem('ap_real_user', JSON.stringify(state.user));
+        showToast('✅ С возвращением, ' + state.user.name + '!');
         render();
       } else {
-        showToast('Объявления в файле не найдены');
-      }
-    };
-    reader.readAsText(file);
-  }
-  function saveCarToGarage(brand, model, gen, vin) {
-    var exists = state.garage.some(function(g) { return g.brand === brand && g.model === model && g.vin === vin; });
-    if (exists) { showToast('Авто уже в гараже'); return; }
-    state.garage.push({ brand: brand, model: model, gen: gen, vin: vin || '' });
-    localStorage.setItem('ap_my_garage', JSON.stringify(state.garage));
-    showToast('⭐ Сохранено в Мой Гараж!');
-    render();
-  }
+        // Регистрация нового аккаунта
+        var displayName = name || email.split('@')[0];
+        var newAccount = { name: displayName, email: email, passHash: passHash, createdAt: Date.now() };
+        localAccounts[email] = newAccount;
+        localStorage.setItem('ap_accounts_db', JSON.stringify(localAccounts));
 
-  function removeFromGarage(idx) {
-    state.garage.splice(idx, 1);
-    localStorage.setItem('ap_my_garage', JSON.stringify(state.garage));
-    render();
+        await fetch(topicUrl, {
+          method: 'POST',
+          body: JSON.stringify(newAccount)
+        }).catch(function() {});
+
+        state.user = {
+          name: displayName,
+          email: email,
+          picture: '',
+          avatar: displayName.charAt(0).toUpperCase(),
+          provider: 'Email + Пароль'
+        };
+        localStorage.setItem('ap_real_user', JSON.stringify(state.user));
+        showToast('✅ Аккаунт создан: ' + displayName);
+        render();
+      }
+    } catch (err) {
+      showToast('⚠️ Ошибка сети при входе');
+      if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Войти / Зарегистрироваться'; }
+    }
   }
 
   function startGoogleRedirectLogin() {
@@ -989,11 +942,13 @@
             provider: 'Google'
           };
           localStorage.setItem('ap_real_user', JSON.stringify(state.user));
-          showToast('✅ Google: ' + state.user.name);
+          showToast('✅ Вход через Google: ' + state.user.name);
           render();
         }
       })
-      .catch(function() {});
+      .catch(function() {
+        showToast('⚠️ Не удалось получить профиль Google');
+      });
   }
 
   function setupGoogleClientId() {
@@ -1001,38 +956,24 @@
     if (id && id.trim()) {
       GOOGLE_CLIENT_ID = id.trim();
       localStorage.setItem('ap_google_client_id', GOOGLE_CLIENT_ID);
+      showToast('✅ Google Client ID обновлён');
       render();
     }
-  }
-
-  function loginWithCloudAccount(e) {
-    e.preventDefault();
-    var name = document.getElementById('accNameInp').value.trim();
-    var email = document.getElementById('accEmailInp').value.trim().toLowerCase();
-    if (!name || !email) return;
-    state.user = { name: name, email: email, picture: '', avatar: name.charAt(0).toUpperCase(), provider: 'Cloud ID' };
-    localStorage.setItem('ap_real_user', JSON.stringify(state.user));
-    showToast('✅ ' + name);
-    render();
   }
 
   function signOutAccount() {
     state.user = null;
     localStorage.removeItem('ap_real_user');
+    showToast('Вы вышли из аккаунта');
     render();
   }
+
   function setTheme(theme) {
     state.theme = theme;
     localStorage.setItem('ap_theme', theme);
-    document.body.classList.toggle('dark-theme', theme === 'dark');
+    document.body.classList.toggle('light-theme', theme === 'light');
     render();
   }
-  function setTheme(theme) {
-  state.theme = theme;
-  localStorage.setItem('ap_theme', theme);
-  document.body.classList.toggle('light-theme', theme === 'light');
-  render();
-}
   
   function setLang(lang) {
     state.lang = lang;
@@ -1615,31 +1556,33 @@
       btnRow.appendChild(myVitBtn);
       btnRow.appendChild(outBtn);
       accCard.appendChild(btnRow);
-    } else {
+     } else {
       var gBtn = el('button', 'google-login-btn');
+      gBtn.type = 'button';
       gBtn.appendChild(el('span', '', 'G'));
       gBtn.appendChild(el('span', '', tr('googleLogin')));
       gBtn.onclick = startGoogleRedirectLogin;
       accCard.appendChild(gBtn);
 
       var cfgGoogle = el('button', 'btn btn-secondary btn-sm', tr('setClientId'));
+      cfgGoogle.type = 'button';
       cfgGoogle.style.marginBottom = '12px';
       cfgGoogle.onclick = setupGoogleClientId;
       accCard.appendChild(cfgGoogle);
 
       var form = el('form');
-      form.onsubmit = loginWithCloudAccount;
+      form.onsubmit = handleAccountAuth;
+
       var g1 = el('div', 'form-group');
-      g1.appendChild(el('label', '', 'Имя / Магазин'));
+      g1.appendChild(el('label', '', 'Имя / Название магазина (для регистрации)'));
       var i1 = el('input');
       i1.id = 'accNameInp';
       i1.placeholder = 'Алексей / АвтоРазбор';
-      i1.required = true;
       g1.appendChild(i1);
       form.appendChild(g1);
 
       var g2 = el('div', 'form-group');
-      g2.appendChild(el('label', '', 'Email'));
+      g2.appendChild(el('label', '', 'Email *'));
       var i2 = el('input');
       i2.id = 'accEmailInp';
       i2.type = 'email';
@@ -1648,11 +1591,23 @@
       g2.appendChild(i2);
       form.appendChild(g2);
 
-      var sub = el('button', 'btn', tr('emailLogin'));
+      var g3 = el('div', 'form-group');
+      g3.appendChild(el('label', '', 'Пароль * (минимум 4 символа)'));
+      var i3 = el('input');
+      i3.id = 'accPassInp';
+      i3.type = 'password';
+      i3.placeholder = '••••••••';
+      i3.required = true;
+      g3.appendChild(i3);
+      form.appendChild(g3);
+
+      var sub = el('button', 'btn', 'Войти / Создать аккаунт');
+      sub.id = 'accSubmitBtn';
       sub.type = 'submit';
       form.appendChild(sub);
       accCard.appendChild(form);
     }
+
     root.appendChild(accCard);
     var avitoCard = el('div', 'card');
     avitoCard.appendChild(el('div', 'card-title', tr('avitoSyncBtn')));
