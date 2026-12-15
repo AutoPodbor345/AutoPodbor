@@ -6,42 +6,50 @@
 <title>АвтоПодбор Биржа — Премиум поиск запчастей</title>
 <style>
   :root {
-    --bg: #09101d;
-    --bg-grad: radial-gradient(circle at 50% 0%, #16294a 0%, #0b1324 45%, #070c17 100%);
-    --card: rgba(21, 33, 56, 0.72);
-    --card-solid: #152138;
+    --bg: #070d19;
+    --bg-grad:
+      radial-gradient(ellipse at 20% 15%, rgba(41, 151, 255, 0.28) 0%, transparent 45%),
+      radial-gradient(ellipse at 85% 35%, rgba(0, 102, 255, 0.25) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 80%, rgba(56, 189, 248, 0.18) 0%, transparent 55%),
+      linear-gradient(180deg, #0b162c 0%, #070d19 50%, #050912 100%);
+    --card: rgba(255, 255, 255, 0.055);
+    --card-solid: #111d33;
     --primary: #2997ff;
-    --primary-grad: linear-gradient(135deg, #36a3ff 0%, #1677ff 100%);
+    --primary-grad: linear-gradient(135deg, #38a8ff 0%, #1677ff 100%);
     --success: #2ecc71;
     --danger: #ff5c5c;
     --warn: #f5b041;
     --text: #ffffff;
-    --subtext: #8fa3c4;
-    --border: rgba(110, 168, 254, 0.2);
-    --border-glow: rgba(41, 151, 255, 0.45);
-    --badge-bg: rgba(13, 22, 38, 0.75);
-    --cross-bg: linear-gradient(180deg, rgba(24, 46, 82, 0.85) 0%, rgba(16, 30, 56, 0.9) 100%);
-    --cross-item: rgba(14, 24, 43, 0.78);
-    --input-bg: rgba(14, 23, 40, 0.85);
-    --msg-them: rgba(26, 40, 68, 0.9);
+    --subtext: #94a9cc;
+    --border: rgba(255, 255, 255, 0.15);
+    --border-glow: rgba(75, 172, 255, 0.45);
+    --badge-bg: rgba(255, 255, 255, 0.06);
+    --cross-bg: linear-gradient(180deg, rgba(41, 151, 255, 0.14) 0%, rgba(16, 36, 72, 0.35) 100%);
+    --cross-item: rgba(255, 255, 255, 0.06);
+    --input-bg: rgba(255, 255, 255, 0.06);
+    --msg-them: rgba(255, 255, 255, 0.08);
   }
   body.light-theme {
-    --bg: #eef2f7;
-    --bg-grad: linear-gradient(180deg, #e6ecf5 0%, #f4f7fb 100%);
-    --card: rgba(255, 255, 255, 0.92);
+    --bg: #e2e8f0;
+    --bg-grad:
+      radial-gradient(ellipse at 15% 10%, rgba(56, 189, 248, 0.25) 0%, transparent 45%),
+      radial-gradient(ellipse at 85% 40%, rgba(59, 130, 246, 0.2) 0%, transparent 50%),
+      linear-gradient(180deg, #e8eff8 0%, #dde6f2 100%);
+    --card: rgba(255, 255, 255, 0.55);
     --card-solid: #ffffff;
     --primary: #1677ff;
     --primary-grad: linear-gradient(135deg, #2997ff 0%, #1677ff 100%);
-    --text: #111827;
-    --subtext: #64748b;
-    --border: rgba(22, 119, 255, 0.16);
-    --border-glow: rgba(22, 119, 255, 0.35);
-    --badge-bg: #f1f5f9;
-    --cross-bg: linear-gradient(180deg, #eef6ff 0%, #e0efff 100%);
-    --cross-item: #ffffff;
-    --input-bg: #f8fafc;
-    --msg-them: #ffffff;
+    --text: #0f172a;
+    --subtext: #475569;
+    --border: rgba(255, 255, 255, 0.75);
+    --border-glow: rgba(22, 119, 255, 0.4);
+    --badge-bg: rgba(255, 255, 255, 0.5);
+    --cross-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(224, 242, 254, 0.55) 100%);
+    --cross-item: rgba(255, 255, 255, 0.65);
+    --input-bg: rgba(255, 255, 255, 0.6);
+    --msg-them: rgba(255, 255, 255, 0.7);
   }
+ }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
   body { background: var(--bg); background-image: var(--bg-grad); background-attachment: fixed; color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
   .app { width: 100%; max-width: 540px; min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 84px; position: relative; }
@@ -75,20 +83,20 @@
   .content { padding: 14px; flex: 1; }
 
   /* Стеклянные карточки */
-  .card {
+   .card {
     background: var(--card);
-    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(26px) saturate(165%);
+    -webkit-backdrop-filter: blur(26px) saturate(165%);
     border-radius: 18px; padding: 16px; margin-bottom: 14px;
     border: 1px solid var(--border);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.22);
   }
-  body.light-theme .card { box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06); }
-  .card-title { font-size: 17px; font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; line-height: 1.25; }
-  .title-with-icon { display: flex; align-items: center; gap: 10px; }
-  .title-icon-box {
-    width: 36px; height: 36px; border-radius: 10px;
-    background: rgba(41, 151, 255, 0.14); border: 1px solid rgba(41, 151, 255, 0.35);
-    display: flex; align-items: center; justify-content: center; color: #36a3ff; flex-shrink: 0;
+  input, select, textarea {
+    width: 100%; padding: 11px 13px; border: 1px solid var(--border);
+    border-radius: 12px; font-size: 14px; background: var(--input-bg); color: var(--text);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    outline: none; transition: border-color 0.2s, box-shadow 0.2s;
   }
 
   .form-group { margin-bottom: 12px; }
@@ -639,6 +647,7 @@
 
   function loadStorage() {
     if (state.theme === 'dark') document.body.classList.add('dark-theme');
+    if (state.theme === 'light') document.body.classList.add('light-theme');
     var customCars = localStorage.getItem('ap_custom_cars_v20');
     if (customCars) fullCarsDB = JSON.parse(customCars);
     var local = localStorage.getItem('ap_data_v20_' + state.roomCode);
@@ -1025,7 +1034,13 @@
     document.body.classList.toggle('dark-theme', theme === 'dark');
     render();
   }
-
+  function setTheme(theme) {
+  state.theme = theme;
+  localStorage.setItem('ap_theme', theme);
+  document.body.classList.toggle('light-theme', theme === 'light');
+  render();
+}
+  
   function setLang(lang) {
     state.lang = lang;
     localStorage.setItem('ap_lang', lang);
@@ -1793,8 +1808,11 @@
 
     var card = el('div', 'card');
     var hdr = el('div', 'card-title');
-    hdr.appendChild(el('span', '', tr('createTitle')));
-    var saveG = el('button', 'btn btn-secondary btn-sm', tr('saveGarageBtn'));
+    var titleLeft = el('div', 'title-with-icon');
+    titleLeft.innerHTML = '<div class="title-icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14M6 17l1.5-5.5A2 2 0 0 1 9.4 10h5.2a2 2 0 0 1 1.9 1.5L18 17"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg></div><span>' + tr('createTitle') + '</span>';
+    hdr.appendChild(titleLeft);
+
+    var saveG = el('button', 'btn btn-garage', tr('saveGarageBtn'));
     saveG.type = 'button';
     hdr.appendChild(saveG);
     card.appendChild(hdr);
@@ -1856,41 +1874,51 @@
     gParts.appendChild(tParts);
     form.appendChild(gParts);
 
+    // Отдельные стеклянные карточки с круглыми синими плюсами как на макете
     var compList = findCompatibleParts(state.selectedBrand, state.selectedModel);
     var crossBox = el('div', 'cross-box');
-    var cHead = el('div', '', tr('crossHint'));
-    cHead.style.fontWeight = '700';
-    cHead.style.color = 'var(--primary)';
-    cHead.style.marginBottom = '4px';
+    var cHead = el('div', 'cross-header-row');
+    cHead.innerHTML = '<div class="cross-badge-icon">🔄</div><div>' + tr('crossHint') + '</div>';
     crossBox.appendChild(cHead);
 
     compList.forEach(function(cp) {
       var others = cp.fits.filter(function(f) { return f.toLowerCase().indexOf(state.selectedModel.toLowerCase()) === -1; });
-      var tagBtn = el('span', 'cross-tag', '+ ' + cp.name + ' (от ' + others.slice(0, 2).join(', ') + ')');
-      tagBtn.onclick = function() {
+      var itemBtn = el('button', 'cross-item-btn');
+      itemBtn.type = 'button';
+      var plus = el('span', 'cross-plus-circle', '+');
+      var txt = el('span', '', cp.name + ' (от ' + others.slice(0, 2).join(', ') + ')');
+      itemBtn.appendChild(plus);
+      itemBtn.appendChild(txt);
+      itemBtn.onclick = function() {
         var line = cp.name + ' [' + cp.sku + ', кросс: ' + cp.fits.join(' / ') + ']';
         tParts.value = tParts.value ? (tParts.value + '\n' + line) : line;
         showToast('✓ Добавлено в заявку');
       };
-      crossBox.appendChild(tagBtn);
+      crossBox.appendChild(itemBtn);
     });
     form.appendChild(crossBox);
 
     var row2 = el('div', 'row-2');
     var gVin = el('div', 'form-group');
     gVin.appendChild(el('label', '', tr('vinLbl')));
+    var vinWrap = el('div', 'input-with-icon');
+    vinWrap.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 12h10"/></svg>';
     var iVin = el('input');
     iVin.id = 'reqVinField';
     iVin.placeholder = '17 символов';
     iVin.maxLength = 17;
-    gVin.appendChild(iVin);
+    vinWrap.appendChild(iVin);
+    gVin.appendChild(vinWrap);
 
     var gDist = el('div', 'form-group');
     gDist.appendChild(el('label', '', tr('distLbl')));
+    var distWrap = el('div', 'input-with-icon');
+    distWrap.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.5"/></svg>';
     var iDist = el('input');
     iDist.setAttribute('list', 'citiesList');
     iDist.placeholder = 'Любой город / регион...';
     iDist.value = localStorage.getItem('ap_last_city') || '';
+    distWrap.appendChild(iDist);
 
     var dl = el('datalist');
     dl.id = 'citiesList';
@@ -1899,7 +1927,7 @@
       optC.value = city;
       dl.appendChild(optC);
     });
-    gDist.appendChild(iDist);
+    gDist.appendChild(distWrap);
     gDist.appendChild(dl);
 
     row2.appendChild(gVin);
@@ -1912,15 +1940,30 @@
 
     var gPhoto = el('div', 'form-group');
     gPhoto.appendChild(el('label', '', tr('photoLbl')));
+    var fileLbl = el('label', 'file-upload-box');
+    fileLbl.style.display = 'flex';
+    fileLbl.style.margin = '0';
+    var fileStatus = el('span', '', state.tempPhoto ? '✅ Фото прикреплено' : 'Файл не выбран');
+    fileStatus.style.fontSize = '12px';
+    fileStatus.style.color = 'var(--subtext)';
+    fileLbl.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5eb5ff" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span class="file-upload-btn">Выберите файл</span>';
+    fileLbl.appendChild(fileStatus);
+
     var iPhoto = el('input');
     iPhoto.type = 'file';
     iPhoto.accept = 'image/*';
+    iPhoto.style.display = 'none';
     iPhoto.onchange = function() {
       if (this.files && this.files.item(0)) {
-        compressImage(this.files.item(0), function(dataUrl) { state.tempPhoto = dataUrl; });
+        compressImage(this.files.item(0), function(dataUrl) {
+          state.tempPhoto = dataUrl;
+          fileStatus.textContent = '✅ Фото готово';
+          fileStatus.style.color = '#4ade80';
+        });
       }
     };
-    gPhoto.appendChild(iPhoto);
+    fileLbl.appendChild(iPhoto);
+    gPhoto.appendChild(fileLbl);
     form.appendChild(gPhoto);
 
     var subBtn = el('button', 'btn', tr('sendBtn'));
