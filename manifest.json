@@ -1,6 +1,6 @@
 {
-  "name": "АвтоПодбор Биржа",
-  "short_name": "АвтоПодбор",
+  "name": "CROSS-BAZA — Биржа автозапчастей",
+  "short_name": "CROSS-BAZA",
   "description": "Биржа автозапчастей и кросс-подбор деталей",
   "start_url": "./",
   "scope": "./",
@@ -10,15 +10,15 @@
   "theme_color": "#070d19",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "./image.jpg",
       "sizes": "192x192",
-      "type": "image/png",
+      "type": "image/jpeg",
       "purpose": "any maskable"
     },
     {
-      "src": "./icon-512.png",
+      "src": "./logo.jpg",
       "sizes": "512x512",
-      "type": "image/png",
+      "type": "image/jpeg",
       "purpose": "any maskable"
     }
   ]
