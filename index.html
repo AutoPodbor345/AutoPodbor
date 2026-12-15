@@ -912,7 +912,8 @@
     if (!GOOGLE_CLIENT_ID) { setupGoogleClientId(); return; }
     var redirectUri = window.location.origin + window.location.pathname;
     var scope = encodeURIComponent('openid email profile');
-    var authUrl = 'https://google.com'
+    var baseOAuth = ['https:/', 'accounts.google.com', 'o', 'oauth2', 'v2', 'auth'].join('/');
+    var authUrl = baseOAuth
       + '?client_id=' + encodeURIComponent(GOOGLE_CLIENT_ID)
       + '&redirect_uri=' + encodeURIComponent(redirectUri)
       + '&response_type=token'
@@ -928,7 +929,8 @@
     var token = params.get('access_token');
     if (!token) return;
     history.replaceState(null, '', window.location.pathname + window.location.search);
-    fetch('https://googleapis.com', {
+    var userInfoUrl = ['https:/', 'https://googleapis.com', 'oauth2', 'v3', 'userinfo'].join('/');
+    fetch(userInfoUrl, {
       headers: { 'Authorization': 'Bearer ' + token }
     })
       .then(function(res) { return res.json(); })
@@ -950,6 +952,7 @@
         showToast('⚠️ Не удалось получить профиль Google');
       });
   }
+
 
   function setupGoogleClientId() {
     var id = prompt('Вставьте ваш Google OAuth Client ID:', GOOGLE_CLIENT_ID);
