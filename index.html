@@ -795,35 +795,28 @@
           var cols = line.split(/[;,]/);
           if (cols.length >= 2 && cols[0].trim()) {
             var title = cols[0].trim();
-            var price = parseInt((cols[1] || '0').replace(/\D/g, ''), 10) || 1500;
-            var carTag = (cols[2] || title).trim();
-            var city = (cols[3] || 'Доставка по РФ').trim();
-            var desc = (cols[4] || 'В наличии (импорт Авито)').trim();
-            state.listings.unshift({
-              id: 'avito_' + Date.now() + '_' + added,
-              sellerId: myId,
-              sellerName: myName,
-              source: 'Avito',
-              title: title,
-              carTag: carTag,
-              nodes: extractParsedNodes(title + ' ' + desc),
-              price: price,
-              district: city,
-              desc: desc,
-              photo: '',
-              createdAt: new Date().toLocaleTimeString().slice(0, 5)
-            });
-            added++;
-          }
-        });
-      }
-
-      if (added > 0) {
-        saveStorage();
-        showToast('✅ Импортировано с Авито: ' + added + ' объявлений!');
-        state.tab = 'market';
-        state.exchangeSide = 'sell';
-        render();
+      var price = parseInt(iPrice.value, 10);
+      if (!price || price <= 0) return;
+      req.offers.push({
+        id: 'off_' + Date.now(),
+        sellerId: getMyId(),
+        sellerTgId: localStorage.getItem('ap_tg_chat') || '',
+        sellerName: getMyName(),
+        district: req.district,
+        price: price,
+        comment: tComm.value.trim() || 'В наличии.',
+        unread: true,
+        messages: new Array({
+          sender: 'seller',
+          text: tComm.value.trim() || ('Предложение: ' + price.toLocaleString('ru-RU') + ' ₽'),
+          time: new Date().toLocaleTimeString().slice(0, 5),
+          photo: ''
+        })
+      });
+      saveStorage();
+      sendTelegramNotification('💰 <b>Новый отклик на заявку!</b>\n🚗 ' + req.car + '\n💵 Цена: ' + price + ' ₽\n🏪 От: ' + getMyName(), req.ownerTgId || '');
+      state.selectedRequestId = null;
+      render();
       } else {
         showToast('Не найдено объявлений в файле');
       }
