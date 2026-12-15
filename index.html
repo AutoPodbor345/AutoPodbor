@@ -3,82 +3,241 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>АвтоПодбор Online — Биржа запчастей</title>
+<title>АвтоПодбор Биржа — Премиум поиск запчастей</title>
 <style>
   :root {
-    --bg: #edeef0; --card: #ffffff; --primary: #2688eb; --primary-hover: #1b74d1;
-    --success: #4bb34b; --danger: #e64646; --warn: #ff9800; --text: #000000;
-    --subtext: #818c99; --border: #dce1e6; --badge-bg: #f0f2f5;
-    --cross-bg: #f0f7ff; --cross-border: #bae0ff; --input-bg: #f9fafb; --msg-them: #ffffff;
+    --bg: #09101d;
+    --bg-grad: radial-gradient(circle at 50% 0%, #16294a 0%, #0b1324 45%, #070c17 100%);
+    --card: rgba(21, 33, 56, 0.72);
+    --card-solid: #152138;
+    --primary: #2997ff;
+    --primary-grad: linear-gradient(135deg, #36a3ff 0%, #1677ff 100%);
+    --success: #2ecc71;
+    --danger: #ff5c5c;
+    --warn: #f5b041;
+    --text: #ffffff;
+    --subtext: #8fa3c4;
+    --border: rgba(110, 168, 254, 0.2);
+    --border-glow: rgba(41, 151, 255, 0.45);
+    --badge-bg: rgba(13, 22, 38, 0.75);
+    --cross-bg: linear-gradient(180deg, rgba(24, 46, 82, 0.85) 0%, rgba(16, 30, 56, 0.9) 100%);
+    --cross-item: rgba(14, 24, 43, 0.78);
+    --input-bg: rgba(14, 23, 40, 0.85);
+    --msg-them: rgba(26, 40, 68, 0.9);
   }
-  body.dark-theme {
-    --bg: #141414; --card: #222226; --primary: #4bb3ff; --primary-hover: #2688eb;
-    --success: #4bb34b; --danger: #ff5c5c; --warn: #ffb74d; --text: #f5f5f7;
-    --subtext: #9a9fa8; --border: #36373c; --badge-bg: #2c2d32;
-    --cross-bg: #1b2838; --cross-border: #2a475e; --input-bg: #2c2d32; --msg-them: #2c2d32;
+  body.light-theme {
+    --bg: #eef2f7;
+    --bg-grad: linear-gradient(180deg, #e6ecf5 0%, #f4f7fb 100%);
+    --card: rgba(255, 255, 255, 0.92);
+    --card-solid: #ffffff;
+    --primary: #1677ff;
+    --primary-grad: linear-gradient(135deg, #2997ff 0%, #1677ff 100%);
+    --text: #111827;
+    --subtext: #64748b;
+    --border: rgba(22, 119, 255, 0.16);
+    --border-glow: rgba(22, 119, 255, 0.35);
+    --badge-bg: #f1f5f9;
+    --cross-bg: linear-gradient(180deg, #eef6ff 0%, #e0efff 100%);
+    --cross-item: #ffffff;
+    --input-bg: #f8fafc;
+    --msg-them: #ffffff;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; }
-  body { background: var(--bg); color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
-  .app { width: 100%; max-width: 620px; background: var(--bg); min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 78px; }
-  .header { background: var(--card); padding: 10px 14px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; }
-  .header-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
-  .net-dot { width: 9px; height: 9px; border-radius: 50%; background: #4bb34b; display: inline-block; }
-  .role-switcher { display: flex; background: var(--badge-bg); padding: 3px; border-radius: 8px; }
-  .role-btn { border: none; background: transparent; padding: 5px 9px; font-size: 11px; font-weight: 600; border-radius: 6px; cursor: pointer; color: var(--subtext); }
-  .role-btn.active { background: var(--card); color: var(--primary); }
-  .content { padding: 12px; flex: 1; }
-  .card { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 12px; border: 1px solid var(--border); }
-  .card-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .form-group { margin-bottom: 10px; }
-  label { display: block; font-size: 12px; color: var(--subtext); margin-bottom: 4px; font-weight: 600; }
-  input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; background: var(--input-bg); color: var(--text); }
-  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .btn { background: var(--primary); color: #fff; border: none; padding: 11px 14px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; width: 100%; }
-  .btn-secondary { background: var(--badge-bg); color: var(--primary); padding: 7px 11px; font-size: 12px; width: auto; }
-  .btn-success { background: var(--success); }
-  .btn-danger { background: var(--danger); }
-  .btn-sm { padding: 7px 10px; font-size: 12px; width: auto; }
-</style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); background-image: var(--bg-grad); background-attachment: fixed; color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
+  .app { width: 100%; max-width: 540px; min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 84px; position: relative; }
+
+  /* Шапка как на макете */
+  .header {
+    background: rgba(12, 20, 36, 0.82);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    padding: 12px 16px; border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  body.light-theme .header { background: rgba(255, 255, 255, 0.88); }
+  .header-title { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 9px; letter-spacing: -0.2px; }
+  .net-dot { width: 10px; height: 10px; border-radius: 50%; background: #2ecc71; box-shadow: 0 0 10px #2ecc71; display: inline-block; }
+
+  .role-switcher {
+    display: flex; background: rgba(10, 17, 30, 0.9);
+    border: 1px solid var(--border); padding: 3px; border-radius: 20px;
+  }
+  body.light-theme .role-switcher { background: #e2e8f0; }
+  .role-btn {
+    border: none; background: transparent; padding: 6px 14px; font-size: 12px;
+    font-weight: 600; border-radius: 17px; cursor: pointer; color: var(--subtext); transition: all 0.2s;
+  }
+  .role-btn.active {
+    background: var(--primary-grad); color: #ffffff;
+    box-shadow: 0 2px 12px rgba(41, 151, 255, 0.45);
+  }
+
+  .content { padding: 14px; flex: 1; }
+
+  /* Стеклянные карточки */
+  .card {
+    background: var(--card);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border-radius: 18px; padding: 16px; margin-bottom: 14px;
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  body.light-theme .card { box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06); }
+  .card-title { font-size: 17px; font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; line-height: 1.25; }
+  .title-with-icon { display: flex; align-items: center; gap: 10px; }
+  .title-icon-box {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: rgba(41, 151, 255, 0.14); border: 1px solid rgba(41, 151, 255, 0.35);
+    display: flex; align-items: center; justify-content: center; color: #36a3ff; flex-shrink: 0;
+  }
+
+  .form-group { margin-bottom: 12px; }
+  label { display: block; font-size: 12px; color: var(--subtext); margin-bottom: 6px; font-weight: 600; }
+
+  input, select, textarea {
+    width: 100%; padding: 11px 13px; border: 1px solid var(--border);
+    border-radius: 12px; font-size: 14px; background: var(--input-bg); color: var(--text);
+    outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(41, 151, 255, 0.18);
+  }
+  input::placeholder, textarea::placeholder { color: #687b9c; }
+
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* Кнопки */
+  .btn {
+    background: var(--primary-grad); color: #fff; border: none;
+    padding: 13px 16px; border-radius: 13px; font-size: 14px; font-weight: 700;
+    cursor: pointer; width: 100%; box-shadow: 0 4px 16px rgba(41, 151, 255, 0.35);
+    transition: transform 0.15s, opacity 0.15s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-secondary {
+    background: rgba(255, 255, 255, 0.06); color: var(--text);
+    border: 1px solid var(--border); padding: 7px 12px; font-size: 12px; width: auto; box-shadow: none;
+  }
+  body.light-theme .btn-secondary { background: #f1f5f9; color: #1e293b; }
+  .btn-garage {
+    background: rgba(245, 176, 65, 0.12); color: #f5b041;
+    border: 1px solid rgba(245, 176, 65, 0.4); padding: 7px 12px;
+    font-size: 12px; font-weight: 700; border-radius: 11px; width: auto; box-shadow: none;
+  }
+  .btn-success { background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%); box-shadow: 0 4px 14px rgba(46, 204, 113, 0.3); }
+  .btn-danger { background: linear-gradient(135deg, #ff5c5c 0%, #e74c3c 100%); box-shadow: none; }
+  .btn-sm { padding: 7px 11px; font-size: 12px; width: auto; border-radius: 10px; }
 <style>
-  .exchange-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--badge-bg); padding: 4px; border-radius: 10px; margin-bottom: 12px; }
-  .ex-tab { border: none; background: transparent; padding: 9px; font-size: 13px; font-weight: 700; border-radius: 8px; cursor: pointer; color: var(--subtext); }
-  .ex-tab.buy-active { background: var(--success); color: #fff; }
-  .ex-tab.sell-active { background: var(--primary); color: #fff; }
+  /* Секция кросс-деталей как на макете */
+  .cross-box {
+    background: var(--cross-bg);
+    border: 1px solid var(--border-glow);
+    border-radius: 16px; padding: 14px; margin: 14px 0;
+    box-shadow: 0 8px 24px rgba(15, 45, 95, 0.45);
+  }
+  .cross-header-row {
+    display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px;
+    font-size: 13px; font-weight: 700; color: #5eb5ff; line-height: 1.35;
+  }
+  body.light-theme .cross-header-row { color: #0958d9; }
+  .cross-badge-icon {
+    width: 26px; height: 26px; border-radius: 8px; background: rgba(41, 151, 255, 0.2);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #5eb5ff;
+  }
+  .cross-item-btn {
+    display: flex; align-items: center; gap: 11px; width: 100%;
+    background: var(--cross-item); border: 1px solid rgba(110, 168, 254, 0.18);
+    padding: 10px 12px; border-radius: 12px; margin-bottom: 8px;
+    cursor: pointer; text-align: left; color: var(--text);
+    font-size: 12.5px; line-height: 1.35; transition: border-color 0.2s, transform 0.1s;
+  }
+  .cross-item-btn:last-child { margin-bottom: 0; }
+  .cross-item-btn:active { transform: scale(0.99); border-color: var(--primary); }
+  .cross-plus-circle {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--primary-grad); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 700; flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(41, 151, 255, 0.5);
+  }
+
+  /* Поля с иконками (VIN / Город) и загрузка файла */
+  .input-with-icon { position: relative; display: flex; align-items: center; }
+  .input-with-icon svg { position: absolute; left: 11px; color: #7b93ba; pointer-events: none; }
+  .input-with-icon input { padding-left: 34px; }
+
+  .file-upload-box {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--input-bg); border: 1px dashed var(--border-glow);
+    border-radius: 12px; padding: 10px 12px; cursor: pointer;
+  }
+  .file-upload-btn {
+    background: rgba(255, 255, 255, 0.1); border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--text);
+  }
+  body.light-theme .file-upload-btn { background: #e2e8f0; }
+
+  /* Биржевой переключатель и карточки */
+  .exchange-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--input-bg); padding: 4px; border-radius: 14px; margin-bottom: 12px; border: 1px solid var(--border); }
+  .ex-tab { border: none; background: transparent; padding: 10px; font-size: 12.5px; font-weight: 700; border-radius: 10px; cursor: pointer; color: var(--subtext); transition: all 0.2s; }
+  .ex-tab.buy-active { background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%); color: #fff; box-shadow: 0 2px 10px rgba(46, 204, 113, 0.35); }
+  .ex-tab.sell-active { background: var(--primary-grad); color: #fff; box-shadow: 0 2px 10px rgba(41, 151, 255, 0.35); }
+
   .req-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; gap: 6px; }
   .car-name { font-size: 15px; font-weight: 700; }
-  .author-link { color: var(--primary); cursor: pointer; text-decoration: underline; font-weight: 600; }
-  .vin-badge { display: inline-block; background: var(--badge-bg); color: var(--subtext); font-family: monospace; font-size: 11px; padding: 2px 6px; border-radius: 5px; margin-top: 3px; }
-  .cross-box { background: var(--cross-bg); border: 1px solid var(--cross-border); border-radius: 8px; padding: 10px; margin-bottom: 10px; font-size: 12px; }
-  .cross-tag { display: inline-block; background: var(--card); border: 1px solid var(--primary); color: var(--primary); padding: 4px 8px; border-radius: 6px; font-size: 11px; margin: 3px 4px 0 0; cursor: pointer; font-weight: 600; }
-  .cross-match-banner { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; padding: 5px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; margin-bottom: 6px; }
-  .garage-chip { display: inline-flex; align-items: center; gap: 5px; background: var(--badge-bg); border: 1px solid var(--border); padding: 5px 9px; border-radius: 8px; font-size: 12px; margin: 0 5px 6px 0; cursor: pointer; font-weight: 600; }
-  .status-badge { font-size: 11px; font-weight: 600; padding: 3px 7px; border-radius: 6px; white-space: nowrap; }
-  .status-active { background: #e6f2ff; color: #1b74d1; }
-  .status-closed { background: #e8f5e9; color: #2e7d32; }
-  .parts-list { margin: 8px 0; padding: 9px; background: var(--badge-bg); border-radius: 8px; font-size: 13px; line-height: 1.4; white-space: pre-line; }
-  .photo-preview { max-width: 100%; max-height: 160px; border-radius: 8px; margin-top: 8px; border: 1px solid var(--border); display: block; }
-  .req-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--subtext); margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); flex-wrap: wrap; gap: 6px; }
-  .offer-card { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; background: var(--card); }
+  .author-link { color: #5eb5ff; cursor: pointer; text-decoration: none; font-weight: 600; }
+  .vin-badge { display: inline-block; background: var(--badge-bg); color: var(--subtext); font-family: monospace; font-size: 11px; padding: 3px 7px; border-radius: 6px; margin-top: 3px; border: 1px solid var(--border); }
+  .cross-match-banner { background: rgba(46, 204, 113, 0.15); color: #4ade80; border: 1px solid rgba(46, 204, 113, 0.35); padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; margin-bottom: 8px; }
+  .garage-chip { display: inline-flex; align-items: center; gap: 5px; background: rgba(41, 151, 255, 0.12); border: 1px solid rgba(41, 151, 255, 0.35); color: #7cc0ff; padding: 6px 11px; border-radius: 10px; font-size: 12px; margin: 0 6px 6px 0; cursor: pointer; font-weight: 600; }
+  .status-badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 8px; white-space: nowrap; }
+  .status-active { background: rgba(41, 151, 255, 0.18); color: #5eb5ff; border: 1px solid rgba(41, 151, 255, 0.3); }
+  .status-closed { background: rgba(46, 204, 113, 0.18); color: #4ade80; border: 1px solid rgba(46, 204, 113, 0.3); }
+  .parts-list { margin: 8px 0; padding: 10px; background: var(--badge-bg); border-radius: 10px; font-size: 13px; line-height: 1.45; white-space: pre-line; border: 1px solid var(--border); }
+  .photo-preview { max-width: 100%; max-height: 160px; border-radius: 10px; margin-top: 8px; border: 1px solid var(--border); display: block; }
+  .req-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--subtext); margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); flex-wrap: wrap; gap: 6px; }
+  .offer-card { border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 10px; background: var(--input-bg); }
   .offer-card.selected { border: 2px solid var(--success); }
-  .offer-price { font-size: 17px; font-weight: 800; }
-  .tag { font-size: 11px; padding: 2px 6px; border-radius: 4px; background: var(--badge-bg); color: var(--subtext); display: inline-block; margin-right: 4px; margin-top: 2px; }
+  .offer-price { font-size: 17px; font-weight: 800; color: #4ade80; }
+  .tag { font-size: 11px; padding: 3px 7px; border-radius: 6px; background: var(--badge-bg); color: var(--subtext); display: inline-block; margin-right: 4px; margin-top: 3px; border: 1px solid var(--border); }
   .offer-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+
+  /* Чаты */
   .chat-box { display: flex; flex-direction: column; height: 55vh; }
-  .chat-messages { flex: 1; overflow-y: auto; padding: 10px; background: var(--badge-bg); border-radius: 8px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 8px; }
-  .msg { max-width: 82%; padding: 8px 11px; border-radius: 12px; font-size: 13px; }
-  .msg-me { align-self: flex-end; background: var(--primary); color: #fff; }
+  .chat-messages { flex: 1; overflow-y: auto; padding: 10px; background: var(--badge-bg); border-radius: 12px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 8px; }
+  .msg { max-width: 82%; padding: 9px 12px; border-radius: 14px; font-size: 13px; }
+  .msg-me { align-self: flex-end; background: var(--primary-grad); color: #fff; }
   .msg-them { align-self: flex-start; background: var(--msg-them); color: var(--text); border: 1px solid var(--border); }
   .msg-time { font-size: 10px; opacity: 0.7; margin-top: 2px; text-align: right; }
   .chat-input-area { display: flex; gap: 6px; align-items: center; }
-  .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 620px; background: var(--card); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 7px 0; z-index: 100; }
-  .nav-item { border: none; background: none; display: flex; flex-direction: column; align-items: center; font-size: 10px; color: var(--subtext); cursor: pointer; gap: 3px; position: relative; }
-  .nav-item.active { color: var(--primary); font-weight: 600; }
-  .unread-dot { position: absolute; top: -2px; right: -4px; background: #e64646; color: #fff; font-size: 10px; padding: 1px 5px; border-radius: 10px; }
-  .toast { position: fixed; top: 60px; left: 50%; transform: translateX(-50%); background: #2c2d2e; color: #fff; padding: 9px 14px; border-radius: 8px; font-size: 12px; z-index: 999; display: none; }
-  .back-link { color: var(--primary); font-weight: 600; font-size: 13px; margin-bottom: 10px; cursor: pointer; border: none; background: none; }
-  .avatar-circle { width: 42px; height: 42px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; }
-  .setting-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 8px; }
-  .google-login-btn { display: flex; align-items: center; justify-content: center; gap: 8px; background: #ffffff; color: #3c4043; border: 1px solid #dadce0; padding: 10px 14px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; width: 100%; margin-bottom: 8px; }
+
+  /* Нижнее стеклянное меню как на макете */
+  .bottom-nav {
+    position: fixed; bottom: 0; width: 100%; max-width: 540px;
+    background: rgba(11, 19, 34, 0.92);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-around; padding: 6px 2px 10px; z-index: 100;
+  }
+  body.light-theme .bottom-nav { background: rgba(255, 255, 255, 0.94); }
+  .nav-item {
+    border: none; background: none; display: flex; flex-direction: column;
+    align-items: center; font-size: 10px; color: var(--subtext);
+    cursor: pointer; gap: 4px; position: relative; padding: 4px 6px; flex: 1;
+  }
+  .nav-item svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .nav-item.active { color: #36a3ff; font-weight: 700; }
+  .nav-item.active::before {
+    content: ''; position: absolute; top: -6px; width: 28px; height: 3px;
+    border-radius: 0 0 4px 4px; background: #36a3ff; box-shadow: 0 0 10px #36a3ff;
+  }
+  .unread-dot { position: absolute; top: 0; right: 12%; background: #ff5c5c; color: #fff; font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 10px; }
+
+  .toast { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); background: rgba(22, 36, 62, 0.95); border: 1px solid var(--border-glow); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 12px; z-index: 999; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+  .back-link { color: #5eb5ff; font-weight: 600; font-size: 13px; margin-bottom: 10px; cursor: pointer; border: none; background: none; }
+  .avatar-circle { width: 42px; height: 42px; border-radius: 50%; background: var(--primary-grad); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; }
+  .setting-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+  .google-login-btn { display: flex; align-items: center; justify-content: center; gap: 8px; background: #ffffff; color: #1f2937; border: none; padding: 11px 14px; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; width: 100%; margin-bottom: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
 </style>
 </head>
 <body>
@@ -945,33 +1104,14 @@
   }
 
   function render() {
-    var bBtn = document.getElementById('roleBuyer');
-    var sBtn = document.getElementById('roleSeller');
-    if (bBtn) { bBtn.textContent = tr('buyer'); bBtn.classList.toggle('active', state.role === 'buyer'); }
-    if (sBtn) { sBtn.textContent = tr('seller'); sBtn.classList.toggle('active', state.role === 'seller'); }
-
-    renderNav();
-    var root = document.getElementById('mainContent');
-    root.innerHTML = '';
-
-    if (state.activeChat) { renderChatView(root); return; }
-    if (state.viewingUser) { renderPublicProfileView(root); return; }
-    if (state.tab === 'settings') { renderSettingsView(root); return; }
-    if (state.tab === 'market') { renderExchangeMarketView(root); return; }
-
-    if (state.role === 'buyer') {
-      if (state.selectedRequestId) renderRequestDetails(root);
-      else if (state.tab === 'create') renderCreateForm(root);
-      else if (state.tab === 'requests') renderBuyerRequests(root);
-      else if (state.tab === 'cross') renderCrossCatalogView(root);
-      else if (state.tab === 'chats') renderChatsList(root);
-    } else {
-      if (state.selectedRequestId === 'new_listing') renderCreateListingForm(root);
-      else if (state.selectedRequestId) renderSellerOfferForm(root);
-      else if (state.tab === 'cross') renderCrossCatalogView(root);
-      else if (state.tab === 'chats') renderChatsList(root);
-    }
-  }
+  var navIconsSvg = {
+    market: '<svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>',
+    create: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>',
+    requests: '<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+    cross: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8l8 8M16 8l-8 8"/></svg>',
+    chats: '<svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
+    settings: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>'
+  };
 
   function renderNav() {
     var nav = document.getElementById('bottomNav');
@@ -989,23 +1129,23 @@
     var myReqsCount = getMyBuyerRequests().length;
     var items = state.role === 'buyer'
       ? new Array(
-          { id: 'market', icon: '📊', label: tr('navMarket') },
-          { id: 'create', icon: '➕', label: tr('navCreate') },
-          { id: 'requests', icon: '📋', label: tr('navReqs') + ' (' + myReqsCount + ')' },
-          { id: 'cross', icon: '🔄', label: tr('navCross') },
-          { id: 'chats', icon: '💬', label: tr('navChats'), badge: unread },
-          { id: 'settings', icon: '👤', label: tr('navSettings') }
+          { id: 'market', label: tr('navMarket') },
+          { id: 'create', label: tr('navCreate') },
+          { id: 'requests', label: tr('navReqs') + ' (' + myReqsCount + ')' },
+          { id: 'cross', label: tr('navCross') },
+          { id: 'chats', label: tr('navChats'), badge: unread },
+          { id: 'settings', label: tr('navSettings') }
         )
       : new Array(
-          { id: 'market', icon: '📊', label: tr('navMarket') },
-          { id: 'cross', icon: '🔄', label: tr('navCross') },
-          { id: 'chats', icon: '💬', label: tr('navChats'), badge: unread },
-          { id: 'settings', icon: '👤', label: tr('navSettings') }
+          { id: 'market', label: tr('navMarket') },
+          { id: 'cross', label: tr('navCross') },
+          { id: 'chats', label: tr('navChats'), badge: unread },
+          { id: 'settings', label: tr('navSettings') }
         );
 
     items.forEach(function(it) {
       var btn = el('button', 'nav-item' + (state.tab === it.id ? ' active' : ''));
-      btn.appendChild(el('span', '', it.icon));
+      btn.innerHTML = navIconsSvg[it.id] || '';
       btn.appendChild(el('span', '', it.label));
       if (it.badge > 0) btn.appendChild(el('span', 'unread-dot', String(it.badge)));
       btn.onclick = function() { setTab(it.id); };
