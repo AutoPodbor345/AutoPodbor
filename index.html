@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CROSS-BAZA">
 <link rel="apple-touch-icon" href="./image.jpg">
+  <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/jpeg" href="./logo.jpg">
 <script>
   if ('serviceWorker' in navigator) {
@@ -2835,8 +2836,9 @@
 
   initReferralTracking();
   checkGoogleRedirectCallback();
-  setInterval(pullFromCloud, 3000);
+  setInterval(pullFromCloud, 15000);
   loadStorage();
+  pullUserCrossFromCloud();
   render();
 </script>
 </body>
