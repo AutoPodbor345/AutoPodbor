@@ -2029,9 +2029,10 @@
       e.preventDefault();
       var cityVal = iDist.value.trim();
       if (cityVal) localStorage.setItem('ap_last_city', cityVal);
-      var req = { ownerTgId: localStorage.getItem('ap_tg_chat') || ''
+      var req = {
         id: 'req_' + Date.now(),
         ownerId: getMyId(),
+        ownerTgId: localStorage.getItem('ap_tg_chat') || '',
         author: getMyName(),
         car: state.selectedBrand + ' ' + state.selectedModel + ' • ' + sGen.value,
         vin: iVin.value.trim().toUpperCase() || 'VIN -',
