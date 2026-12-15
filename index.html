@@ -2271,6 +2271,7 @@
       req.offers.push({
         id: 'off_' + Date.now(),
         sellerId: getMyId(),
+        sellerTgId: localStorage.getItem('ap_tg_chat') || '',
         sellerName: getMyName(),
         district: req.district,
         price: price,
@@ -2388,13 +2389,18 @@
     form.appendChild(inp);
     form.appendChild(send);
 
-    form.onsubmit = function(e) {
+      form.onsubmit = function(e) {
       e.preventDefault();
       if (!inp.value.trim()) return;
-      offer.messages.push({ sender: state.role, text: inp.value.trim(), time: new Date().toLocaleTimeString().slice(0, 5), photo: '' });
+      var txtVal = inp.value.trim();
+      offer.messages.push({ sender: state.role, text: txtVal, time: new Date().toLocaleTimeString().slice(0, 5), photo: '' });
+      offer.unread = true;
       saveStorage();
+      var toTg = (state.role === 'buyer') ? (offer.sellerTgId || '') : (req.ownerTgId || '');
+      sendTelegramNotification('💬 <b>Новое сообщение в чате!</b>\n🚗 ' + req.car + '\n👤 ' + getMyName() + ': ' + txtVal, toTg);
       render();
     };
+
     box.appendChild(form);
     root.appendChild(box);
     msgs.scrollTop = msgs.scrollHeight;
