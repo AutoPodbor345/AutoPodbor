@@ -4,6 +4,30 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>АвтоПодбор Биржа — Премиум поиск запчастей</title>
+  <meta name="theme-color" content="#070d19">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="АвтоПодбор">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='%230b162c'/><text x='50%' y='55%' dominant-baseline='middle' text-anchor='middle' font-size='96'>🚗</text></svg>">
+<script>
+  (function() {
+    var iconSvg = "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://w3.org' viewBox='0 0 512 512'><rect width='512' height='512' rx='110' fill='#0b162c'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-size='270'>🚗</text></svg>");
+    var manifest = {
+      name: "АвтоПодбор Биржа",
+      short_name: "АвтоПодбор",
+      start_url: "./",
+      display: "standalone",
+      background_color: "#070d19",
+      theme_color: "#070d19",
+      icons: [{ src: iconSvg, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
+    };
+    var blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+    var link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = URL.createObjectURL(blob);
+    document.head.appendChild(link);
+  })();
+</script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚗</text></svg>">
 <style>
   :root {
@@ -581,6 +605,48 @@
   }
 
   var SYNC_TOPIC = 'ap_exchange_v20_';
+  var deferredInstallPrompt = null;
+  window.addEventListener('beforeinstallprompt', function(e) {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    render();
+  });
+
+  function installPwaApp() {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice.then(function() {
+        deferredInstallPrompt = null;
+        render();
+      });
+    } else {
+      showToast('📱 Нажмите в меню браузера «Поделиться» → «На экран Домой» (или «Установить приложение»)');
+    }
+  }
+
+  function setupTelegramBot() {
+    var token = prompt('1/2. Вставьте Token вашего Telegram-бота (от @BotFather):', localStorage.getItem('ap_tg_token') || '');
+    if (!token || !token.trim()) return;
+    var chatId = prompt('2/2. Вставьте ваш Chat ID или ID канала/группы (например, -100123456789):', localStorage.getItem('ap_tg_chat') || '');
+    if (!chatId || !chatId.trim()) return;
+    localStorage.setItem('ap_tg_token', token.trim());
+    localStorage.setItem('ap_tg_chat', chatId.trim());
+    sendTelegramNotification('✅ Тестовое уведомление: бот «АвтоПодбор Биржа» успешно подключён!');
+    showToast('✅ Telegram-бот подключён!');
+    render();
+  }
+
+  function sendTelegramNotification(text) {
+    var token = localStorage.getItem('ap_tg_token');
+    var chatId = localStorage.getItem('ap_tg_chat');
+    if (!token || !chatId) return;
+    var url = 'https://telegram.org' + encodeURIComponent(token) + '/sendMessage';
+    fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chatId, text: text, parse_mode: 'HTML' })
+    }).catch(function() {});
+  }
 
   function loadStorage() {
     if (state.theme === 'dark') document.body.classList.add('dark-theme');
@@ -1621,6 +1687,24 @@
     avRow.appendChild(feedLbl);
     avitoCard.appendChild(avRow);
     root.appendChild(avitoCard);
+    var pwaTgCard = el('div', 'card');
+    pwaTgCard.appendChild(el('div', 'card-title', '📲 Приложение (PWA) и Telegram-бот'));
+    var ptRow = el('div');
+    ptRow.style.display = 'flex';
+    ptRow.style.gap = '6px';
+    ptRow.style.flexWrap = 'wrap';
+
+    var installBtn = el('button', 'btn btn-sm', '📲 Установить на экран телефона');
+    installBtn.onclick = installPwaApp;
+    ptRow.appendChild(installBtn);
+
+    var hasTg = !!(localStorage.getItem('ap_tg_token') && localStorage.getItem('ap_tg_chat'));
+    var tgBtn = el('button', 'btn btn-secondary btn-sm', hasTg ? '✈️ Telegram подключён ✅' : '✈️ Подключить Telegram-бота');
+    tgBtn.onclick = setupTelegramBot;
+    ptRow.appendChild(tgBtn);
+
+    pwaTgCard.appendChild(ptRow);
+    root.appendChild(pwaTgCard);
 
     var refCard = el('div', 'card');
     refCard.appendChild(el('div', 'card-title', tr('refTitle')));
@@ -1929,6 +2013,8 @@
       state.tempPhoto = '';
       state.requests.unshift(req);
       saveStorage();
+      var tgMsg = '🔥 <b>Новая заявка на запчасти!</b>\n🚗 <b>Авто:</b> ' + req.car + '\n🔧 <b>Детали:</b> ' + req.parts + '\n📍 <b>Регион:</b> ' + req.district + '\n👤 <b>Автор:</b> ' + req.author;
+      sendTelegramNotification(tgMsg);
       state.tab = 'requests';
       state.selectedRequestId = req.id;
       render();
