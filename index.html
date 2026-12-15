@@ -10,23 +10,13 @@
 <meta name="apple-mobile-web-app-title" content="АвтоПодбор">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='%230b162c'/><text x='50%' y='55%' dominant-baseline='middle' text-anchor='middle' font-size='96'>🚗</text></svg>">
 <script>
-  (function() {
-    var iconSvg = "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://w3.org' viewBox='0 0 512 512'><rect width='512' height='512' rx='110' fill='#0b162c'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-size='270'>🚗</text></svg>");
-    var manifest = {
-      name: "АвтоПодбор Биржа",
-      short_name: "АвтоПодбор",
-      start_url: "./",
-      display: "standalone",
-      background_color: "#070d19",
-      theme_color: "#070d19",
-      icons: [{ src: iconSvg, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
-    };
-    var blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-    var link = document.createElement('link');
-    link.rel = 'manifest';
-    link.href = URL.createObjectURL(blob);
-    document.head.appendChild(link);
-  })();
+  <link rel="manifest" href="./manifest.json">
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('./sw.js').catch(function() {});
+    });
+  }
 </script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚗</text></svg>">
 <style>
