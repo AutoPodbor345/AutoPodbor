@@ -4276,7 +4276,7 @@
     form.appendChild(inp);
     form.appendChild(sendB);
 
-    form.onsubmit = function(e) {
+      form.onsubmit = function(e) {
       e.preventDefault();
       var q = inp.value.trim();
       if (!q) return;
@@ -4284,67 +4284,33 @@
       inp.value = '';
 
       var qLow = q.toLowerCase();
+      var ans = '';
+      var reqSnippet = '';
       var foundBrand = '';
       var foundModel = '';
-      for (var b in fullCarsDB) {
-        if (qLow.indexOf(b.toLowerCase()) !== -1) {
-          foundBrand = b;
-          var models = fullCarsDB[b];
-          for (var i = 0; i < models.length; i++) {
-            if (qLow.indexOf(models[i].toLowerCase()) !== -1) {
-              foundModel = models[i];
-              break;
-            }
-          }
-          break;
-        }
+
+      if (/^(привет|здаров|здравствуй|ку|хай|добрый|салют)/i.test(qLow)) {
+        ans = 'Привет! Я встроенный помощник CROSS-BAZA.\nСпроси про моторное масло, жидкость в АКПП/вариатор, свечи, аккумулятор для любой машины или опиши симптом поломки — я сразу подскажу!';
+      } else if (/(кто ты|что умеешь|помощь|как работ)/i.test(qLow)) {
+        ans = 'Я работаю по встроенной базе знаний CROSS-BAZA:\n1. Подбираю вязкость и допуски масел (ДВС, АКПП, вариатор, DSG), свечи и АКБ под любую марку.\n2. Расшифровываю симптомы поломок и коды ошибок OBD-II.\n3. Нахожу совместимые детали по кросс-базе с переносом в заявку в 1 клик.';
+      } else if (/(спасибо|благодар|от души|красав|помог)/i.test(qLow)) {
+        ans = 'Всегда рад помочь! Если список деталей подходит — жми «Перенести в заявку», и разборки предложат свои цены.';
+      } else {
+        var localRes = generateLocalAiAnswer(q);
+        ans = localRes.text;
+        reqSnippet = localRes.reqText;
+        foundBrand = localRes.brand;
+        foundModel = localRes.model;
       }
 
-      aiHistory.push({ role: 'bot', text: 'Печатает ответ...' });
-      openAiAssistant();
-
-      var sysPrompt = 'Ты дружелюбный, живой и опытный автомеханик-консультант сервиса CROSS-BAZA. Общайся естественно на русском языке. Если с тобой просто здороваются или болтают — отвечай по-человечески, коротко и дружелюбно. Если спрашивают про ремонт или конкретные запчасти (например, свечи на Opel Astra H GTC) — дай точный ответ с характеристиками, OEM-артикулами, проверенными аналогами и советом мастера.';
-
-      var messages = new Array({ role: 'system', content: sysPrompt });
-      aiHistory.slice(-7, -1).forEach(function(m) {
-        messages.push({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text });
+      aiHistory.push({
+        role: 'bot',
+        text: ans,
+        brand: foundBrand,
+        model: foundModel,
+        reqText: reqSnippet
       });
-
-      if (typeof puter === 'undefined' || !puter.ai) {
-        aiHistory.pop();
-        aiHistory.push({ role: 'bot', text: 'Библиотека Puter.js не загрузилась. Проверь подключение к интернету.' });
-        openAiAssistant();
-        return;
-      }
-
-      puter.ai.chat(messages, { model: 'gpt-4o-mini' })
-        .then(function(res) {
-          aiHistory.pop();
-          var cleanAns = (res && res.message && res.message.content)
-            ? res.message.content.trim()
-            : (typeof res === 'string' ? res.trim() : '');
-          if (!cleanAns) throw new Error('Пустой ответ');
-
-          var isPartQuery = /(свеч|масл|фильтр|генератор|стартер|колодк|диск|стойк|рычаг|акпп|кпп|датчик|катушк|ремень|грм|радиатор|помп|термостат|бампер|фар|ошибк|p0|стуч|троит|завод)/i.test(q);
-          var reqSnippet = isPartQuery ? (q + '\n' + cleanAns.split('\n').slice(0, 4).join('\n')) : '';
-
-          aiHistory.push({
-            role: 'bot',
-            text: cleanAns,
-            brand: foundBrand,
-            model: foundModel,
-            reqText: reqSnippet
-          });
-          openAiAssistant();
-        })
-        .catch(function(err) {
-          aiHistory.pop();
-          aiHistory.push({
-            role: 'bot',
-            text: 'Не удалось получить ответ (' + (err && err.message ? err.message : 'отмена авторизации Puter') + ').'
-          });
-          openAiAssistant();
-        });
+      openAiAssistant();
     };
 
     panel.appendChild(form);
