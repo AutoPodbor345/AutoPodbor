@@ -3063,23 +3063,8 @@
     form.onsubmit = function(e) {
       e.preventDefault();
       var cityVal = iDist.value.trim();
-      if (cityVal) localStorage.setItem('ap_last_city', cityVal);
+        if (cityVal) localStorage.setItem('ap_last_city', cityVal);
       var req = {
-        id: 'req_' + Date.now(),
-        ownerId: getMyId(),
-        ownerTgId: localStorage.getItem('ap_tg_chat') || '',
-        author: getMyName(),
-        car: state.selectedBrand + ' ' + state.selectedModel + ' • ' + sGen.value,
-        vin: iVin.value.trim().toUpperCase() || 'VIN -',
-        district: cityVal || 'Любой регион',
-        parts: tParts.value.trim(),
-        parsedNodes: extractParsedNodes(tParts.value),
-        photo: state.tempPhoto,
-        status: 'active',
-        createdAt: new Date().toLocaleTimeString().slice(0, 5),
-        selectedOfferId: null,
-        offers: new Array()
-        var req = {
         id: 'req_' + Date.now(),
         ownerId: getMyId(),
         ownerTgId: localStorage.getItem('ap_tg_chat') || '',
@@ -3090,7 +3075,12 @@
         parts: tParts.value.trim(),
         condition: selectedCondition,
         isUrgent: urgentCb.checked,
-
+        parsedNodes: extractParsedNodes(tParts.value),
+        photo: state.tempPhoto,
+        status: 'active',
+        createdAt: new Date().toLocaleTimeString().slice(0, 5),
+        selectedOfferId: null,
+        offers: new Array()
       };
       state.tempPhoto = '';
       state.requests.unshift(req);
