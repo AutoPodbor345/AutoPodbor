@@ -343,6 +343,21 @@
   }
   body.light-theme .chat-list-item { background: #ffffff; border-color: rgba(15, 23, 42, 0.08); }
   .chat-list-item:active { transform: scale(0.985); }
+  .card-urgent {
+    border: 1px solid rgba(245, 176, 65, 0.55) !important;
+    box-shadow: 0 8px 26px rgba(245, 176, 65, 0.14) !important;
+  }
+  .urgent-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(245, 176, 65, 0.16); color: #f5b041;
+    border: 1px solid rgba(245, 176, 65, 0.4);
+    font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 8px;
+  }
+  .cond-pill {
+    display: inline-block; background: rgba(41, 151, 255, 0.12); color: #7cc0ff;
+    border: 1px solid rgba(41, 151, 255, 0.28);
+    font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 8px; margin-right: 6px;
+  }
 
 </style>
 </head>
@@ -354,7 +369,6 @@
     <img src="./logo.jpg" alt="CROSS-BAZA" style="width:100%;height:100%;object-fit:cover;transform:scale(1.28);">
   </div>
   <span style="font-size:17px;letter-spacing:0.6px;font-weight:800;">CROSS-<span style="color:#38a8ff;">BAZA</span></span>
-  <span class="net-dot" id="netDot" title="Онлайн"></span>
 </div>
     <div class="role-switcher">
       <button class="role-btn active" id="roleBuyer" onclick="setRole('buyer')">Покупатель</button>
@@ -734,6 +748,32 @@
   );
 
   var userCrossList = JSON.parse(localStorage.getItem('ap_user_cross_v20') || '[]');
+  var donorCarsList = JSON.parse(localStorage.getItem('ap_donor_cars_v20') || '[]');
+  var DONOR_SYNC_URL = ['https:/', 'ntfy.sh', 'ap_donor_cars_shared_v20'].join('/');
+
+  function syncDonorsToCloud() {
+    localStorage.setItem('ap_donor_cars_v20', JSON.stringify(donorCarsList));
+    fetch(DONOR_SYNC_URL, { method: 'POST', body: JSON.stringify(donorCarsList) }).catch(function() {});
+  }
+
+  function pullDonorsFromCloud() {
+    fetch(DONOR_SYNC_URL + '/json?poll=1&since=all')
+      .then(function(r) { return r.ok ? r.text() : ''; })
+      .then(function(txt) {
+        if (!txt.trim()) return;
+        var lines = txt.trim().split('\n');
+        var last = JSON.parse(lines.at(-1));
+        if (last && last.message) {
+          var cloudDonors = JSON.parse(last.message);
+          if (Array.isArray(cloudDonors) && JSON.stringify(cloudDonors) !== JSON.stringify(donorCarsList)) {
+            donorCarsList = cloudDonors;
+            localStorage.setItem('ap_donor_cars_v20', JSON.stringify(donorCarsList));
+            if (state.tab === 'market' && state.exchangeSide === 'donors') render();
+          }
+        }
+      })
+      .catch(function() {});
+  }
 
   function findCompatibleParts(brand, model) {
     var bLow = (brand || '').toLowerCase();
@@ -1738,13 +1778,22 @@
     if (state.selectedRequestId && state.role === 'buyer') { renderRequestDetails(root); return; }
 
     var tabs = el('div', 'exchange-tabs');
-    var btnBuy = el('button', 'ex-tab' + (state.exchangeSide === 'buy' ? ' buy-active' : ''), tr('tabWantBuy') + ' (' + state.requests.length + ')');
+    tabs.style.gridTemplateColumns = '1fr 1fr 1fr';
+
+    var btnBuy = el('button', 'ex-tab' + (state.exchangeSide === 'buy' ? ' buy-active' : ''), 'Спрос (' + state.requests.length + ')');
     btnBuy.onclick = function() { state.exchangeSide = 'buy'; render(); };
-    var btnSell = el('button', 'ex-tab' + (state.exchangeSide === 'sell' ? ' sell-active' : ''), tr('tabForSale') + ' (' + state.listings.length + ')');
+
+    var btnSell = el('button', 'ex-tab' + (state.exchangeSide === 'sell' ? ' sell-active' : ''), 'Витрина (' + state.listings.length + ')');
     btnSell.onclick = function() { state.exchangeSide = 'sell'; render(); };
+
+    var btnDonors = el('button', 'ex-tab' + (state.exchangeSide === 'donors' ? ' sell-active' : ''), 'В разборе (' + donorCarsList.length + ')');
+    btnDonors.onclick = function() { state.exchangeSide = 'donors'; render(); };
+
     tabs.appendChild(btnBuy);
     tabs.appendChild(btnSell);
+    tabs.appendChild(btnDonors);
     root.appendChild(tabs);
+
 
     var filterCard = el('div', 'card');
     var rowSearch = el('div', 'row-2');
@@ -1897,6 +1946,7 @@
       var mySellerCarsText = '';
       if (state.role === 'seller') {
         state.listings.filter(function(l) { return l.sellerId === myId; }).forEach(function(l) { mySellerCarsText += ' ' + l.carTag + ' ' + l.title; });
+        donorCarsList.filter(function(d) { return d.sellerId === myId; }).forEach(function(d) { mySellerCarsText += ' ' + d.carName; });
         state.garage.forEach(function(g) { mySellerCarsText += ' ' + g.brand + ' ' + g.model; });
         mySellerCarsText = mySellerCarsText.toLowerCase();
       }
@@ -1943,6 +1993,9 @@
         );
         return;
       }
+      listReqs.sort(function(a, b) {
+        return (b.req.isUrgent ? 1 : 0) - (a.req.isUrgent ? 1 : 0);
+      });
 
       listReqs.forEach(function(entry) {
         var req = entry.req;
@@ -1952,6 +2005,19 @@
         }
 
         var card = el('div', 'card');
+                if (req.isUrgent) card.className = 'card card-urgent';
+        var badgesBar = el('div');
+        badgesBar.style.marginBottom = '6px';
+        badgesBar.style.display = 'flex';
+        badgesBar.style.flexWrap = 'wrap';
+        badgesBar.style.gap = '6px';
+        if (req.isUrgent) {
+          badgesBar.appendChild(elIconSpan('urgent-pill', 'fire', 'Срочный заказ'));
+        }
+        if (req.condition) {
+          badgesBar.appendChild(el('span', 'cond-pill', req.condition));
+        }
+        if (req.isUrgent || req.condition) card.appendChild(badgesBar);
         var hdr = el('div', 'req-header');
         var left = el('div');
         left.appendChild(el('div', 'car-name', req.car));
@@ -1997,6 +2063,206 @@
           var openBtn = el('button', 'btn btn-secondary btn-sm', 'Отклики (' + req.offers.length + ') →');
           openBtn.onclick = function() { state.selectedRequestId = req.id; render(); };
           meta.appendChild(openBtn);
+        }
+        card.appendChild(meta);
+        root.appendChild(card);
+      });
+          } else if (state.exchangeSide === 'donors') {
+      if (state.role === 'seller') {
+        var addDonorBar = el('div');
+        addDonorBar.style.marginBottom = '12px';
+        var addDonorBtn = elIconBtn('btn', 'plus', state.addingDonor ? 'Скрыть форму' : 'Добавить машину в разбор');
+        addDonorBtn.onclick = function() { state.addingDonor = !state.addingDonor; render(); };
+        addDonorBar.appendChild(addDonorBtn);
+        root.appendChild(addDonorBar);
+
+        if (state.addingDonor) {
+          var dCard = el('div', 'card');
+          dCard.appendChild(el('div', 'card-title', 'Новое авто в разборе'));
+          var dForm = el('form');
+
+          var gCar = el('div', 'form-group');
+          gCar.appendChild(el('label', '', 'Марка, модель, год, двигатель *'));
+          var iCar = el('input');
+          iCar.placeholder = 'Например: Toyota Camry XV50 2.5 (2015), 2AR-FE';
+          iCar.required = true;
+          gCar.appendChild(iCar);
+          dForm.appendChild(gCar);
+
+          var gCity = el('div', 'form-group');
+          gCity.appendChild(el('label', '', 'Город / Адрес разборки *'));
+          var iCity = el('input');
+          iCity.placeholder = 'Красноярск, ул. Брянская';
+          iCity.value = localStorage.getItem('ap_last_city') || '';
+          iCity.required = true;
+          gCity.appendChild(iCity);
+          dForm.appendChild(gCity);
+
+          var gDesc = el('div', 'form-group');
+          gDesc.appendChild(el('label', '', 'Состояние и какие узлы в наличии *'));
+          var tDesc = el('textarea');
+          tDesc.rows = 3;
+          tDesc.placeholder = 'Распил без пробега по РФ, пробег 78 тыс. км. В наличии: ДВС, АКПП, ноускат, двери, ходовая, салон...';
+          tDesc.required = true;
+          gDesc.appendChild(tDesc);
+          dForm.appendChild(gDesc);
+
+          var donorPhotoData = '';
+          var gPhoto = el('div', 'form-group');
+          gPhoto.appendChild(el('label', '', 'Фото автомобиля'));
+          var pInp = el('input');
+          pInp.type = 'file';
+          pInp.accept = 'image/*';
+          pInp.onchange = function() {
+            if (this.files && this.files.item(0)) {
+              compressImage(this.files.item(0), function(url) { donorPhotoData = url; showToast('Фото прикреплено'); });
+            }
+          };
+          gPhoto.appendChild(pInp);
+          dForm.appendChild(gPhoto);
+
+          var subD = el('button', 'btn btn-success', 'Опубликовать машину в разбор');
+          subD.type = 'submit';
+          dForm.appendChild(subD);
+
+          dForm.onsubmit = function(e) {
+            e.preventDefault();
+            donorCarsList.unshift({
+              id: 'donor_' + Date.now(),
+              sellerId: getMyId(),
+              sellerTgId: localStorage.getItem('ap_tg_chat') || '',
+              sellerName: getMyName(),
+              carName: iCar.value.trim(),
+              district: iCity.value.trim(),
+              desc: tDesc.value.trim(),
+              photo: donorPhotoData,
+              createdAt: new Date().toLocaleDateString()
+            });
+            syncDonorsToCloud();
+            state.addingDonor = false;
+            showToast('Машина добавлена в разбор!');
+            render();
+          };
+          dCard.appendChild(dForm);
+          root.appendChild(dCard);
+        }
+      }
+
+      var filteredDonors = donorCarsList.filter(function(d) {
+        var txt = (d.carName + ' ' + d.desc + ' ' + d.district).toLowerCase();
+        var matchQ = !searchQ || txt.indexOf(searchQ) !== -1;
+        var matchC = !carQ || txt.indexOf(carQ) !== -1;
+        var myCityLow = (localStorage.getItem('ap_last_city') || '').trim().toLowerCase();
+        var matchCity = !state.onlyMyCity || !myCityLow || (d.district || '').toLowerCase().indexOf(myCityLow) !== -1;
+        return matchQ && matchC && matchCity;
+      });
+
+      if (!filteredDonors.length) {
+        renderEmptyState(
+          root,
+          'Машин в разборе пока нет',
+          'Авторазборки могут размещать здесь автомобили целиком, а покупатели — запрашивать любые запчасти с них.',
+          state.role === 'seller' ? 'Добавить машину в разбор' : null,
+          function() { state.addingDonor = true; render(); }
+        );
+        return;
+      }
+
+      filteredDonors.forEach(function(d) {
+        var card = el('div', 'card');
+        var hdr = el('div', 'req-header');
+        var left = el('div');
+        left.appendChild(el('div', 'car-name', d.carName));
+
+        var sLine = el('div');
+        sLine.style.fontSize = '12px';
+        sLine.style.marginTop = '4px';
+        var rInfo = getSellerRating(d.sellerId);
+        var sLink = el('span', 'author-link', d.sellerName + (rInfo.avg ? ' ★ ' + rInfo.avg : ''));
+        sLink.onclick = function() { openUserProfile(d.sellerId, d.sellerName, 'seller', d.district); };
+        sLine.appendChild(sLink);
+        left.appendChild(sLine);
+
+        hdr.appendChild(left);
+        hdr.appendChild(el('span', 'status-badge status-active', 'В разборе'));
+        card.appendChild(hdr);
+
+        card.appendChild(el('div', 'parts-list', d.desc));
+        if (d.photo) {
+          var img = el('img', 'photo-preview');
+          img.src = d.photo;
+          card.appendChild(img);
+        }
+
+        var meta = el('div', 'req-meta');
+        meta.appendChild(elIconSpan('', 'pin', d.district + ' • ' + d.createdAt));
+
+        if (d.sellerId === getMyId()) {
+          var delDBtn = elIconBtn('btn btn-danger btn-sm', 'trash', 'Удалить');
+          delDBtn.onclick = function() {
+            openConfirmSheet('Убрать машину из разбора?', 'Автомобиль «' + d.carName + '» будет удалён из списка.', 'Удалить', true, function() {
+              var idx = donorCarsList.findIndex(function(x) { return x.id === d.id; });
+              if (idx !== -1) {
+                donorCarsList.splice(idx, 1);
+                syncDonorsToCloud();
+                showToast('Удалено из списка разбора');
+                render();
+              }
+            });
+          };
+          meta.appendChild(delDBtn);
+        } else {
+          var askBtn = elIconBtn('btn btn-success btn-sm', 'chat', 'Запросить деталь');
+          askBtn.onclick = function() {
+            openInputSheet(
+              'Запрос детали с донора',
+              'Какая деталь интересует с «' + d.carName + '»?',
+              'Например: Правая передняя дверь или генератор',
+              '',
+              'text',
+              'Написать разборке',
+              function(partWanted) {
+                if (!partWanted) return;
+                var offId = 'off_' + Date.now();
+                var quickReq = {
+                  id: 'req_' + Date.now(),
+                  ownerId: getMyId(),
+                  ownerTgId: localStorage.getItem('ap_tg_chat') || '',
+                  author: getMyName(),
+                  car: d.carName,
+                  vin: 'С разбора',
+                  district: d.district,
+                  parts: 'Запрос с машины в разборе: ' + partWanted,
+                  status: 'active',
+                  createdAt: new Date().toLocaleTimeString().slice(0, 5),
+                  offers: new Array({
+                    id: offId,
+                    sellerId: d.sellerId,
+                    sellerTgId: d.sellerTgId || '',
+                    sellerName: d.sellerName,
+                    district: d.district,
+                    price: 0,
+                    comment: 'Разбор: ' + d.carName,
+                    unread: false,
+                    messages: new Array({
+                      sender: 'buyer',
+                      text: 'Здравствуйте! Интересует с вашего авто (' + d.carName + '): ' + partWanted + '. Есть в наличии и какая цена?',
+                      time: new Date().toLocaleTimeString().slice(0, 5),
+                      photo: ''
+                    })
+                  })
+                };
+                state.requests.unshift(quickReq);
+                saveStorage();
+                if (d.sellerTgId) {
+                  sendTelegramNotification('Запрос детали с разбора (' + d.carName + '): ' + partWanted + ' от ' + getMyName(), d.sellerTgId);
+                }
+                state.activeChat = { requestId: quickReq.id, offerId: offId };
+                render();
+              }
+            );
+          };
+          meta.appendChild(askBtn);
         }
         card.appendChild(meta);
         root.appendChild(card);
@@ -2638,6 +2904,65 @@
     tParts.required = true;
     gParts.appendChild(tParts);
     form.appendChild(gParts);
+        // Быстрые шаблоны наборов деталей
+    var tplLabel = el('label', '', 'Быстрый шаблон списка (по желанию)');
+    tplLabel.style.marginTop = '8px';
+    form.appendChild(tplLabel);
+
+    var tplRow = el('div', 'chips-scroll');
+    tplRow.style.marginBottom = '10px';
+    var partPresets = new Array(
+      { name: 'Комплект ТО', text: 'Фильтр масляный, фильтр воздушный, фильтр салона, свечи зажигания' },
+      { name: 'Передняя подвеска', text: 'Стойки амортизатора передние, шаровые опоры, стойки стабилизатора, сайлентблоки рычагов' },
+      { name: 'Тормоза в круг', text: 'Передние тормозные диски и колодки, задние тормозные колодки' },
+      { name: 'Морда после ДТП', text: 'Передний бампер, капот, левая и правая фары, телевизор (рамка радиатора), радиатор охлаждения' }
+    );
+    partPresets.forEach(function(pr) {
+      var b = el('button', 'filter-chip', '+ ' + pr.name);
+      b.type = 'button';
+      b.onclick = function() {
+        tParts.value = tParts.value.trim() ? (tParts.value.trim() + '\n' + pr.text) : pr.text;
+        tParts.focus();
+      };
+      tplRow.appendChild(b);
+    });
+    form.appendChild(tplRow);
+
+    // Выбор состояния детали
+    var selectedCondition = 'Б/у Контракт / Оригинал';
+    var gCond = el('div', 'form-group');
+    gCond.appendChild(el('label', '', 'Состояние детали'));
+    var condRow = el('div', 'chips-scroll');
+    var condBtns = new Array();
+    new Array('Б/у Контракт / Оригинал', 'Новая оригинал', 'Качественный аналог', 'Любое состояние').forEach(function(cName) {
+      var cb = el('button', 'filter-chip' + (cName === selectedCondition ? ' active' : ''), cName);
+      cb.type = 'button';
+      cb.onclick = function() {
+        selectedCondition = cName;
+        condBtns.forEach(function(btn) { btn.className = 'filter-chip'; });
+        cb.className = 'filter-chip active';
+      };
+      condBtns.push(cb);
+      condRow.appendChild(cb);
+    });
+    gCond.appendChild(condRow);
+    form.appendChild(gCond);
+
+    // Переключатель «Срочный заказ»
+    var urgentRow = el('label');
+    urgentRow.style.display = 'flex';
+    urgentRow.style.alignItems = 'center';
+    urgentRow.style.gap = '8px';
+    urgentRow.style.marginBottom = '12px';
+    urgentRow.style.cursor = 'pointer';
+    urgentRow.style.color = '#f5b041';
+
+    var urgentCb = el('input');
+    urgentCb.type = 'checkbox';
+    urgentCb.style.width = 'auto';
+    urgentRow.appendChild(urgentCb);
+    urgentRow.appendChild(el('span', '', 'Срочный заказ (машина на подъёмнике — поднять в топ)'));
+    form.appendChild(urgentRow);
 
     // Отдельные стеклянные карточки с круглыми синими плюсами как на макете
     var compList = findCompatibleParts(state.selectedBrand, state.selectedModel);
@@ -2754,6 +3079,18 @@
         createdAt: new Date().toLocaleTimeString().slice(0, 5),
         selectedOfferId: null,
         offers: new Array()
+        var req = {
+        id: 'req_' + Date.now(),
+        ownerId: getMyId(),
+        ownerTgId: localStorage.getItem('ap_tg_chat') || '',
+        author: getMyName(),
+        car: state.selectedBrand + ' ' + state.selectedModel + ' • ' + sGen.value,
+        vin: iVin.value.trim().toUpperCase() || 'VIN -',
+        district: cityVal || 'Любой регион',
+        parts: tParts.value.trim(),
+        condition: selectedCondition,
+        isUrgent: urgentCb.checked,
+
       };
       state.tempPhoto = '';
       state.requests.unshift(req);
@@ -3623,6 +3960,7 @@
   setInterval(pullFromCloud, 15000);
   loadStorage();
   pullUserCrossFromCloud();
+  pullDonorsFromCloud();
   render();
 </script>
 </body>
