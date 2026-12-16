@@ -4301,16 +4301,6 @@
           openAiAssistant();
         });
 
-        .catch(function() {
-          aiHistory.pop();
-          aiHistory.push({
-            role: 'bot',
-            text: 'Сервер ИИ сейчас занят, попробуй отправить сообщение ещё раз через пару секунд.'
-          });
-          openAiAssistant();
-        });
-    };
-
     panel.appendChild(form);
     bg.appendChild(panel);
     document.body.appendChild(bg);
