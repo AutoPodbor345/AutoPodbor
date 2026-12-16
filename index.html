@@ -4298,15 +4298,12 @@
             role: 'bot',
             text: 'Техническая ошибка: ' + (err && err.message ? err.message : 'Сервер заблокирован или недоступен')
           });
-          openAiAssistant();
-        });
-
     panel.appendChild(form);
     bg.appendChild(panel);
     document.body.appendChild(bg);
     feed.scrollTop = feed.scrollHeight;
-  }
-  
+  };
+
   initReferralTracking();
   checkGoogleRedirectCallback();
   setInterval(pullFromCloud, 15000);
@@ -4314,7 +4311,10 @@
   pullUserCrossFromCloud();
   pullDonorsFromCloud();
   render();
-})();
+</script>
+</body>
+</html>
+
 </script>
 </body>
 </html>
