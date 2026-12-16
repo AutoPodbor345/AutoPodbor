@@ -193,12 +193,88 @@
     border-radius: 0 0 4px 4px; background: #36a3ff; box-shadow: 0 0 10px #36a3ff;
   }
   .unread-dot { position: absolute; top: -2px; right: 12%; background: #ff5c5c; color: #fff; font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 10px; }
+  /* Чистая типографика и тактильность кнопок */
+  .btn, .ex-tab, .role-btn, .garage-chip, .cross-item-btn, .nav-item {
+    transition: transform 0.14s ease, opacity 0.14s ease, background 0.2s ease, border-color 0.2s ease;
+  }
+  .btn:active, .ex-tab:active, .role-btn:active, .garage-chip:active, .cross-item-btn:active {
+    transform: scale(0.97);
+  }
+  .card {
+    background: rgba(16, 26, 46, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    animation: cardFadeIn 0.22s ease;
+  }
+  body.light-theme .card {
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+  }
+  @keyframes cardFadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .parts-list {
+    background: rgba(255, 255, 255, 0.035);
+    border: none;
+    border-left: 3px solid var(--primary);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 13.5px;
+    color: var(--text);
+  }
+  .offer-price { font-size: 18px; font-weight: 800; color: #34d399; letter-spacing: -0.3px; }
+
+  /* Фирменная выезжающая шторка (Bottom Sheet) вместо prompt / confirm */
+  .sheet-backdrop {
+    position: fixed; inset: 0; background: rgba(4, 8, 18, 0.72);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    z-index: 2000; display: flex; align-items: flex-end; justify-content: center;
+    animation: fadeInBg 0.18s ease;
+  }
+  .sheet-panel {
+    width: 100%; max-width: 540px; background: #101b30;
+    border-top: 1px solid rgba(56, 168, 255, 0.35);
+    border-radius: 22px 22px 0 0; padding: 14px 18px 26px;
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.65);
+    animation: slideUpSheet 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  body.light-theme .sheet-panel { background: #ffffff; border-top-color: rgba(22, 119, 255, 0.25); }
+  .sheet-handle { width: 38px; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.22); margin: 0 auto 14px; }
+  body.light-theme .sheet-handle { background: rgba(15, 23, 42, 0.18); }
+  .sheet-title { font-size: 17px; font-weight: 800; margin-bottom: 6px; color: var(--text); }
+  .sheet-desc { font-size: 13.5px; color: var(--subtext); line-height: 1.45; margin-bottom: 16px; }
+  .sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .star-picker { display: flex; gap: 8px; justify-content: center; margin: 12px 0 16px; }
+  .star-btn {
+    width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--input-bg); color: #f5b041; font-size: 20px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .star-btn.active { background: rgba(245, 176, 65, 0.22); border-color: #f5b041; transform: scale(1.06); }
+  @keyframes fadeInBg { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUpSheet { from { transform: translateY(100%); } to { transform: translateY(0); } }
 
   .toast { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); background: rgba(22, 36, 62, 0.95); border: 1px solid var(--border-glow); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 12px; z-index: 999; display: none; }
   .back-link { color: #5eb5ff; font-weight: 600; font-size: 13px; margin-bottom: 10px; cursor: pointer; border: none; background: none; }
   .avatar-circle { width: 42px; height: 42px; border-radius: 50%; background: var(--primary-grad); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; }
   .setting-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--border); gap: 8px; }
   .google-login-btn { display: flex; align-items: center; justify-content: center; gap: 8px; background: #ffffff; color: #1f2937; border: none; padding: 11px 14px; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; width: 100%; margin-bottom: 8px; }
+    .chips-scroll {
+    display: flex; gap: 6px; overflow-x: auto; padding: 8px 0 2px;
+    scrollbar-width: none; -ms-overflow-style: none;
+  }
+  .chips-scroll::-webkit-scrollbar { display: none; }
+  .filter-chip {
+    border: 1px solid var(--border); background: var(--input-bg); color: var(--subtext);
+    padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;
+    white-space: nowrap; cursor: pointer; flex-shrink: 0;
+  }
+  .filter-chip.active {
+    background: var(--primary-grad); color: #fff; border-color: transparent;
+    box-shadow: 0 2px 10px rgba(41, 151, 255, 0.35);
+  }
+
 </style>
 </head>
 <body>
@@ -743,6 +819,129 @@
     t.style.display = 'block';
     setTimeout(function() { t.style.display = 'none'; }, 3000);
   }
+    function closeSheet() {
+    var old = document.getElementById('apModalSheet');
+    if (old) old.remove();
+  }
+
+  function openConfirmSheet(title, desc, confirmText, isDanger, onConfirm) {
+    closeSheet();
+    var bg = el('div', 'sheet-backdrop');
+    bg.id = 'apModalSheet';
+    bg.onclick = function(e) { if (e.target === bg) closeSheet(); };
+
+    var panel = el('div', 'sheet-panel');
+    panel.appendChild(el('div', 'sheet-handle'));
+    panel.appendChild(el('div', 'sheet-title', title));
+    panel.appendChild(el('div', 'sheet-desc', desc));
+
+    var actions = el('div', 'sheet-actions');
+    var cancelBtn = el('button', 'btn btn-secondary', 'Отмена');
+    cancelBtn.style.width = '100%';
+    cancelBtn.style.padding = '12px';
+    cancelBtn.onclick = closeSheet;
+
+    var okBtn = el('button', 'btn ' + (isDanger ? 'btn-danger' : ''), confirmText);
+    okBtn.onclick = function() { closeSheet(); onConfirm(); };
+
+    actions.appendChild(cancelBtn);
+    actions.appendChild(okBtn);
+    panel.appendChild(actions);
+    bg.appendChild(panel);
+    document.body.appendChild(bg);
+  }
+
+  function openInputSheet(title, desc, placeholder, defaultVal, inputType, saveText, onSave) {
+    closeSheet();
+    var bg = el('div', 'sheet-backdrop');
+    bg.id = 'apModalSheet';
+    bg.onclick = function(e) { if (e.target === bg) closeSheet(); };
+
+    var panel = el('div', 'sheet-panel');
+    panel.appendChild(el('div', 'sheet-handle'));
+    panel.appendChild(el('div', 'sheet-title', title));
+    if (desc) panel.appendChild(el('div', 'sheet-desc', desc));
+
+    var inp = el('input');
+    inp.type = inputType || 'text';
+    inp.placeholder = placeholder || '';
+    inp.value = defaultVal || '';
+    panel.appendChild(inp);
+
+    var actions = el('div', 'sheet-actions');
+    var cancelBtn = el('button', 'btn btn-secondary', 'Отмена');
+    cancelBtn.style.width = '100%';
+    cancelBtn.style.padding = '12px';
+    cancelBtn.onclick = closeSheet;
+
+    var okBtn = el('button', 'btn', saveText || 'Сохранить');
+    okBtn.onclick = function() {
+      var val = inp.value.trim();
+      closeSheet();
+      onSave(val);
+    };
+
+    actions.appendChild(cancelBtn);
+    actions.appendChild(okBtn);
+    panel.appendChild(actions);
+    bg.appendChild(panel);
+    document.body.appendChild(bg);
+    setTimeout(function() { inp.focus(); }, 60);
+  }
+
+  function openReviewSheet(sellerName, onSave) {
+    closeSheet();
+    var selectedStars = 5;
+    var bg = el('div', 'sheet-backdrop');
+    bg.id = 'apModalSheet';
+    bg.onclick = function(e) { if (e.target === bg) closeSheet(); };
+
+    var panel = el('div', 'sheet-panel');
+    panel.appendChild(el('div', 'sheet-handle'));
+    panel.appendChild(el('div', 'sheet-title', 'Оцените продавца'));
+    panel.appendChild(el('div', 'sheet-desc', 'Как прошла сделка с «' + sellerName + '»?'));
+
+    var starRow = el('div', 'star-picker');
+    var starBtns = new Array();
+    for (var s = 1; s <= 5; s++) {
+      (function(val) {
+        var b = el('button', 'star-btn' + (val <= selectedStars ? ' active' : ''), '★');
+        b.type = 'button';
+        b.onclick = function() {
+          selectedStars = val;
+          starBtns.forEach(function(btn, idx) {
+            btn.className = 'star-btn' + (idx + 1 <= selectedStars ? ' active' : '');
+          });
+        };
+        starBtns.push(b);
+        starRow.appendChild(b);
+      })(s);
+    }
+    panel.appendChild(starRow);
+
+    var inp = el('input');
+    inp.placeholder = 'Короткий отзыв (например: Всё подошло, отправили быстро)';
+    panel.appendChild(inp);
+
+    var actions = el('div', 'sheet-actions');
+    var cancelBtn = el('button', 'btn btn-secondary', 'Отмена');
+    cancelBtn.style.width = '100%';
+    cancelBtn.style.padding = '12px';
+    cancelBtn.onclick = closeSheet;
+
+    var okBtn = el('button', 'btn btn-success', 'Опубликовать отзыв');
+    okBtn.onclick = function() {
+      var txt = inp.value.trim();
+      closeSheet();
+      onSave(selectedStars, txt);
+    };
+
+    actions.appendChild(cancelBtn);
+    actions.appendChild(okBtn);
+    panel.appendChild(actions);
+    bg.appendChild(panel);
+    document.body.appendChild(bg);
+  }
 
   function compressImage(file, callback) {
     var reader = new FileReader();
@@ -760,6 +959,32 @@
       img.src = e.target.result;
     };
     reader.readAsDataURL(file);
+  }
+    function renderEmptyState(root, title, desc, btnText, onBtnClick) {
+    var box = el('div', 'card');
+    box.style.textAlign = 'center';
+    box.style.padding = '28px 18px';
+
+    var t = el('div', 'car-name', title);
+    t.style.fontSize = '16px';
+    t.style.marginBottom = '6px';
+    box.appendChild(t);
+
+    var d = el('div', '', desc);
+    d.style.fontSize = '13px';
+    d.style.color = 'var(--subtext)';
+    d.style.lineHeight = '1.45';
+    d.style.marginBottom = btnText ? '16px' : '0';
+    box.appendChild(d);
+
+    if (btnText && onBtnClick) {
+      var b = el('button', 'btn', btnText);
+      b.style.maxWidth = '260px';
+      b.style.margin = '0 auto';
+      b.onclick = onBtnClick;
+      box.appendChild(b);
+    }
+    root.appendChild(box);
   }
 
   // Реферальная система: проверка входящего ?ref= и генерация персональных кодов
@@ -1447,6 +1672,69 @@
     rowSearch.appendChild(qNode);
     rowSearch.appendChild(qCar);
     filterCard.appendChild(rowSearch);
+        // Горизонтальная лента быстрых чипсов-фильтров по узлам (без клавиатуры)
+    var chipsRow = el('div', 'chips-scroll');
+    var quickNodes = new Array(
+      { label: 'Все узлы', val: '' },
+      { label: 'Двигатель', val: 'двигатель' },
+      { label: 'АКПП / КПП', val: 'коробка' },
+      { label: 'Генератор', val: 'генератор' },
+      { label: 'Стартер', val: 'стартер' },
+      { label: 'Подвеска', val: 'подвеска' },
+      { label: 'Тормоза', val: 'тормоза' },
+      { label: 'Электрика', val: 'электрика' }
+    );
+    quickNodes.forEach(function(qn) {
+      var isAct = (state.marketSearch || '').toLowerCase() === qn.val;
+      var chip = el('button', 'filter-chip' + (isAct ? ' active' : ''), qn.label);
+      chip.type = 'button';
+      chip.onclick = function() {
+        state.marketSearch = isAct ? '' : qn.val;
+        render();
+      };
+      chipsRow.appendChild(chip);
+    });
+    filterCard.appendChild(chipsRow);
+
+    // Переключатель «Только мой город»
+    var mySavedCity = (localStorage.getItem('ap_last_city') || '').trim();
+    var cityRow = el('div');
+    cityRow.style.marginTop = '8px';
+    cityRow.style.display = 'flex';
+    cityRow.style.gap = '6px';
+    cityRow.style.flexWrap = 'wrap';
+
+    var cityBtnLabel = state.onlyMyCity
+      ? ('📍 Город: ' + (mySavedCity || 'указать') + ' ✅')
+      : ('📍 ' + (mySavedCity ? 'Только ' + mySavedCity : 'Выбрать мой город'));
+    var cityFilterBtn = el('button', 'btn btn-secondary btn-sm', cityBtnLabel);
+    cityFilterBtn.type = 'button';
+    cityFilterBtn.onclick = function() {
+      if (!mySavedCity) {
+        openInputSheet(
+          'Ваш город для самовывоза',
+          'Укажите город, чтобы видеть детали и заявки рядом с вами',
+          'Например: Красноярск',
+          '',
+          'text',
+          'Применить фильтр',
+          function(val) {
+            if (val) {
+              localStorage.setItem('ap_last_city', val);
+              state.onlyMyCity = true;
+              render();
+            }
+          }
+        );
+      } else {
+        state.onlyMyCity = !state.onlyMyCity;
+        render();
+      }
+    };
+    cityRow.appendChild(cityFilterBtn);
+    filterCard.appendChild(cityRow);
+
+
 
     if (state.exchangeSide === 'sell') {
       var crossRow = el('label');
@@ -1510,6 +1798,10 @@
         var matchNode = !searchQ || textAll.indexOf(searchQ) !== -1 || parsedQueryNodes.some(function(n) { return reqNodes.indexOf(n) !== -1; });
         var matchCar = !carQ || textAll.indexOf(carQ) !== -1;
         if (!matchNode || !matchCar) return;
+        var myCityLow = (localStorage.getItem('ap_last_city') || '').trim().toLowerCase();
+        var matchCity = !state.onlyMyCity || !myCityLow || (r.district || '').toLowerCase().indexOf(myCityLow) !== -1;
+        if (!matchNode || !matchCar || !matchCity) return;
+
 
         // Проверяем, подходит ли деталь продавца по кросс-кластеру к этой заявке
         var crossDonorMatch = '';
@@ -1531,10 +1823,14 @@
         listReqs.push({ req: r, crossDonor: crossDonorMatch });
       });
 
-      if (!listReqs.length) {
-        var emp = el('div', 'card', tr('noReqs'));
-        emp.style.textAlign = 'center';
-        root.appendChild(emp);
+        if (!listReqs.length) {
+        renderEmptyState(
+          root,
+          'Активных заявок пока нет',
+          'Создайте первую заявку на подбор детали — разборки и магазины предложат свои цены.',
+          '➕ Создать заявку',
+          function() { state.tab = 'create'; render(); }
+        );
         return;
       }
 
@@ -1609,7 +1905,8 @@
         var itemNodes = item.nodes || extractParsedNodes(textAll);
         var matchNode = !searchQ || textAll.indexOf(searchQ) !== -1 || parsedQueryNodes.some(function(n) { return itemNodes.indexOf(n) !== -1; });
         if (!matchNode) return;
-
+        var myCityLow = (localStorage.getItem('ap_last_city') || '').trim().toLowerCase();
+        if (state.onlyMyCity && myCityLow && (item.district || '').toLowerCase().indexOf(myCityLow) === -1) return;
         var directCarMatch = !carQ || textAll.indexOf(carQ) !== -1;
         var crossCarMatch = false;
 
@@ -1666,32 +1963,49 @@
 
         var meta = el('div', 'req-meta');
         meta.appendChild(el('span', '', '📍 ' + item.district));
-                if (item.sellerId === getMyId()) {
+              if (item.sellerId === getMyId()) {
           var editPBtn = el('button', 'btn btn-secondary btn-sm', '✏️ Цена');
           editPBtn.onclick = function() {
-            var newP = parseInt(prompt('Новая цена для «' + item.title + '» (₽):', String(item.price)), 10);
-            if (newP && newP > 0) {
-              item.price = newP;
-              saveStorage();
-              showToast('✅ Цена обновлена!');
-              render();
-            }
+            openInputSheet(
+              'Изменить цену',
+              'Укажите актуальную стоимость для «' + item.title + '»',
+              'Цена в рублях',
+              String(item.price),
+              'number',
+              'Обновить цену',
+              function(val) {
+                var newP = parseInt(val, 10);
+                if (newP && newP > 0) {
+                  item.price = newP;
+                  saveStorage();
+                  showToast('✅ Цена обновлена!');
+                  render();
+                }
+              }
+            );
           };
-            var delLBtn = el('button', 'btn btn-danger btn-sm', '🗑 Снять');
+          var delLBtn = el('button', 'btn btn-danger btn-sm', '🗑 Снять');
           delLBtn.onclick = function() {
-            if (!confirm('Вы точно хотите удалить «' + item.title + '» с витрины?')) return;
-            var idx = state.listings.findIndex(function(x) { return x.id === item.id; });
-            if (idx !== -1) {
-              state.listings.splice(idx, 1);
-              saveStorage();
-              showToast('🗑 Товар снят с витрины');
-              render();
-            }
+            openConfirmSheet(
+              'Снять товар с витрины?',
+              'Объявление «' + item.title + '» будет удалено из общего списка продаж.',
+              'Да, снять',
+              true,
+              function() {
+                var idx = state.listings.findIndex(function(x) { return x.id === item.id; });
+                if (idx !== -1) {
+                  state.listings.splice(idx, 1);
+                  saveStorage();
+                  showToast('🗑 Товар снят с витрины');
+                  render();
+                }
+              }
+            );
           };
-              
           meta.appendChild(editPBtn);
           meta.appendChild(delLBtn);
         } else {
+
                   
         var buyBtn = el('button', 'btn btn-success btn-sm', 'Купить / Написать →');
         buyBtn.onclick = function() {
@@ -2680,14 +2994,21 @@
     back.onclick = function() { state.selectedRequestId = null; render(); };
     topRow.appendChild(back);
 
-      var delBtn = el('button', 'btn btn-danger btn-sm', tr('delReqBtn'));
+    var delBtn = el('button', 'btn btn-danger btn-sm', tr('delReqBtn'));
     delBtn.onclick = function() {
-      if (!confirm('Вы точно хотите удалить заявку на «' + req.car + '»?')) return;
-      state.requests.splice(reqIdx, 1);
-      saveStorage();
-      showToast('🗑 Заявка удалена');
-      state.selectedRequestId = null;
-      render();
+      openConfirmSheet(
+        'Удалить заявку?',
+        'Заказ на «' + req.car + '» и все отклики по нему будут удалены без возможности восстановления.',
+        'Удалить заявку',
+        true,
+        function() {
+          state.requests.splice(reqIdx, 1);
+          saveStorage();
+          showToast('🗑 Заявка удалена');
+          state.selectedRequestId = null;
+          render();
+        }
+      );
     };
 
     topRow.appendChild(delBtn);
@@ -2739,16 +3060,17 @@
           render();
         };
         acts.appendChild(wBtn);
-      } else if (req.selectedOfferId === offer.id && !offer.rating) {
+         } else if (req.selectedOfferId === offer.id && !offer.rating) {
         var revBtn = el('button', 'btn btn-sm', '⭐ Оставить отзыв');
         revBtn.onclick = function() {
-          var s = parseInt(prompt('Оцените продавца от 1 до 5:', '5'), 10);
-          if (!s || s < 1 || s > 5) return;
-          offer.rating = s;
-          offer.reviewText = (prompt('Короткий отзыв о продавце:', 'Всё подошло, спасибо!') || '').trim();
-          saveStorage();
-          showToast('⭐ Отзыв опубликован!');
-          render();
+          openReviewSheet(offer.sellerName, function(stars, txt) {
+            offer.rating = stars;
+            offer.reviewText = txt;
+            offer.reviewDate = new Date().toLocaleDateString();
+            saveStorage();
+            showToast('⭐ Отзыв опубликован в профиле продавца!');
+            render();
+          });
         };
         acts.appendChild(revBtn);
       }
@@ -2835,9 +3157,13 @@
     });
 
     if (!list.length) {
-      var empty = el('div', 'card', tr('noChats'));
-      empty.style.textAlign = 'center';
-      root.appendChild(empty);
+      renderEmptyState(
+        root,
+        'Личных чатов пока нет',
+        'Перейдите на Биржу, выберите нужную деталь или откликнитесь на заявку, чтобы начать диалог.',
+        'Перейти на Биржу',
+        function() { state.tab = 'market'; render(); }
+      );
       return;
     }
 
