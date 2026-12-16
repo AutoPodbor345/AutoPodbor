@@ -2966,27 +2966,63 @@
 
     // Отдельные стеклянные карточки с круглыми синими плюсами как на макете
     var compList = findCompatibleParts(state.selectedBrand, state.selectedModel);
-    var crossBox = el('div', 'cross-box');
-    var cHead = el('div', 'cross-header-row');
-    cHead.innerHTML = '<div class="cross-badge-icon">🔄</div><div>' + tr('crossHint') + '</div>';
-    crossBox.appendChild(cHead);
+    if (compList.length > 0) {
+      var crossBox = el('div', 'cross-box');
+      crossBox.style.padding = '11px 13px';
 
-    compList.forEach(function(cp) {
-      var others = cp.fits.filter(function(f) { return f.toLowerCase().indexOf(state.selectedModel.toLowerCase()) === -1; });
-      var itemBtn = el('button', 'cross-item-btn');
-      itemBtn.type = 'button';
-      var plus = el('span', 'cross-plus-circle', '+');
-      var txt = el('span', '', cp.name + ' (от ' + others.slice(0, 2).join(', ') + ')');
-      itemBtn.appendChild(plus);
-      itemBtn.appendChild(txt);
-      itemBtn.onclick = function() {
-        var line = cp.name + ' [' + cp.sku + ', кросс: ' + cp.fits.join(' / ') + ']';
-        tParts.value = tParts.value ? (tParts.value + '\n' + line) : line;
-        showToast('✓ Добавлено в заявку');
+      var cHead = el('div', 'cross-header-row');
+      cHead.style.marginBottom = '0';
+      cHead.style.alignItems = 'center';
+      cHead.style.justifyContent = 'space-between';
+      cHead.style.cursor = 'pointer';
+
+      var leftPart = el('div');
+      leftPart.style.display = 'flex';
+      leftPart.style.alignItems = 'center';
+      leftPart.style.gap = '8px';
+
+      var badgeIcon = el('div', 'cross-badge-icon');
+      badgeIcon.innerHTML = SVG_ICONS.repeat;
+      leftPart.appendChild(badgeIcon);
+      leftPart.appendChild(el('span', '', 'Кросс-детали для этой модели: ' + compList.length + ' шт.'));
+      cHead.appendChild(leftPart);
+
+      var toggleCrossBtn = el('button', 'btn btn-secondary btn-sm', state.showFormCross ? 'Свернуть ▲' : 'Показать ▼');
+      toggleCrossBtn.type = 'button';
+      cHead.appendChild(toggleCrossBtn);
+      crossBox.appendChild(cHead);
+
+      var listWrap = el('div');
+      listWrap.style.display = state.showFormCross ? 'block' : 'none';
+      listWrap.style.marginTop = '10px';
+
+      compList.forEach(function(cp) {
+        var others = cp.fits.filter(function(f) { return f.toLowerCase().indexOf(state.selectedModel.toLowerCase()) === -1; });
+        var itemBtn = el('button', 'cross-item-btn');
+        itemBtn.type = 'button';
+        var plus = el('span', 'cross-plus-circle', '+');
+        var txt = el('span', '', cp.name + (others.length ? ' (от ' + others.slice(0, 2).join(', ') + ')' : ''));
+        itemBtn.appendChild(plus);
+        itemBtn.appendChild(txt);
+
+        itemBtn.onclick = function() {
+          var line = cp.name + ' [' + cp.sku + ', кросс: ' + cp.fits.join(' / ') + ']';
+          tParts.value = tParts.value ? (tParts.value + '\n' + line) : line;
+          showToast('Добавлено в заявку');
+        };
+        listWrap.appendChild(itemBtn);
+      });
+
+      cHead.onclick = function() {
+        state.showFormCross = !state.showFormCross;
+        listWrap.style.display = state.showFormCross ? 'block' : 'none';
+        cHead.style.marginBottom = state.showFormCross ? '8px' : '0';
+        toggleCrossBtn.textContent = state.showFormCross ? 'Свернуть ▲' : 'Показать ▼';
       };
-      crossBox.appendChild(itemBtn);
-    });
-    form.appendChild(crossBox);
+
+      crossBox.appendChild(listWrap);
+      form.appendChild(crossBox);
+    }
 
     var row2 = el('div', 'row-2');
     var gVin = el('div', 'form-group');
