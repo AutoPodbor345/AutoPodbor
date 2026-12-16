@@ -358,6 +358,33 @@
     border: 1px solid rgba(41, 151, 255, 0.28);
     font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 8px; margin-right: 6px;
   }
+  /* Плавающая кнопка AI-Ассистента */
+  .ai-fab {
+    position: fixed; right: 16px; bottom: 78px; z-index: 950;
+    background: var(--primary-grad); color: #fff; border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 24px; padding: 10px 15px; font-size: 13px; font-weight: 700;
+    display: flex; align-items: center; gap: 7px; cursor: pointer;
+    box-shadow: 0 8px 24px rgba(22, 119, 255, 0.45);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .ai-fab:active { transform: scale(0.95); }
+  @media (min-width: 560px) {
+    .ai-fab { right: calc(50% - 254px); }
+  }
+  .ai-chat-area {
+    max-height: 46vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+    padding: 10px; background: rgba(255, 255, 255, 0.03); border-radius: 14px;
+    border: 1px solid var(--border); margin-bottom: 10px;
+  }
+  .ai-msg-bot {
+    align-self: flex-start; max-width: 90%; background: var(--msg-them);
+    border: 1px solid var(--border); border-radius: 14px 14px 14px 4px;
+    padding: 10px 12px; font-size: 13px; line-height: 1.45; white-space: pre-line;
+  }
+  .ai-msg-user {
+    align-self: flex-end; max-width: 85%; background: var(--primary-grad); color: #fff;
+    border-radius: 14px 14px 4px 14px; padding: 9px 12px; font-size: 13px;
+  }
 
 </style>
 </head>
@@ -377,6 +404,10 @@
   </div>
   <div id="toast" class="toast"></div>
   <div class="content" id="mainContent"></div>
+    <button class="ai-fab" id="aiFabBtn" onclick="openAiAssistant()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/></svg>
+    <span>AI-Подбор</span>
+  </button>
   <div class="bottom-nav" id="bottomNav"></div>
 </div>
 <script>
@@ -1682,6 +1713,7 @@
    }
 
   function render() {
+    var aiBtn = document.getElementById('aiFabBtn'); if (aiBtn) aiBtn.style.display = state.activeChat ? 'none' : 'flex';
     var bBtn = document.getElementById('roleBuyer');
     var sBtn = document.getElementById('roleSeller');
     if (bBtn) { bBtn.textContent = tr('buyer'); bBtn.classList.toggle('active', state.role === 'buyer'); }
@@ -3980,7 +4012,284 @@
     root.appendChild(shell);
     msgs.scrollTop = msgs.scrollHeight;
   }
+  var aiHistory = new Array({
+    role: 'bot',
+    text: 'Здравствуйте! Я AI-автомеханик CROSS-BAZA.\nОпишите симптом поломки (например: «стучит спереди на кочках», «троит мотор», «ошибка P0300») или укажите авто и деталь — я подберу узел, артикулы, аналоги и доноров.'
+  });
 
+  function diagnoseBySymptoms(qLow) {
+    var obdMap = {
+      'p0300': 'Ошибка P0300 (множественные пропуски зажигания): чаще всего виноваты свечи зажигания, катушка зажигания, форсунки или подсос воздуха.',
+      'p0301': 'Ошибка P0301–P0304 (пропуск воспламенения в цилиндре): проверьте катушку зажигания и свечу в соответствующем цилиндре.',
+      'p0420': 'Ошибка P0420 (низкая эффективность катализатора): требуется замена катализатора или нижнего датчика кислорода (лямбда-зонда).',
+      'p0171': 'Ошибка P0171 (бедная топливная смесь): проверьте ДМРВ, топливный насос/фильтр или гофру впуска на трещины.',
+      'p0335': 'Ошибка P0335 (датчик положения коленвала — ДПКВ): частая причина того, что двигатель крутит, но не схватывает.'
+    };
+    for (var code in obdMap) {
+      if (qLow.indexOf(code) !== -1) {
+        return { node: 'электрика', advice: obdMap[code], partsPreset: 'Датчик / катушка зажигания / свечи (' + code.toUpperCase() + ')' };
+      }
+    }
+
+    if (qLow.indexOf('стуч') !== -1 || qLow.indexOf('грем') !== -1 || qLow.indexOf('кочк') !== -1 || qLow.indexOf('скрип') !== -1) {
+      return {
+        node: 'подвеска',
+        advice: 'Стук или скрип на неровностях: проверьте стойки и втулки стабилизатора, шаровые опоры, рулевые наконечники и амортизаторы.',
+        partsPreset: 'Стойки стабилизатора, втулки стабилизатора, шаровая опора передняя'
+      };
+    }
+    if (qLow.indexOf('щелк') !== -1 || qLow.indexOf('не крут') !== -1 || qLow.indexOf('не завод') !== -1) {
+      return {
+        node: 'стартер',
+        advice: 'Щелчки без прокрутки коленвала: изношено втягивающее реле или щёточный узел стартера (либо сел АКБ).',
+        partsPreset: 'Стартер в сборе / втягивающее реле стартера'
+      };
+    }
+    if (qLow.indexOf('заряд') !== -1 || qLow.indexOf('аккум') !== -1 || qLow.indexOf('свист') !== -1) {
+      return {
+        node: 'генератор',
+        advice: 'Нет зарядки или свист под капотом: проверьте щётки/регулятор генератора, диодный мост или обгонную муфту шкива.',
+        partsPreset: 'Генератор в сборе / ремень генератора и ролик'
+      };
+    }
+    if (qLow.indexOf('бьет') !== -1 || qLow.indexOf('бьёт') !== -1 || qLow.indexOf('тормоз') !== -1 || qLow.indexOf('пищ') !== -1) {
+      return {
+        node: 'тормоза',
+        advice: 'Биение руля при торможении — деформация тормозных дисков; писк — износ колодок или закисание направляющих суппорта.',
+        partsPreset: 'Тормозные диски передние (пара) + комплект тормозных колодок'
+      };
+    }
+    if (qLow.indexOf('троит') !== -1 || qLow.indexOf('дерга') !== -1 || qLow.indexOf('дёрга') !== -1 || qLow.indexOf('глохн') !== -1) {
+      return {
+        node: 'электрика',
+        advice: 'Троение и рывки: проверьте катушки зажигания, свечи, дроссельную заслонку или топливный фильтр.',
+        partsPreset: 'Катушка зажигания, комплект свечей, фильтр топливный'
+      };
+    }
+    if (qLow.indexOf('греет') !== -1 || qLow.indexOf('кипит') !== -1 || qLow.indexOf('антифриз') !== -1 || qLow.indexOf('печк') !== -1) {
+      return {
+        node: 'двигатель',
+        advice: 'Перегрев мотора: проверьте термостат, радиатор охлаждения, водяную помпу или крышку радиатора.',
+        partsPreset: 'Радиатор охлаждения основной, термостат, водяной насос (помпа)'
+      };
+    }
+    if (qLow.indexOf('пина') !== -1 || qLow.indexOf('пробукс') !== -1 || qLow.indexOf('передач') !== -1 || qLow.indexOf('вариатор') !== -1) {
+      return {
+        node: 'коробка',
+        advice: 'Рывки и пинки КПП: требуется замена масла и фильтра АКПП/вариатора либо диагностика гидроблока.',
+        partsPreset: 'Фильтр АКПП/вариатора с прокладкой поддона (либо контрактная КПП)'
+      };
+    }
+    return null;
+  }
+
+  function generateLocalAiAnswer(query) {
+    var qLow = query.toLowerCase();
+    var sym = diagnoseBySymptoms(qLow);
+    var detectedNodes = extractParsedNodes(qLow);
+    if (sym && detectedNodes.indexOf(sym.node) === -1) detectedNodes.push(sym.node);
+
+    var foundBrand = '';
+    var foundModel = '';
+    for (var b in fullCarsDB) {
+      if (qLow.indexOf(b.toLowerCase()) !== -1) {
+        foundBrand = b;
+        var models = fullCarsDB[b];
+        for (var i = 0; i < models.length; i++) {
+          if (qLow.indexOf(models[i].toLowerCase()) !== -1) {
+            foundModel = models[i];
+            break;
+          }
+        }
+        break;
+      }
+    }
+
+    var reply = new Array();
+    if (sym) reply.push('Диагностика по симптому:\n' + sym.advice);
+
+    var matchedParts = new Array();
+    crossClusters.forEach(function(c) {
+      var carOk = !foundBrand || c.brands.some(function(br) { return br.toLowerCase() === foundBrand.toLowerCase(); });
+      if (!carOk) return;
+      c.parts.forEach(function(p) {
+        var nodeOk = detectedNodes.length === 0 || detectedNodes.indexOf(p.node) !== -1;
+        var textOk = qLow.indexOf(p.node) !== -1 || p.name.toLowerCase().indexOf(qLow) !== -1;
+        if (nodeOk || textOk) matchedParts.push({ part: p, donors: c.donors });
+      });
+    });
+
+    if (matchedParts.length > 0) {
+      var lines = new Array();
+      matchedParts.slice(0, 3).forEach(function(m) {
+        var line = '• ' + m.part.name + ' (арт. ' + m.part.sku + ') — ~' + m.part.price.toLocaleString('ru-RU') + ' ₽';
+        if (m.part.analogs) line += '\n  Аналоги: ' + m.part.analogs;
+        line += '\n  Доноры: ' + m.donors.slice(0, 2).join(', ');
+        lines.push(line);
+      });
+      reply.push('Позиции из кросс-базы' + (foundBrand ? ' для ' + foundBrand + (foundModel ? ' ' + foundModel : '') : '') + ':\n' + lines.join('\n\n'));
+    } else if (!sym) {
+      reply.push('Уточните марку/модель авто и симптом (например: «стучит подвеска на Camry», «троит Solaris», «генератор на Octavia») — я подберу артикулы и доноров.');
+    }
+
+    var suggestedReqText = '';
+    if (matchedParts.length > 0) {
+      suggestedReqText = matchedParts.slice(0, 2).map(function(m) { return m.part.name + ' (' + m.part.sku + ')'; }).join('\n');
+    } else if (sym) {
+      suggestedReqText = sym.partsPreset;
+    }
+
+    return { text: reply.join('\n\n'), brand: foundBrand, model: foundModel, reqText: suggestedReqText };
+  }
+  function openAiAssistant() {
+    closeSheet();
+    var bg = el('div', 'sheet-backdrop');
+    bg.id = 'apModalSheet';
+    bg.onclick = function(e) { if (e.target === bg) closeSheet(); };
+
+    var panel = el('div', 'sheet-panel');
+    panel.style.maxHeight = '88vh';
+    panel.appendChild(el('div', 'sheet-handle'));
+
+    var hdr = el('div');
+    hdr.style.display = 'flex';
+    hdr.style.justifyContent = 'space-between';
+    hdr.style.alignItems = 'center';
+    hdr.style.marginBottom = '10px';
+    hdr.appendChild(el('div', 'sheet-title', 'AI-Автомеханик CROSS-BAZA'));
+
+    var keyBtn = el('button', 'btn btn-secondary btn-sm', localStorage.getItem('ap_ai_key') ? 'API: Подключён' : 'API-ключ');
+    keyBtn.type = 'button';
+    keyBtn.onclick = function() {
+      var curK = localStorage.getItem('ap_ai_key') || '';
+      openInputSheet(
+        'Облачная нейросеть (по желанию)',
+        'Вставьте Groq или OpenAI API-ключ для расширенных ответов ИИ (оставьте пустым для бесплатного режима)',
+        'sk-... или gsk_...',
+        curK,
+        'password',
+        'Сохранить',
+        function(val) {
+          if (val) { localStorage.setItem('ap_ai_key', val); showToast('API-ключ сохранён'); }
+          else { localStorage.removeItem('ap_ai_key'); showToast('Включён локальный режим'); }
+          openAiAssistant();
+        }
+      );
+    };
+    hdr.appendChild(keyBtn);
+    panel.appendChild(hdr);
+
+    var feed = el('div', 'ai-chat-area');
+    aiHistory.forEach(function(m) {
+      var b = el('div', m.role === 'user' ? 'ai-msg-user' : 'ai-msg-bot', m.text);
+      if (m.reqText) {
+        var toReq = el('button', 'btn btn-success btn-sm', 'Перенести в заявку →');
+        toReq.style.marginTop = '8px';
+        toReq.style.display = 'block';
+        toReq.onclick = function() {
+          closeSheet();
+          if (m.brand && fullCarsDB[m.brand]) {
+            state.selectedBrand = m.brand;
+            state.selectedModel = m.model || fullCarsDB[m.brand][0];
+          }
+          state.tab = 'create';
+          render();
+          setTimeout(function() {
+            var ta = document.querySelector('#mainContent textarea');
+            if (ta) ta.value = m.reqText;
+          }, 50);
+        };
+        b.appendChild(toReq);
+      }
+      feed.appendChild(b);
+    });
+    panel.appendChild(feed);
+
+    var form = el('form');
+    form.style.display = 'flex';
+    form.style.gap = '8px';
+    var inp = el('input');
+    inp.placeholder = 'Опишите поломку или введите авто и деталь...';
+    inp.style.flex = '1';
+    inp.required = true;
+
+    var sendB = el('button', 'chat-send-btn');
+    sendB.type = 'submit';
+    sendB.innerHTML = SVG_ICONS.send;
+    form.appendChild(inp);
+    form.appendChild(sendB);
+
+    var qBar = el('div', 'chips-scroll');
+    qBar.style.marginBottom = '10px';
+    new Array('Стучит спереди на кочках', 'Не заводится, щёлкает стартер', 'Ошибка P0300 троит', 'Генератор на Camry 50').forEach(function(sample) {
+      var ch = el('button', 'filter-chip', sample);
+      ch.type = 'button';
+      ch.onclick = function() {
+        inp.value = sample;
+        form.dispatchEvent(new Event('submit'));
+      };
+      qBar.appendChild(ch);
+    });
+    panel.appendChild(qBar);
+
+    form.onsubmit = function(e) {
+      e.preventDefault();
+      var q = inp.value.trim();
+      if (!q) return;
+      aiHistory.push({ role: 'user', text: q });
+      inp.value = '';
+
+      var apiKey = localStorage.getItem('ap_ai_key') || '';
+      var localRes = generateLocalAiAnswer(q);
+
+      if (!apiKey) {
+        aiHistory.push({ role: 'bot', text: localRes.text, brand: localRes.brand, model: localRes.model, reqText: localRes.reqText });
+        openAiAssistant();
+        return;
+      }
+
+      aiHistory.push({ role: 'bot', text: 'Анализирую запрос...' });
+      openAiAssistant();
+
+      var isGroq = apiKey.indexOf('gsk_') === 0;
+      var endpoint = isGroq
+        ? ['https:/', 'https://groq.com', 'openai', 'v1', 'chat', 'completions'].join('/')
+        : ['https:/', 'https://openai.com', 'v1', 'chat', 'completions'].join('/');
+      var modelName = isGroq ? 'llama-3.3-70b-versatile' : 'gpt-4o-mini';
+
+      fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
+        body: JSON.stringify({
+          model: modelName,
+          messages: new Array(
+            { role: 'system', content: 'Ты опытный автомеханик и эксперт по подбору автозапчастей CROSS-BAZA. Отвечай кратко, по делу на русском языке: назови вероятную неисправность, список нужных деталей и возможные кросс-аналоги.' },
+            { role: 'user', content: q }
+          )
+        })
+      })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          aiHistory.pop();
+          var ans = (data && data.choices && data.choices[0] && data.choices[0].message)
+            ? data.choices[0].message.content
+            : localRes.text;
+          aiHistory.push({ role: 'bot', text: ans, brand: localRes.brand, model: localRes.model, reqText: localRes.reqText });
+          openAiAssistant();
+        })
+        .catch(function() {
+          aiHistory.pop();
+          aiHistory.push({ role: 'bot', text: localRes.text, brand: localRes.brand, model: localRes.model, reqText: localRes.reqText });
+          openAiAssistant();
+        });
+    };
+
+    panel.appendChild(form);
+    bg.appendChild(panel);
+    document.body.appendChild(bg);
+    feed.scrollTop = feed.scrollHeight;
+  }
+  
   initReferralTracking();
   checkGoogleRedirectCallback();
   setInterval(pullFromCloud, 15000);
