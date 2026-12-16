@@ -4215,14 +4215,15 @@
     form.appendChild(inp);
     form.appendChild(sendB);
 
-     form.onsubmit = function(e) {
+      var HF_TOKEN = 'Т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';
+
+    form.onsubmit = function(e) {
       e.preventDefault();
       var q = inp.value.trim();
       if (!q) return;
       aiHistory.push({ role: 'user', text: q });
       inp.value = '';
 
-      // Определяем, указал ли пользователь конкретное авто (чтобы кнопка «Перенести в заявку» сразу выбрала машину)
       var qLow = q.toLowerCase();
       var foundBrand = '';
       var foundModel = '';
@@ -4243,28 +4244,41 @@
       aiHistory.push({ role: 'bot', text: 'Печатает ответ...' });
       openAiAssistant();
 
-      // Формируем живой контекст диалога
-      var dialogContext = aiHistory.slice(-5, -1).map(function(m) {
-        return (m.role === 'user' ? 'Пользователь: ' : 'Ассистент: ') + m.text;
-      }).join('\n');
+      var messages = new Array({
+        role: 'system',
+        content: 'Ты дружелюбный, живой и опытный автомеханик-консультант сервиса CROSS-BAZA. Общайся естественно на русском языке. Если с тобой просто здороваются — отвечай по-человечески, коротко и дружелюбно. Если спрашивают про ремонт или конкретные запчасти (например, свечи на Opel Astra H GTC) — дай точный ответ с характеристиками, OEM-артикулами, проверенными аналогами и советом мастера.'
+      });
 
-      var sysPrompt = 'Ты дружелюбный, живой и опытный автомеханик-консультант сервиса CROSS-BAZA. Общайся естественно на русском языке. Если с тобой просто здороваются или болтают — отвечай по-человечески, коротко и дружелюбно. Если спрашивают про ремонт или конкретные запчасти (например, свечи на Opel Astra H GTC) — дай точный ответ с характеристиками, OEM-артикулами, проверенными аналогами и советом мастера.';
-      var fullPrompt = sysPrompt + '\n\nИстория диалога:\n' + dialogContext + '\n\nОтветь на последнее сообщение пользователя:';
+      aiHistory.slice(-7, -1).forEach(function(m) {
+        messages.push({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text });
+      });
 
-      var url = ['https:/', 'text.pollinations.ai', encodeURIComponent(fullPrompt)].join('/')
-        + '?model=openai&seed=' + Math.floor(Math.random() * 100000);
+      var hfUrl = ['https:/', 'router.huggingface.co', 'v1', 'chat', 'completions'].join('/');
 
-      fetch(url)
+      fetch(hfUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + HF_TOKEN
+        },
+        body: JSON.stringify({
+          model: 'Qwen/Qwen2.5-72B-Instruct',
+          messages: messages,
+          temperature: 0.6,
+          max_tokens: 600
+        })
+      })
         .then(function(r) {
           if (!r.ok) throw new Error('HTTP ' + r.status);
-          return r.text();
+          return r.json();
         })
-        .then(function(ansText) {
+        .then(function(data) {
           aiHistory.pop();
-          var cleanAns = (ansText || '').trim();
+          var cleanAns = (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content)
+            ? data.choices[0].message.content.trim()
+            : '';
           if (!cleanAns) throw new Error('Empty');
 
-          // Кнопку переноса в заявку показываем только если речь реально шла о подборе запчастей
           var isPartQuery = /(свеч|масл|фильтр|генератор|стартер|колодк|диск|стойк|рычаг|акпп|кпп|датчик|катушк|ремень|грм|радиатор|помп|термостат|бампер|фар|ошибк|p0|стуч|троит|завод)/i.test(q);
           var reqSnippet = isPartQuery ? (q + '\n' + cleanAns.split('\n').slice(0, 4).join('\n')) : '';
 
@@ -4281,7 +4295,7 @@
           aiHistory.pop();
           aiHistory.push({
             role: 'bot',
-            text: 'Сейчас нейросеть немного перегружена запросами. Попробуй отправить сообщение ещё раз через пару секунд!'
+            text: 'Сервер ИИ сейчас занят, попробуй отправить сообщение ещё раз через пару секунд.'
           });
           openAiAssistant();
         });
