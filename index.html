@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" href="./image.jpg">
   <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/jpeg" href="./logo.jpg">
+<script src="https://puter.com"></script>
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
@@ -4242,37 +4243,26 @@
       aiHistory.push({ role: 'bot', text: 'Печатает ответ...' });
       openAiAssistant();
 
-      var messages = new Array({
-        role: 'system',
-        content: 'Ты дружелюбный, живой и опытный автомеханик-консультант сервиса CROSS-BAZA. Общайся естественно на русском языке. Если с тобой просто здороваются или болтают — отвечай по-человечески, коротко и дружелюбно. Если спрашивают про ремонт или конкретные запчасти (например, свечи на Opel Astra H GTC) — дай точный ответ с характеристиками, OEM-артикулами, проверенными аналогами и советом мастера.'
-      });
+      var sysPrompt = 'Ты дружелюбный, живой и опытный автомеханик-консультант сервиса CROSS-BAZA. Общайся естественно на русском языке. Если с тобой просто здороваются или болтают — отвечай по-человечески, коротко и дружелюбно. Если спрашивают про ремонт или конкретные запчасти (например, свечи на Opel Astra H GTC) — дай точный ответ с характеристиками, OEM-артикулами, проверенными аналогами и советом мастера.';
 
+      var messages = new Array({ role: 'system', content: sysPrompt });
       aiHistory.slice(-7, -1).forEach(function(m) {
         messages.push({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text });
       });
 
-      var aiUrl = ['https:/', 'text.pollinations.ai', 'openai'].join('/');
+      if (typeof puter === 'undefined' || !puter.ai) {
+        aiHistory.pop();
+        aiHistory.push({ role: 'bot', text: 'Библиотека Puter.js не загрузилась. Проверь подключение к интернету.' });
+        openAiAssistant();
+        return;
+      }
 
-      fetch(aiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: 'openai',
-          messages: messages,
-          seed: Math.floor(Math.random() * 100000)
-        })
-      })
-        .then(function(r) {
-          return r.text().then(function(txt) {
-            if (!r.ok) throw new Error('Код ' + r.status);
-            return JSON.parse(txt);
-          });
-        })
-        .then(function(data) {
+      puter.ai.chat(messages, { model: 'gpt-4o-mini' })
+        .then(function(res) {
           aiHistory.pop();
-          var cleanAns = (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content)
-            ? data.choices[0].message.content.trim()
-            : '';
+          var cleanAns = (res && res.message && res.message.content)
+            ? res.message.content.trim()
+            : (typeof res === 'string' ? res.trim() : '');
           if (!cleanAns) throw new Error('Пустой ответ');
 
           var isPartQuery = /(свеч|масл|фильтр|генератор|стартер|колодк|диск|стойк|рычаг|акпп|кпп|датчик|катушк|ремень|грм|радиатор|помп|термостат|бампер|фар|ошибк|p0|стуч|троит|завод)/i.test(q);
@@ -4291,7 +4281,7 @@
           aiHistory.pop();
           aiHistory.push({
             role: 'bot',
-            text: 'Ошибка соединения: ' + (err && err.message ? err.message : 'попробуй ещё раз')
+            text: 'Не удалось получить ответ (' + (err && err.message ? err.message : 'отмена авторизации Puter') + ').'
           });
           openAiAssistant();
         });
