@@ -4158,25 +4158,8 @@
     hdr.style.marginBottom = '10px';
     hdr.appendChild(el('div', 'sheet-title', 'AI-Автомеханик CROSS-BAZA'));
 
-    var keyBtn = el('button', 'btn btn-secondary btn-sm', localStorage.getItem('ap_ai_key') ? 'API: Подключён' : 'API-ключ');
-    keyBtn.type = 'button';
-    keyBtn.onclick = function() {
-      var curK = localStorage.getItem('ap_ai_key') || '';
-      openInputSheet(
-        'Облачная нейросеть (по желанию)',
-        'Вставьте Groq или OpenAI API-ключ для расширенных ответов ИИ (оставьте пустым для бесплатного режима)',
-        'sk-... или gsk_...',
-        curK,
-        'password',
-        'Сохранить',
-        function(val) {
-          if (val) { localStorage.setItem('ap_ai_key', val); showToast('API-ключ сохранён'); }
-          else { localStorage.removeItem('ap_ai_key'); showToast('Включён локальный режим'); }
-          openAiAssistant();
-        }
-      );
-    };
-    hdr.appendChild(keyBtn);
+    var onlineBadge = el('span', 'status-badge status-active', 'Нейросеть онлайн');
+    hdr.appendChild(onlineBadge);
     panel.appendChild(hdr);
 
     var feed = el('div', 'ai-chat-area');
@@ -4205,23 +4188,9 @@
     });
     panel.appendChild(feed);
 
-    var form = el('form');
-    form.style.display = 'flex';
-    form.style.gap = '8px';
-    var inp = el('input');
-    inp.placeholder = 'Опишите поломку или введите авто и деталь...';
-    inp.style.flex = '1';
-    inp.required = true;
-
-    var sendB = el('button', 'chat-send-btn');
-    sendB.type = 'submit';
-    sendB.innerHTML = SVG_ICONS.send;
-    form.appendChild(inp);
-    form.appendChild(sendB);
-
     var qBar = el('div', 'chips-scroll');
     qBar.style.marginBottom = '10px';
-    new Array('Стучит спереди на кочках', 'Не заводится, щёлкает стартер', 'Ошибка P0300 троит', 'Генератор на Camry 50').forEach(function(sample) {
+    new Array('Какие свечи на Opel Astra H GTC?', 'Стучит спереди на кочках Camry 50', 'Ошибка P0300 троит двигатель', 'От чего подходит генератор на Solaris?').forEach(function(sample) {
       var ch = el('button', 'filter-chip', sample);
       ch.type = 'button';
       ch.onclick = function() {
@@ -4232,6 +4201,20 @@
     });
     panel.appendChild(qBar);
 
+    var form = el('form');
+    form.style.display = 'flex';
+    form.style.gap = '8px';
+    var inp = el('input');
+    inp.placeholder = 'Спросите про авто, артикулы, свечи, аналоги...';
+    inp.style.flex = '1';
+    inp.required = true;
+
+    var sendB = el('button', 'chat-send-btn');
+    sendB.type = 'submit';
+    sendB.innerHTML = SVG_ICONS.send;
+    form.appendChild(inp);
+    form.appendChild(sendB);
+
     form.onsubmit = function(e) {
       e.preventDefault();
       var q = inp.value.trim();
@@ -4239,42 +4222,41 @@
       aiHistory.push({ role: 'user', text: q });
       inp.value = '';
 
-      var apiKey = localStorage.getItem('ap_ai_key') || '';
       var localRes = generateLocalAiAnswer(q);
-
-      if (!apiKey) {
-        aiHistory.push({ role: 'bot', text: localRes.text, brand: localRes.brand, model: localRes.model, reqText: localRes.reqText });
-        openAiAssistant();
-        return;
-      }
-
-      aiHistory.push({ role: 'bot', text: 'Анализирую запрос...' });
+      aiHistory.push({ role: 'bot', text: 'Думаю и подбираю детали...' });
       openAiAssistant();
 
-      var isGroq = apiKey.indexOf('gsk_') === 0;
-      var endpoint = isGroq
-        ? ['https:/', 'https://groq.com', 'openai', 'v1', 'chat', 'completions'].join('/')
-        : ['https:/', 'https://openai.com', 'v1', 'chat', 'completions'].join('/');
-      var modelName = isGroq ? 'llama-3.3-70b-versatile' : 'gpt-4o-mini';
+      // Передаём последние 4 сообщения контекста в бесплатный AI-шлюз без ключа
+      var recentMsgs = new Array({
+        role: 'system',
+        content: 'Ты профессиональный автомеханик и эксперт по подбору автозапчастей площадки CROSS-BAZA. Отвечай на русском языке чётко, структурированно и без воды. Если пользователь спрашивает про конкретную деталь (например, свечи, масло, ремень ГРМ, генератор на конкретное авто) — обязательно назови точные характеристики, оригинальный OEM-артикул, 2-3 лучших проверенных аналога (NGK, Denso, Bosch, Mann, TRW, KYB и др.) и укажи, с каких донорских машин деталь взаимозаменяема.'
+      });
+      aiHistory.slice(-5, -1).forEach(function(item) {
+        recentMsgs.push({ role: item.role === 'user' ? 'user' : 'assistant', content: item.text });
+      });
 
-      fetch(endpoint, {
+      var aiEndpoint = ['https:/', 'text.pollinations.ai', 'openai'].join('/');
+
+      fetch(aiEndpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          model: modelName,
-          messages: new Array(
-            { role: 'system', content: 'Ты опытный автомеханик и эксперт по подбору автозапчастей CROSS-BAZA. Отвечай кратко, по делу на русском языке: назови вероятную неисправность, список нужных деталей и возможные кросс-аналоги.' },
-            { role: 'user', content: q }
-          )
+          model: 'openai',
+          messages: recentMsgs,
+          seed: Math.floor(Math.random() * 10000)
         })
       })
-        .then(function(r) { return r.json(); })
+        .then(function(r) {
+          if (!r.ok) throw new Error('AI gateway busy');
+          return r.json();
+        })
         .then(function(data) {
           aiHistory.pop();
-          var ans = (data && data.choices && data.choices[0] && data.choices[0].message)
-            ? data.choices[0].message.content
+          var ans = (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content)
+            ? data.choices[0].message.content.trim()
             : localRes.text;
-          aiHistory.push({ role: 'bot', text: ans, brand: localRes.brand, model: localRes.model, reqText: localRes.reqText });
+          var suggestedText = localRes.reqText || (q + '\n' + ans.split('\n').slice(0, 3).join('\n'));
+          aiHistory.push({ role: 'bot', text: ans, brand: localRes.brand, model: localRes.model, reqText: suggestedText });
           openAiAssistant();
         })
         .catch(function() {
