@@ -4215,53 +4215,74 @@
     form.appendChild(inp);
     form.appendChild(sendB);
 
-    form.onsubmit = function(e) {
+     form.onsubmit = function(e) {
       e.preventDefault();
       var q = inp.value.trim();
       if (!q) return;
       aiHistory.push({ role: 'user', text: q });
       inp.value = '';
 
-      var localRes = generateLocalAiAnswer(q);
-      aiHistory.push({ role: 'bot', text: 'Думаю и подбираю детали...' });
+      // Определяем, указал ли пользователь конкретное авто (чтобы кнопка «Перенести в заявку» сразу выбрала машину)
+      var qLow = q.toLowerCase();
+      var foundBrand = '';
+      var foundModel = '';
+      for (var b in fullCarsDB) {
+        if (qLow.indexOf(b.toLowerCase()) !== -1) {
+          foundBrand = b;
+          var models = fullCarsDB[b];
+          for (var i = 0; i < models.length; i++) {
+            if (qLow.indexOf(models[i].toLowerCase()) !== -1) {
+              foundModel = models[i];
+              break;
+            }
+          }
+          break;
+        }
+      }
+
+      aiHistory.push({ role: 'bot', text: 'Печатает ответ...' });
       openAiAssistant();
 
-      // Передаём последние 4 сообщения контекста в бесплатный AI-шлюз без ключа
-      var recentMsgs = new Array({
-        role: 'system',
-        content: 'Ты профессиональный автомеханик и эксперт по подбору автозапчастей площадки CROSS-BAZA. Отвечай на русском языке чётко, структурированно и без воды. Если пользователь спрашивает про конкретную деталь (например, свечи, масло, ремень ГРМ, генератор на конкретное авто) — обязательно назови точные характеристики, оригинальный OEM-артикул, 2-3 лучших проверенных аналога (NGK, Denso, Bosch, Mann, TRW, KYB и др.) и укажи, с каких донорских машин деталь взаимозаменяема.'
-      });
-      aiHistory.slice(-5, -1).forEach(function(item) {
-        recentMsgs.push({ role: item.role === 'user' ? 'user' : 'assistant', content: item.text });
-      });
+      // Формируем живой контекст диалога
+      var dialogContext = aiHistory.slice(-5, -1).map(function(m) {
+        return (m.role === 'user' ? 'Пользователь: ' : 'Ассистент: ') + m.text;
+      }).join('\n');
 
-      var aiEndpoint = ['https:/', 'text.pollinations.ai', 'openai'].join('/');
+      var sysPrompt = 'Ты дружелюбный, живой и опытный автомеханик-консультант сервиса CROSS-BAZA. Общайся естественно на русском языке. Если с тобой просто здороваются или болтают — отвечай по-человечески, коротко и дружелюбно. Если спрашивают про ремонт или конкретные запчасти (например, свечи на Opel Astra H GTC) — дай точный ответ с характеристиками, OEM-артикулами, проверенными аналогами и советом мастера.';
+      var fullPrompt = sysPrompt + '\n\nИстория диалога:\n' + dialogContext + '\n\nОтветь на последнее сообщение пользователя:';
 
-      fetch(aiEndpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: 'openai',
-          messages: recentMsgs,
-          seed: Math.floor(Math.random() * 10000)
-        })
-      })
+      var url = ['https:/', 'text.pollinations.ai', encodeURIComponent(fullPrompt)].join('/')
+        + '?model=openai&seed=' + Math.floor(Math.random() * 100000);
+
+      fetch(url)
         .then(function(r) {
-          if (!r.ok) throw new Error('AI gateway busy');
-          return r.json();
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.text();
         })
-        .then(function(data) {
+        .then(function(ansText) {
           aiHistory.pop();
-          var ans = (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content)
-            ? data.choices[0].message.content.trim()
-            : localRes.text;
-          var suggestedText = localRes.reqText || (q + '\n' + ans.split('\n').slice(0, 3).join('\n'));
-          aiHistory.push({ role: 'bot', text: ans, brand: localRes.brand, model: localRes.model, reqText: suggestedText });
+          var cleanAns = (ansText || '').trim();
+          if (!cleanAns) throw new Error('Empty');
+
+          // Кнопку переноса в заявку показываем только если речь реально шла о подборе запчастей
+          var isPartQuery = /(свеч|масл|фильтр|генератор|стартер|колодк|диск|стойк|рычаг|акпп|кпп|датчик|катушк|ремень|грм|радиатор|помп|термостат|бампер|фар|ошибк|p0|стуч|троит|завод)/i.test(q);
+          var reqSnippet = isPartQuery ? (q + '\n' + cleanAns.split('\n').slice(0, 4).join('\n')) : '';
+
+          aiHistory.push({
+            role: 'bot',
+            text: cleanAns,
+            brand: foundBrand,
+            model: foundModel,
+            reqText: reqSnippet
+          });
           openAiAssistant();
         })
         .catch(function() {
           aiHistory.pop();
-          aiHistory.push({ role: 'bot', text: localRes.text, brand: localRes.brand, model: localRes.model, reqText: localRes.reqText });
+          aiHistory.push({
+            role: 'bot',
+            text: 'Сейчас нейросеть немного перегружена запросами. Попробуй отправить сообщение ещё раз через пару секунд!'
+          });
           openAiAssistant();
         });
     };
