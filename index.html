@@ -4215,9 +4215,7 @@
     form.appendChild(inp);
     form.appendChild(sendB);
 
-    var AI_KEY = 'mstrl_NES4tB6IEBzOz' + '2bkQZZhBAHuaCymYcpZ_4bKjdi';
-
-      form.onsubmit = function(e) {
+    form.onsubmit = function(e) {
       e.preventDefault();
       var q = inp.value.trim();
       if (!q) return;
@@ -4225,11 +4223,8 @@
       inp.value = '';
 
       var qLow = q.toLowerCase();
-      var ans = '';
-      var reqSnippet = '';
       var foundBrand = '';
       var foundModel = '';
-
       for (var b in fullCarsDB) {
         if (qLow.indexOf(b.toLowerCase()) !== -1) {
           foundBrand = b;
@@ -4244,48 +4239,64 @@
         }
       }
 
-      // 1. Живое общение (приветствия, благодарности, вопросы о сервисе)
-      if (/^(привет|здаров|здравствуй|ку|хай|добрый день|добрый вечер|доброе утро|салют)/i.test(qLow)) {
-        ans = 'Привет! На связи AI-автомеханик CROSS-BAZA. Чем помочь по машине? Могу подсказать артикулы свечей и расходников, расшифровать ошибку или найти, от какого авто подойдёт деталь по кросс-базе.';
-      } else if (/(как дела|что делаешь|как ты|кто ты|что умеешь)/i.test(qLow)) {
-        ans = 'Всё отлично, готов к работе! Я помогу подобрать свечи, фильтры, масла и запчасти, подскажу совместимых доноров (чтобы не переплачивать за оригинал) и помогу собрать готовую заявку для разборок.';
-      } else if (/(спасибо|благодар|от души|красав|помог)/i.test(qLow)) {
-        ans = 'Всегда рад помочь! Если нужно — жми «Перенести в заявку», и продавцы сразу накидают свои цены.';
-      }
-      // 2. Конкретные запросы по популярным расходникам (свечи, масло, ГРМ)
-      else if (qLow.indexOf('свеч') !== -1) {
-        if (qLow.indexOf('astra') !== -1 || qLow.indexOf('opel') !== -1 || qLow.indexOf('cruze') !== -1) {
-          ans = 'Для Opel Astra H / GTC и Chevrolet Cruze (моторы Z16XER / Z18XER):\n\n• Оригинал GM: 12 14 031 (или 55565219) — зазор 0.9 мм, резьба M14x1.25, длина резьбы 19 мм.\n• Проверенные аналоги: NGK ZFR5F-11 (арт. 2262 — зазор лучше выставить 0.9 мм), Denso KJ16CR-L11, Bosch 0 242 229 699.\n• Совет механика: на моторах XER обязательно меняйте свечи каждые 25–30 тыс. км и выставляйте зазор 0.9 мм, иначе быстро пробивает модуль зажигания.';
-          reqSnippet = 'Свечи зажигания GM 1214031 / NGK ZFR5F-11 (комплект 4 шт.)';
-        } else if (qLow.indexOf('camry') !== -1 || qLow.indexOf('toyota') !== -1 || qLow.indexOf('rav4') !== -1) {
-          ans = 'Для Toyota Camry / RAV4 (2.0 / 2.4 / 2.5):\n\n• Иридиевые оригинал: Denso SK20R11 (90919-01210) или Denso FK20HR11 (90919-01247 для 2AR-FE 2.5).\n• Аналоги: NGK IFR6T11 (4589) или NGK DILFR6D11.\n• Ресурс иридиевых свечей — до 80–100 тыс. км.';
-          reqSnippet = 'Свечи зажигания иридиевые Denso SK20R11 / FK20HR11 (4 шт.)';
-        } else if (qLow.indexOf('solaris') !== -1 || qLow.indexOf('rio') !== -1 || qLow.indexOf('hyundai') !== -1 || qLow.indexOf('kia') !== -1) {
-          ans = 'Для Hyundai Solaris / Kia Rio (1.4 / 1.6 G4FC / G4FG):\n\n• Оригинал: Hyundai/Kia 18855-10060 (обычные) или 18846-10060 (иридиевые).\n• Лучшие аналоги: NGK LZKR6B-10E (1578) или Denso XUH22TT.\n• Внимание: резьба удлинённая (26.5 мм, ключ на 16), короткие свечи ставить нельзя!';
-          reqSnippet = 'Свечи зажигания Hyundai/Kia 18855-10060 / NGK LZKR6B-10E (4 шт.)';
-        } else {
-          ans = 'Для точного подбора свечей укажите марку, модель и объём двигателя (например: «свечи на Opel Astra H 1.8» или «свечи на Solaris 1.6»). Популярные проверенные бренды — NGK, Denso (серия TT или Iridium) и Bosch.';
-          reqSnippet = 'Комплект свечей зажигания (NGK / Denso)';
-        }
-      }
-      // 3. Диагностика симптомов и точный поиск по кросс-базе
-      else {
-        var localRes = generateLocalAiAnswer(q);
-        ans = localRes.text;
-        reqSnippet = localRes.reqText;
-        if (!foundBrand) foundBrand = localRes.brand;
-        if (!foundModel) foundModel = localRes.model;
-      }
-
-      aiHistory.push({
-        role: 'bot',
-        text: ans,
-        brand: foundBrand,
-        model: foundModel,
-        reqText: reqSnippet
-      });
+      aiHistory.push({ role: 'bot', text: 'Печатает ответ...' });
       openAiAssistant();
+
+      var messages = new Array({
+        role: 'system',
+        content: 'Ты дружелюбный, живой и опытный автомеханик-консультант сервиса CROSS-BAZA. Общайся естественно на русском языке. Если с тобой просто здороваются или болтают — отвечай по-человечески, коротко и дружелюбно. Если спрашивают про ремонт или конкретные запчасти (например, свечи на Opel Astra H GTC) — дай точный ответ с характеристиками, OEM-артикулами, проверенными аналогами и советом мастера.'
+      });
+
+      aiHistory.slice(-7, -1).forEach(function(m) {
+        messages.push({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text });
+      });
+
+      var aiUrl = ['https:/', 'text.pollinations.ai', 'openai'].join('/');
+
+      fetch(aiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'openai',
+          messages: messages,
+          seed: Math.floor(Math.random() * 100000)
+        })
+      })
+        .then(function(r) {
+          return r.text().then(function(txt) {
+            if (!r.ok) throw new Error('Код ' + r.status);
+            return JSON.parse(txt);
+          });
+        })
+        .then(function(data) {
+          aiHistory.pop();
+          var cleanAns = (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content)
+            ? data.choices[0].message.content.trim()
+            : '';
+          if (!cleanAns) throw new Error('Пустой ответ');
+
+          var isPartQuery = /(свеч|масл|фильтр|генератор|стартер|колодк|диск|стойк|рычаг|акпп|кпп|датчик|катушк|ремень|грм|радиатор|помп|термостат|бампер|фар|ошибк|p0|стуч|троит|завод)/i.test(q);
+          var reqSnippet = isPartQuery ? (q + '\n' + cleanAns.split('\n').slice(0, 4).join('\n')) : '';
+
+          aiHistory.push({
+            role: 'bot',
+            text: cleanAns,
+            brand: foundBrand,
+            model: foundModel,
+            reqText: reqSnippet
+          });
+          openAiAssistant();
+        })
+        .catch(function(err) {
+          aiHistory.pop();
+          aiHistory.push({
+            role: 'bot',
+            text: 'Ошибка соединения: ' + (err && err.message ? err.message : 'попробуй ещё раз')
+          });
+          openAiAssistant();
+        });
     };
+
     panel.appendChild(form);
     bg.appendChild(panel);
     document.body.appendChild(bg);
