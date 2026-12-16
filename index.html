@@ -4292,12 +4292,16 @@
           });
           openAiAssistant();
         })
-        .catch(function(err) {
+              .catch(function(err) {
           aiHistory.pop();
           aiHistory.push({
             role: 'bot',
             text: 'Техническая ошибка: ' + (err && err.message ? err.message : 'Сервер заблокирован или недоступен')
           });
+          openAiAssistant();
+        });
+    };
+
     panel.appendChild(form);
     bg.appendChild(panel);
     document.body.appendChild(bg);
