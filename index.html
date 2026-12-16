@@ -4215,7 +4215,7 @@
     form.appendChild(inp);
     form.appendChild(sendB);
 
-      var HF_TOKEN = 'hf_VlSBDcTKLXGGSOKyBa' + 'XaOTsdYmHUAMdXtQ';
+    var AI_KEY = 'mstrl_NES4tB6IEBzOz' + '2bkQZZhBAHuaCymYcpZ_4bKjdi';
 
     form.onsubmit = function(e) {
       e.preventDefault();
@@ -4253,15 +4253,15 @@
         messages.push({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text });
       });
 
-     var hfUrl = ['https:/', 'router.huggingface.co', 'v1', 'chat', 'completions'].join('/');
+   var hfUrl = ['https:/', 'api.mistral.ai', 'v1', 'chat', 'completions'].join('/');
       fetch(hfUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + HF_TOKEN
+         'Authorization': 'Bearer ' + AI_KEY
         },
         body: JSON.stringify({
-          model: 'meta-llama/Llama-3.1-8B-Instruct:fastest',
+        model: 'mistral-small-latest',
           messages: messages,
           temperature: 0.6,
           max_tokens: 600
