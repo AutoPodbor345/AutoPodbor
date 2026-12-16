@@ -12,7 +12,6 @@
 <link rel="apple-touch-icon" href="./image.jpg">
   <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/jpeg" href="./logo.jpg">
-<script src="https://puter.com"></script>
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
@@ -4018,13 +4017,51 @@
     text: 'Здравствуйте! Я AI-автомеханик CROSS-BAZA.\nОпишите симптом поломки (например: «стучит спереди на кочках», «троит мотор», «ошибка P0300») или укажите авто и деталь — я подберу узел, артикулы, аналоги и доноров.'
   });
 
+  var CAR_KNOWLEDGE_BASE = {
+    japan_korea: {
+      brands: new Array('toyota', 'lexus', 'nissan', 'infiniti', 'honda', 'acura', 'mazda', 'mitsubishi', 'subaru', 'suzuki', 'hyundai', 'kia', 'genesis', 'ssangyong', 'daihatsu'),
+      oil: 'Вязкость: 0W-20 (для свежих моторов с прямым впрыском и VVTi/GDI) или 5W-30 (универсальный стандарт для пробегов 100+ тыс. км).\nДопуски: API SP / SN Plus, ILSAC GF-6A / GF-5.\nОбъём при замене: обычно 3.8–4.5 л (для V6 — 5.5–6.5 л).\nПроверенные масла: ZIC X9 FE 5W-30, Kixx G1 SP 5W-30, Idemitsu Zepro, Lukoil Genesis Armortech JP 5W-30.',
+      atf: 'Для классических АКПП Aisin / Hyundai-Kia: Toyota WS / Type T-IV, Hyundai/Kia ATF SP-IV, ZIC ATF Multi LF.\nДля вариаторов Jatco / Aisin: Nissan NS-2 / NS-3, Toyota CVT FE / TC, Idemitsu CVTF. Менять каждые 40–50 тыс. км.',
+      spark: 'Свечи зажигания: иридиевые с удлинённой юбкой (резьба 26.5 мм, ключ на 14 или 16).\nБренды: Denso Iridium TT / Tough (SK20R11, FK20HR11, XUH22TT) или NGK Laser Iridium (LZKR6B-10E, DILFR6D11).',
+      battery: 'Аккумулятор: азиатский корпус (клеммы выступают над крышкой, тип Asia), обратная полярность (плюс справа), ёмкость 60–65 Ач (ток от 540 А).'
+    },
+    euro_vag_bmw: {
+      brands: new Array('volkswagen', 'audi', 'skoda', 'seat', 'porsche', 'bmw', 'mini', 'mercedes', 'mercedes-benz', 'volvo', 'land rover', 'opel', 'peugeot', 'citroen', 'renault', 'ford'),
+      oil: 'Вязкость: 5W-30 или 5W-40 (для турбомоторов TSI / TFSI / THP / EcoBoost).\nОбязательные допуски: VW 502.00/505.00 (для 5W-40) или VW 504.00/507.00 (для 5W-30), BMW LL-01 / LL-04, MB 229.5, ACEA A3/B4 или C3.\nОбъём при замене: 4.0–5.5 л.\nПроверенные масла: Lukoil Genesis Armortech 5W-40 / GC 5W-30, ZIC TOP 5W-30, Liqui Moly Molygen, Shell Helix Ultra.',
+      atf: 'Для роботов DSG (DQ200 / DQ250 / DQ500): VAG G 052 182 / G 052 529, аналог Febi / Fuchs Titan FFL-2.\nДля автоматов ZF (6HP / 8HP): ZF LifeguardFluid 6 / 8 или Ravenol 8HP. Для Aisin 6-ст: Toyota WS / Mobil ATF 3309.',
+      spark: 'Свечи зажигания: платиновые или иридиевые под повышенное давление наддува.\nБренды: NGK Laser Platinum (PFR7S8EG, PZFR6R), Bosch Double Platinum (0 242 236 564), Denso IK20TT.',
+      battery: 'Аккумулятор: европейский низкий корпус (клеммы утоплены вровень с крышкой), обратная полярность, ёмкость 60–75 Ач (для Start-Stop строго AGM или EFB).'
+    },
+    china_new: {
+      brands: new Array('geely', 'chery', 'haval', 'exeed', 'omoda', 'jaecoo', 'changan', 'tank', 'lixiang', 'zeekr', 'voyah', 'byd', 'gac', 'faw', 'jac', 'dongfeng', 'great wall', 'baic', 'jetour', 'belgee'),
+      oil: 'Вязкость: 0W-20 (для турбомоторов 1.5T / 2.0T с прямым впрыском — Geely Coolray/Monjaro, Chery Tiggo 7/8 Pro, Haval Jolion/F7) или 5W-30.\nДопуски: API SP, ILSAC GF-6A, ACEA C5 / C2 (обязательно с защитой от LSPI!).\nПроверенные масла: Lopal 1 Advanced 0W-20, Lukoil Genesis Armortech JP / GC, ZIC TOP 0W-20, Teboil Diamond.',
+      atf: 'Для 7-ступенчатых роботов 7DCT (Chery / Haval / Geely / Changan): Shell Spirax S5 DCT10 / DCT11, Castrol Transmax Dual, Lukoil DCTF.\nДля вариаторов CVT18/CVT25: WCF-1 / Castrol Transmax CVT.',
+      spark: 'Свечи зажигания: иридиевые тонкоэлектродные (Torch LD7RII / K6RIU, NGK ILKAR7J7G, Denso IXEH22TT). Менять каждые 30–40 тыс. км.',
+      battery: 'Аккумулятор: европейский корпус с утопленными клеммами, обратная полярность, 60–70 Ач (для гибридов LiXiang/Voyah — буферный AGM 12V 60Ah).'
+    },
+    rus_auto: {
+      brands: new Array('lada', 'ваз', 'лада', 'уаз', 'газ', 'газель', 'москвич', 'datsun'),
+      oil: 'Вязкость: 5W-40 (оптимально для моторов ВАЗ 8кл/16кл, ЗМЗ-405/409 и EvoTech) или 5W-30 зимой.\nДопуски: API SN / SP, ACEA A3/B4.\nОбъём при замене: ВАЗ — 3.2–4.2 л, УАЗ/ГАЗ (ЗМЗ) — 5.5–6.0 л.\nПроверенные масла: Lukoil Genesis Armortech 5W-40, Роснефть Magnum Ultratec 5W-40, Gazpromneft Premium N 5W-40, ZIC X9 5W-40.',
+      atf: 'Для МКПП ВАЗ/ГАЗ: трансмиссионное масло 75W-85 или 75W-90 строго класса GL-4.\nДля вариатора Jatco на Vesta/XRAY: Nissan NS-3 / ZIC CVT Multi.',
+      spark: 'Свечи зажигания: для 8-кл моторов ВАЗ и ЗМЗ — ключ на 21, резьба 19 мм (А17ДВРМ, NGK BPR6ES, Denso W20EPR-U). Для 16-кл моторов ВАЗ — ключ на 16 (АУ17ДВРМ, NGK BCPR6E-11, Denso K20PR-U11).',
+      battery: 'Аккумулятор: европейский корпус, прямая полярность (плюс слева — классика/Нива/УАЗ) или обратная полярность (плюс справа — Vesta/XRAY/Largus), 60–65 Ач.'
+    }
+  };
   function diagnoseBySymptoms(qLow) {
     var obdMap = {
-      'p0300': 'Ошибка P0300 (множественные пропуски зажигания): чаще всего виноваты свечи зажигания, катушка зажигания, форсунки или подсос воздуха.',
-      'p0301': 'Ошибка P0301–P0304 (пропуск воспламенения в цилиндре): проверьте катушку зажигания и свечу в соответствующем цилиндре.',
-      'p0420': 'Ошибка P0420 (низкая эффективность катализатора): требуется замена катализатора или нижнего датчика кислорода (лямбда-зонда).',
-      'p0171': 'Ошибка P0171 (бедная топливная смесь): проверьте ДМРВ, топливный насос/фильтр или гофру впуска на трещины.',
-      'p0335': 'Ошибка P0335 (датчик положения коленвала — ДПКВ): частая причина того, что двигатель крутит, но не схватывает.'
+      'p0300': 'Ошибка P0300 (множественные пропуски зажигания): виноваты свечи, катушки/модуль зажигания, форсунки или подсос воздуха во впуске. Ехать долго нельзя — несгоревший бензин убьёт катализатор.',
+      'p0301': 'Ошибка P0301 (пропуск зажигания в 1-м цилиндре): поменяйте местами катушку 1-го и 2-го цилиндра — если ошибка перейдёт на P0302, меняйте катушку.',
+      'p0302': 'Ошибка P0302 (пропуск зажигания во 2-м цилиндре): проверьте катушку зажигания, свечу и компрессию во 2-м цилиндре.',
+      'p0303': 'Ошибка P0303 (пропуск зажигания в 3-м цилиндре): проверьте катушку зажигания и свечу 3-го цилиндра.',
+      'p0304': 'Ошибка P0304 (пропуск зажигания в 4-м цилиндре): проверьте катушку зажигания и свечу 4-го цилиндра.',
+      'p0420': 'Ошибка P0420 (низкая эффективность катализатора): катализатор выработал ресурс или разрушается, либо врёт нижний датчик кислорода (вторая лямбда).',
+      'p0171': 'Ошибка P0171 (бедная смесь — много воздуха, мало топлива): проверьте гофру впуска на трещины, ДМРВ, давление топливного насоса или подсос через прокладки впуска.',
+      'p0172': 'Ошибка P0172 (богатая смесь): проверьте воздушный фильтр, верхний лямбда-зонд, датчик температуры ДТОЖ или текущие форсунки.',
+      'p0335': 'Ошибка P0335 (датчик положения коленвала — ДПКВ): главная причина того, что стартер крутит бодро, но мотор не заводится вообще.',
+      'p0340': 'Ошибка P0340 (датчик положения распредвала — ДПРВ): двигатель плохо заводится, тупит при разгоне; проверьте датчик или растяжение цепи ГРМ.',
+      'p0401': 'Ошибка P0401 (недостаточная рециркуляция EGR): забился сажей клапан EGR или его каналы — нужна чистка или замена клапана.',
+      'p0505': 'Ошибка P0505 (неисправность регулятора холостого хода): плавают обороты на холостом ходу, чистка дроссельной заслонки и РХХ.',
+      'p0700': 'Ошибка P0700 (общая ошибка блока управления АКПП): коробка ушла в аварийный режим (3-я передача), нужно считать код внутри блока КПП.'
     };
     for (var code in obdMap) {
       if (qLow.indexOf(code) !== -1) {
@@ -4032,57 +4069,27 @@
       }
     }
 
-    if (qLow.indexOf('стуч') !== -1 || qLow.indexOf('грем') !== -1 || qLow.indexOf('кочк') !== -1 || qLow.indexOf('скрип') !== -1) {
-      return {
-        node: 'подвеска',
-        advice: 'Стук или скрип на неровностях: проверьте стойки и втулки стабилизатора, шаровые опоры, рулевые наконечники и амортизаторы.',
-        partsPreset: 'Стойки стабилизатора, втулки стабилизатора, шаровая опора передняя'
-      };
-    }
-    if (qLow.indexOf('щелк') !== -1 || qLow.indexOf('не крут') !== -1 || qLow.indexOf('не завод') !== -1) {
-      return {
-        node: 'стартер',
-        advice: 'Щелчки без прокрутки коленвала: изношено втягивающее реле или щёточный узел стартера (либо сел АКБ).',
-        partsPreset: 'Стартер в сборе / втягивающее реле стартера'
-      };
-    }
-    if (qLow.indexOf('заряд') !== -1 || qLow.indexOf('аккум') !== -1 || qLow.indexOf('свист') !== -1) {
-      return {
-        node: 'генератор',
-        advice: 'Нет зарядки или свист под капотом: проверьте щётки/регулятор генератора, диодный мост или обгонную муфту шкива.',
-        partsPreset: 'Генератор в сборе / ремень генератора и ролик'
-      };
-    }
-    if (qLow.indexOf('бьет') !== -1 || qLow.indexOf('бьёт') !== -1 || qLow.indexOf('тормоз') !== -1 || qLow.indexOf('пищ') !== -1) {
-      return {
-        node: 'тормоза',
-        advice: 'Биение руля при торможении — деформация тормозных дисков; писк — износ колодок или закисание направляющих суппорта.',
-        partsPreset: 'Тормозные диски передние (пара) + комплект тормозных колодок'
-      };
-    }
-    if (qLow.indexOf('троит') !== -1 || qLow.indexOf('дерга') !== -1 || qLow.indexOf('дёрга') !== -1 || qLow.indexOf('глохн') !== -1) {
-      return {
-        node: 'электрика',
-        advice: 'Троение и рывки: проверьте катушки зажигания, свечи, дроссельную заслонку или топливный фильтр.',
-        partsPreset: 'Катушка зажигания, комплект свечей, фильтр топливный'
-      };
-    }
-    if (qLow.indexOf('греет') !== -1 || qLow.indexOf('кипит') !== -1 || qLow.indexOf('антифриз') !== -1 || qLow.indexOf('печк') !== -1) {
-      return {
-        node: 'двигатель',
-        advice: 'Перегрев мотора: проверьте термостат, радиатор охлаждения, водяную помпу или крышку радиатора.',
-        partsPreset: 'Радиатор охлаждения основной, термостат, водяной насос (помпа)'
-      };
-    }
-    if (qLow.indexOf('пина') !== -1 || qLow.indexOf('пробукс') !== -1 || qLow.indexOf('передач') !== -1 || qLow.indexOf('вариатор') !== -1) {
-      return {
-        node: 'коробка',
-        advice: 'Рывки и пинки КПП: требуется замена масла и фильтра АКПП/вариатора либо диагностика гидроблока.',
-        partsPreset: 'Фильтр АКПП/вариатора с прокладкой поддона (либо контрактная КПП)'
-      };
+    var symptomRules = new Array(
+      { keys: new Array('стуч', 'грем', 'кочк', 'бряк', 'подвеск'), node: 'подвеска', advice: 'Стук на кочках и неровностях: в 80% случаев виноваты стойки стабилизатора («косточки») или втулки стабилизатора. Если глухой удар на ямах — проверьте шаровые опоры, сайлентблоки рычагов и опорные подшипники стоек.', partsPreset: 'Стойки стабилизатора, втулки стабилизатора, шаровая опора передняя' },
+      { keys: new Array('гул', 'гудит', 'воет', 'ступ'), node: 'подвеска', advice: 'Нарастающий гул с ростом скорости (который меняется при повороте руля влево/вправо) — это изношенный ступичный подшипник или ступица в сборе.', partsPreset: 'Ступица передняя / задняя с подшипником в сборе' },
+      { keys: new Array('щелк', 'не крут', 'не завод', 'стартер'), node: 'стартер', advice: 'При повороте ключа слышны щелчки, но мотор не крутит: либо разряжен аккумулятор, либо изношено втягивающее реле / щёточный узел стартера.', partsPreset: 'Стартер в сборе / втягивающее реле стартера' },
+      { keys: new Array('заряд', 'свист', 'генератор'), node: 'генератор', advice: 'Горит значок АКБ или свистит ремень под капотом: изношены щётки/регулятор напряжения генератора, диодный мост, обгонная муфта шкива или ослаб натяжитель ремня.', partsPreset: 'Генератор в сборе / ремень приводной с роликом натяжителя' },
+      { keys: new Array('бьет', 'бьёт', 'тормоз', 'пищ', 'скрип'), node: 'тормоза', advice: 'Вибрация руля при торможении — повело тормозные диски от перегрева. Писк или скрежет — изношены тормозные колодки или закисли направляющие суппорта.', partsPreset: 'Тормозные диски передние (пара) + комплект тормозных колодок' },
+      { keys: new Array('троит', 'дерга', 'дёрга', 'глохн', 'обороты'), node: 'электрика', advice: 'Троение, вибрация мотора и рывки при разгоне: проверьте свечи, катушки/модуль зажигания, топливный насос/фильтр или промойте дроссельную заслонку.', partsPreset: 'Комплект свечей зажигания, катушка зажигания, фильтр топливный' },
+      { keys: new Array('греет', 'кипит', 'антифриз', 'печк', 'радиатор', 'термостат'), node: 'двигатель', advice: 'Перегрев двигателя или холодный воздух из печки: заклинил термостат, течёт радиатор, вышла из строя водяная помпа или завоздушена система охлаждения.', partsPreset: 'Радиатор охлаждения, термостат, водяной насос (помпа)' },
+      { keys: new Array('пина', 'пробукс', 'передач', 'вариатор', 'акпп', 'сцеплен'), node: 'коробка', advice: 'Пинки и затягивание передач в АКПП/вариаторе: проверьте уровень и состояние масла, замените фильтры и прокладку поддона (для механики/робота — износ комплекта сцепления).', partsPreset: 'Фильтр АКПП/вариатора с прокладкой (или комплект сцепления)' },
+      { keys: new Array('грм', 'цепь', 'ремень'), node: 'двигатель', advice: 'Замена комплекта ГРМ: при замене ремня или цепи обязательно меняют натяжитель, обводные ролики и водяную помпу (если она приводится ремнём ГРМ).', partsPreset: 'Комплект ГРМ (ремень/цепь + ролики + натяжитель) + помпа' }
+    );
+
+    for (var i = 0; i < symptomRules.length; i++) {
+      var r = symptomRules[i];
+      if (r.keys.some(function(k) { return qLow.indexOf(k) !== -1; })) {
+        return { node: r.node, advice: r.advice, partsPreset: r.partsPreset };
+      }
     }
     return null;
   }
+
 
   function generateLocalAiAnswer(query) {
     var qLow = query.toLowerCase();
@@ -4090,6 +4097,7 @@
     var detectedNodes = extractParsedNodes(qLow);
     if (sym && detectedNodes.indexOf(sym.node) === -1) detectedNodes.push(sym.node);
 
+    // 1. Определяем марку и модель авто из запроса
     var foundBrand = '';
     var foundModel = '';
     for (var b in fullCarsDB) {
@@ -4106,9 +4114,62 @@
       }
     }
 
-    var reply = new Array();
-    if (sym) reply.push('Диагностика по симптому:\n' + sym.advice);
+    // Определяем регион/группу авто для точных допусков масел, свечей и АКБ
+    var kbGroup = null;
+    var bCheck = foundBrand.toLowerCase() || qLow;
+    for (var gKey in CAR_KNOWLEDGE_BASE) {
+      if (CAR_KNOWLEDGE_BASE[gKey].brands.some(function(br) { return bCheck.indexOf(br) !== -1; })) {
+        kbGroup = CAR_KNOWLEDGE_BASE[gKey];
+        break;
+      }
+    }
 
+    var reply = new Array();
+    var suggestedReqText = '';
+    var carTitle = foundBrand ? (foundBrand + (foundModel ? ' ' + foundModel : '')) : 'вашего авто';
+
+    // 2. Вопросы про масло в АКПП / вариатор / робот / МКПП
+    if (/(масл|жидкост|atf|cvt|dsg)/i.test(qLow) && /(акпп|вариатор|коробк|кпп|робот|dsg|мкпп|трансмисс)/i.test(qLow)) {
+      var atfText = kbGroup ? kbGroup.atf : 'Для классических АКПП чаще всего идут жидкости класса Toyota WS / ATF SP-IV / Dexron VI, для вариаторов — Nissan NS-2/NS-3 или Toyota CVT FE, для роботов DSG/DCT — специализированные масла с двойным сцеплением. Укажите марку авто для точного допуска.';
+      reply.push('Подбор трансмиссионного масла для ' + carTitle + ':\n' + atfText);
+      suggestedReqText = 'Масло трансмиссионное + фильтр КПП с прокладкой поддона' + (foundBrand ? ' (' + carTitle + ')' : '');
+      return { text: reply.join('\n\n'), brand: foundBrand, model: foundModel, reqText: suggestedReqText };
+    }
+
+    // 3. Вопросы про моторное масло
+    if (/(масл|вязкост|допуск|0w|5w|10w|синтетик)/i.test(qLow)) {
+      var oilText = kbGroup ? kbGroup.oil : 'Для современных японских, корейских и китайских моторов оптимально 0W-20 или 5W-30 (API SP, ILSAC GF-6A). Для европейских турбомоторов (VAG, BMW, Mercedes) — 5W-30 или 5W-40 с допусками VW 502/504, LL-01, MB 229.5. Для ВАЗ/УАЗ/ГАЗ — 5W-40 (API SN/SP, ACEA A3/B4). Напишите марку машины, и я дам точный подбор.';
+      reply.push('Рекомендации по моторному маслу для ' + carTitle + ':\n' + oilText);
+      suggestedReqText = 'Комплект для замены масла: масло моторное + фильтр масляный' + (foundBrand ? ' (' + carTitle + ')' : '');
+      return { text: reply.join('\n\n'), brand: foundBrand, model: foundModel, reqText: suggestedReqText };
+    }
+
+    // 4. Вопросы про свечи зажигания
+    if (qLow.indexOf('свеч') !== -1) {
+      if (qLow.indexOf('astra') !== -1 || qLow.indexOf('opel') !== -1 || qLow.indexOf('cruze') !== -1) {
+        reply.push('Свечи зажигания для Opel Astra H / GTC и Chevrolet Cruze (моторы Z16XER / Z18XER):\n• Оригинал GM: 12 14 031 (или 55565219) — зазор 0.9 мм, резьба M14x1.25.\n• Аналоги: NGK ZFR5F-11 (2262 — зазор выставить 0.9 мм), Denso KJ16CR-L11, Bosch 0 242 229 699.');
+      } else {
+        var sparkText = kbGroup ? kbGroup.spark : 'Для большинства современных иномарок подходят иридиевые свечи Denso (серия Iridium TT / Tough) или NGK (Laser Iridium). Укажите марку авто, чтобы я уточнил длину резьбы и размер ключа.';
+        reply.push('Подбор свечей зажигания для ' + carTitle + ':\n' + sparkText);
+      }
+      suggestedReqText = 'Комплект свечей зажигания (4 шт.)' + (foundBrand ? ' для ' + carTitle : '');
+      return { text: reply.join('\n\n'), brand: foundBrand, model: foundModel, reqText: suggestedReqText };
+    }
+
+    // 5. Вопросы про аккумулятор (АКБ)
+    if (/(аккумулятор|акб|батаре)/i.test(qLow) && qLow.indexOf('заряд') === -1) {
+      var batText = kbGroup ? kbGroup.battery : 'Для японских/корейских авто нужен азиатский корпус (Asia, клеммы выступают сверху) с обратной полярностью, 60–65 Ач. Для европейских, китайских и российских авто — европейский низкий корпус, 60–75 Ач (с системой Start-Stop строго AGM или EFB).';
+      reply.push('Подбор аккумулятора (АКБ) для ' + carTitle + ':\n' + batText);
+      suggestedReqText = 'Аккумулятор автомобильный 12V' + (foundBrand ? ' для ' + carTitle : '');
+      return { text: reply.join('\n\n'), brand: foundBrand, model: foundModel, reqText: suggestedReqText };
+    }
+
+    // 6. Диагностика по симптому / коду ошибки OBD-II
+    if (sym) {
+      reply.push('Диагностика по симптому:\n' + sym.advice);
+    }
+
+    // 7. Поиск совместимых деталей в кросс-базе
     var matchedParts = new Array();
     crossClusters.forEach(function(c) {
       var carOk = !foundBrand || c.brands.some(function(br) { return br.toLowerCase() === foundBrand.toLowerCase(); });
@@ -4120,7 +4181,7 @@
       });
     });
 
-    if (matchedParts.length > 0) {
+    if (matchedParts.length > 0 && (foundBrand || detectedNodes.length > 0)) {
       var lines = new Array();
       matchedParts.slice(0, 3).forEach(function(m) {
         var line = '• ' + m.part.name + ' (арт. ' + m.part.sku + ') — ~' + m.part.price.toLocaleString('ru-RU') + ' ₽';
@@ -4128,13 +4189,12 @@
         line += '\n  Доноры: ' + m.donors.slice(0, 2).join(', ');
         lines.push(line);
       });
-      reply.push('Позиции из кросс-базы' + (foundBrand ? ' для ' + foundBrand + (foundModel ? ' ' + foundModel : '') : '') + ':\n' + lines.join('\n\n'));
+      reply.push('Позиции из кросс-базы' + (foundBrand ? ' для ' + carTitle : '') + ':\n' + lines.join('\n\n'));
     } else if (!sym) {
-      reply.push('Уточните марку/модель авто и симптом (например: «стучит подвеска на Camry», «троит Solaris», «генератор на Octavia») — я подберу артикулы и доноров.');
+      reply.push('Уточните марку авто и ваш вопрос — например:\n• «Какое масло лить в Toyota Camry / Haval / VAG?»\n• «Какое масло в вариатор Nissan / АКПП Kia?»\n• «Какие свечи или аккумулятор на Opel / Solaris?»\n• «Стучит спереди на кочках» или код ошибки «P0300».');
     }
 
-    var suggestedReqText = '';
-    if (matchedParts.length > 0) {
+    if (matchedParts.length > 0 && (foundBrand || detectedNodes.length > 0)) {
       suggestedReqText = matchedParts.slice(0, 2).map(function(m) { return m.part.name + ' (' + m.part.sku + ')'; }).join('\n');
     } else if (sym) {
       suggestedReqText = sym.partsPreset;
