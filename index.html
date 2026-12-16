@@ -4253,8 +4253,7 @@
         messages.push({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text });
       });
 
-      var hfUrl = ['https:/', 'router.huggingface.co', 'v1', 'chat', 'completions'].join('/');
-
+     var hfUrl = ['https:/', 'router.huggingface.co', 'v1', 'chat', 'completions'].join('/');
       fetch(hfUrl, {
         method: 'POST',
         headers: {
@@ -4262,7 +4261,7 @@
           'Authorization': 'Bearer ' + HF_TOKEN
         },
         body: JSON.stringify({
-          model: 'meta-llama/Llama-3.2-3B-Instruct',
+        model: 'Qwen/Qwen2.5-7B-Instruct',
           messages: messages,
           temperature: 0.6,
           max_tokens: 600
