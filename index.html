@@ -2777,10 +2777,7 @@
   function openSupportSheet(defaultAmount) {
     closeSheet();
     var selectedSum = defaultAmount || 300;
-    // Укажите здесь ваш номер телефона для СБП (Банк) или ссылку на ЮMoney / CloudTips
-    var SBP_PHONE = '+7 (977) 371-33-49';
-    var SBP_BANK = 'Т-Банк';
-    var DONATE_LINK = ''; // Например: 'https://yoomoney.ru...' (если есть — появится кнопка прямой оплаты)
+    var CLOUDTIPS_URL = 'https://pay.cloudtips.ru/p/768b2f99';
 
     var bg = el('div', 'sheet-backdrop');
     bg.id = 'apModalSheet';
@@ -2790,11 +2787,11 @@
     panel.appendChild(el('div', 'sheet-handle'));
     panel.appendChild(el('div', 'sheet-title', 'Поддержать проект CROSS-BAZA'));
 
-    var desc = el('div', 'sheet-sub', 'Сервис полностью бесплатен для водителей и авторазборок. Любая поддержка идёт на развитие кросс-базы, облачные серверы и новые функции.');
+    var desc = el('div', 'sheet-sub', 'Выберите сумму — откроется быстрый перевод через СБП в приложении вашего банка.');
     panel.appendChild(desc);
 
     var sumRow = el('div', 'chips-scroll');
-    sumRow.style.marginBottom = '12px';
+    sumRow.style.marginBottom = '14px';
     new Array(150, 300, 500, 1000).forEach(function(amt) {
       var chip = el('button', 'filter-chip' + (selectedSum === amt ? ' active' : ''), amt + ' ₽');
       chip.type = 'button';
@@ -2803,31 +2800,14 @@
     });
     panel.appendChild(sumRow);
 
-    var reqBox = el('div', 'parts-list');
-    reqBox.style.marginBottom = '12px';
-    reqBox.textContent = 'Перевод по СБП: ' + SBP_PHONE + '\nБанк: ' + SBP_BANK + '\nРекомендуемая сумма: ' + selectedSum + ' ₽\nНазначение: Поддержка CROSS-BAZA';
-    panel.appendChild(reqBox);
-
-    var copyBtn = el('button', 'btn btn-success', 'Скопировать номер для СБП (' + selectedSum + ' ₽)');
-    copyBtn.style.marginBottom = '8px';
-    copyBtn.onclick = function() {
-      var rawPhone = SBP_PHONE.replace(/[^+\d]/g, '');
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(rawPhone).then(function() {
-          showToast('Номер ' + SBP_PHONE + ' скопирован! Спасибо за поддержку');
-        });
-      } else {
-        showToast('Номер для перевода: ' + SBP_PHONE);
-      }
+    var paySbpBtn = el('button', 'btn btn-success', 'Перевести ' + selectedSum + ' ₽ через СБП →');
+    paySbpBtn.style.marginBottom = '8px';
+    paySbpBtn.onclick = function() {
+      var sep = CLOUDTIPS_URL.indexOf('?') !== -1 ? '&' : '?';
+      var targetUrl = CLOUDTIPS_URL + sep + 'amount=' + selectedSum;
+      window.open(targetUrl, '_blank');
     };
-    panel.appendChild(copyBtn);
-
-    if (DONATE_LINK) {
-      var linkBtn = el('button', 'btn btn-secondary', 'Оплатить картой по ссылке →');
-      linkBtn.style.marginBottom = '8px';
-      linkBtn.onclick = function() { window.open(DONATE_LINK, '_blank'); };
-      panel.appendChild(linkBtn);
-    }
+    panel.appendChild(paySbpBtn);
 
     var closeB = el('button', 'btn btn-secondary', 'Закрыть');
     closeB.onclick = closeSheet;
@@ -2836,6 +2816,7 @@
     bg.appendChild(panel);
     document.body.appendChild(bg);
   }
+
 
   function renderSettingsView(root) {
     var accCard = el('div', 'card');
