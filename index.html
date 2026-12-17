@@ -3674,21 +3674,28 @@
         'Заказ на «' + req.car + '» и все отклики по нему будут удалены без возможности восстановления.',
         'Удалить заявку',
         true,
-         var shareReqBtn = elIconBtn('btn btn-secondary btn-sm', 'share', 'Поделиться');
- shareReqBtn.onclick = function() {
-   shareItem('req', req.id, 'Запрос: ' + req.car, 'Нужны детали: ' + req.parts + ' (' + req.district + ')');
- };
         function() {
           state.requests.splice(reqIdx, 1);
           saveStorage();
-          showToast('🗑 Заявка удалена');
+          showToast('Заявка удалена');
           state.selectedRequestId = null;
           render();
         }
       );
     };
 
-    topRow.appendChild(delBtn);
+    var shareReqBtn = elIconBtn('btn btn-secondary btn-sm', 'share', 'Поделиться');
+    shareReqBtn.onclick = function() {
+      shareItem('req', req.id, 'Запрос: ' + req.car, 'Нужны детали: ' + req.parts + ' (' + req.district + ')');
+    };
+
+    var rightActs = el('div');
+    rightActs.style.display = 'flex';
+    rightActs.style.gap = '6px';
+    rightActs.appendChild(shareReqBtn);
+    rightActs.appendChild(delBtn);
+
+    topRow.appendChild(rightActs);
     root.appendChild(topRow);
 
     var info = el('div', 'card');
