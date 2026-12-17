@@ -423,7 +423,7 @@
       createTitle: 'Новая заявка на подбор', brandLbl: 'Марка авто *', modelLbl: 'Модель *', genLbl: 'Поколение и годы',
       partsLbl: 'Какие запчасти нужны *', partsPh: 'Например: Двигатель в сборе, генератор, передний бампер...',
       crossHint: 'Совместимые кросс-детали для этой модели (нажмите, чтобы добавить):',
-      vinLbl: 'VIN / Номер кузова', distLbl: 'Город или регион', photoLbl: 'Фото детали или СТС', sendBtn: 'Опубликовать заявку',
+      vinLbl: 'VIN / Номер кузова (Frame) / ДВС', distLbl: 'Город или регион', photoLbl: 'Фото детали или СТС', sendBtn: 'Опубликовать заявку',
       saveGarageBtn: 'В гараж', garageTitle: 'Мой гараж (1 клик):',
       crossTitle: 'Кросс-каталог запчастей', crossPh: 'Поиск по авто, узлу или артикулу...',
       fitsTitle: 'Взаимозаменяемо между моделями:', toReqBtn: 'В заявку →',
@@ -780,7 +780,84 @@
 
   var userCrossList = JSON.parse(localStorage.getItem('ap_user_cross_v20') || '[]');
   var donorCarsList = JSON.parse(localStorage.getItem('ap_donor_cars_v20') || '[]');
+    var sellerCompanies = JSON.parse(localStorage.getItem('ap_seller_companies_v20') || '{}');
+  var COMPANY_SYNC_URL = ['https:/', 'ntfy.sh', 'ap_companies_shared_v20'].join('/');
+
+  function saveSellerCompany(sellerId, infoObj) {
+    sellerCompanies[sellerId] = infoObj;
+    localStorage.setItem('ap_seller_companies_v20', JSON.stringify(sellerCompanies));
+    fetch(COMPANY_SYNC_URL, { method: 'POST', body: JSON.stringify(sellerCompanies) }).catch(function() {});
+  }
+
+  function pullCompaniesFromCloud() {
+    fetch(COMPANY_SYNC_URL + '/json?poll=1&since=all')
+      .then(function(r) { return r.ok ? r.text() : ''; })
+      .then(function(txt) {
+        if (!txt.trim()) return;
+        var lines = txt.trim().split('\n');
+        var last = JSON.parse(lines.at(-1));
+        if (last && last.message) {
+          var cloudMap = JSON.parse(last.message);
+          if (cloudMap && typeof cloudMap === 'object') {
+            sellerCompanies = Object.assign({}, sellerCompanies, cloudMap);
+            localStorage.setItem('ap_seller_companies_v20', JSON.stringify(sellerCompanies));
+          }
+        }
+      })
+      .catch(function() {});
+  }
+
+  function openMapRoute(city, address) {
+    var query = encodeURIComponent(((city || '') + ' ' + (address || '')).trim());
+    var url = ['https:/', '2gis.ru', 'search', query].join('/');
+    window.open(url, '_blank');
+  }
+
   var DONOR_SYNC_URL = ['https:/', 'ntfy.sh', 'ap_donor_cars_shared_v20'].join('/');
+  function shareItem(paramName, itemId, title, desc) {
+    var baseUrl = window.location.origin + window.location.pathname;
+    var shareUrl = baseUrl + '?' + paramName + '=' + encodeURIComponent(itemId);
+    var shareText = 'CROSS-BAZA • ' + title + '\n' + desc + '\nОткрыть: ' + shareUrl;
+
+    if (navigator.share) {
+      navigator.share({
+        title: 'CROSS-BAZA: ' + title,
+        text: 'CROSS-BAZA • ' + title + '\n' + desc,
+        url: shareUrl
+      }).catch(function() {});
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareText).then(function() {
+        showToast('Ссылка скопирована — можно отправить в чат!');
+      });
+    } else {
+      openInputSheet('Поделиться ссылкой', 'Скопируйте текст ниже и отправьте другу или в авточат', '', shareText, 'text', 'Готово', function() {});
+    }
+  }
+
+  function handleDeepLinkParams() {
+    var params = new URLSearchParams(window.location.search);
+    var reqId = params.get('req');
+    var listId = params.get('item');
+    var donorId = params.get('donor');
+
+    if (reqId) {
+      var foundR = state.requests.find(function(r) { return r.id === reqId; });
+      if (foundR) {
+        state.tab = 'requests';
+        state.selectedRequestId = foundR.id;
+      }
+    } else if (listId) {
+      state.tab = 'market';
+      state.exchangeSide = 'sell';
+      var foundL = state.listings.find(function(l) { return l.id === listId; });
+      if (foundL) state.marketSearch = foundL.title;
+    } else if (donorId) {
+      state.tab = 'market';
+      state.exchangeSide = 'donors';
+      var foundD = donorCarsList.find(function(d) { return d.id === donorId; });
+      if (foundD) state.marketCarFilter = foundD.carName;
+    }
+  }
 
   function syncDonorsToCloud() {
     localStorage.setItem('ap_donor_cars_v20', JSON.stringify(donorCarsList));
@@ -804,6 +881,51 @@
         }
       })
       .catch(function() {});
+  }
+  var ENGINE_FRAME_ALIASES = {
+    '1nz': 'Toyota Corolla Fielder Axio Vitz Yaris Platz Probox Succeed 1NZ-FE NZE121 NZE141 NCP',
+    '2nz': 'Toyota Vitz Platz Ist Yaris 2NZ-FE NCP10 NCP13',
+    '1zz': 'Toyota Corolla Rav4 Avensis Allion Premio Wish Caldina 1ZZ-FE ZZE122 ZZT240',
+    '2az': 'Toyota Camry Rav4 Alphard Harrier Estima Previa 2AZ-FE ACV30 ACV40 ACA30',
+    '2ar': 'Toyota Camry Rav4 Highlander Lexus ES RX 2AR-FE ASV50 ASA44',
+    '2gr': 'Toyota Camry Highlander Alphard Lexus RX350 ES350 GS350 2GR-FE GSV40 GSV50 GGL10',
+    'acv30': 'Toyota Camry ACV30 2AZ-FE',
+    'acv40': 'Toyota Camry ACV40 2AZ-FE 2GR-FE',
+    'asv50': 'Toyota Camry XV50 ASV50 2AR-FE',
+    'nze121': 'Toyota Corolla Fielder Allex Runx NZE121 1NZ-FE',
+    'nze141': 'Toyota Corolla Axio Fielder NZE141 1NZ-FE',
+    'qr20': 'Nissan X-Trail Teana Primera Serena Liberty QR20DE T30 J31',
+    'qr25': 'Nissan X-Trail Teana Murano QR25DE T30 T31 J31 J32',
+    'vq35': 'Nissan Teana Murano Pathfinder Infiniti FX35 G35 QX70 VQ35DE',
+    'hr15': 'Nissan Note Tiida Qashqai Juke Wingroad Cube HR15DE E11 C11',
+    'hr16': 'Nissan Qashqai Juke Tiida Note Renault Logan Duster HR16DE',
+    'k20': 'Honda Accord CR-V Civic Stepwgn Stream K20A CL7 RD5',
+    'k24': 'Honda Accord CR-V Odyssey Elysion Acura TSX K24A CL9 RE4 CU2',
+    'r18': 'Honda Civic CR-V Stream R18A FD1',
+    '4b11': 'Mitsubishi Outlander Lancer ASX Peugeot 4007 Citroen C-Crosser 4B11 CW5W CY4A',
+    '4b12': 'Mitsubishi Outlander XL Delica D5 Citroen C-Crosser 4B12 CW5W',
+    '4g63': 'Mitsubishi Lancer Outlander Galant Airtrek Great Wall Hover 4G63',
+    'ej20': 'Subaru Forester Legacy Impreza Outback EJ20 SG5 SH5 BP5 BL5',
+    'fb20': 'Subaru Forester XV Impreza FB20 SJ5 GP7',
+    'g4fc': 'Hyundai Solaris Elantra i30 Kia Rio Ceed Cerato G4FC G4FG',
+    'g4kd': 'Hyundai Sonata ix35 Tucson Kia Sportage Optima Cerato G4KD G4NA',
+    'k4m': 'Renault Logan Sandero Duster Megane Fluence Lada Largus Nissan Almera K4M',
+    'h4m': 'Renault Duster Kaptur Arkana Lada Vesta XRAY Nissan Qashqai H4M',
+    'ea888': 'Volkswagen Tiguan Passat Golf Octavia Superb Audi A4 A6 Q5 1.8 TSI 2.0 TSI EA888',
+    'cfna': 'Volkswagen Polo Sedan Skoda Rapid Fabia 1.6 CFNA CWVA',
+    'n46': 'BMW 3 Series E90 1 Series E87 X1 E84 X3 E83 N46B20',
+    'm271': 'Mercedes C-Class W203 W204 E-Class W211 W212 SLK M271'
+  };
+
+  function expandEngineFrameQuery(rawText) {
+    var low = (rawText || '').toLowerCase().replace(/[-_\s]+/g, '');
+    var extra = '';
+    for (var code in ENGINE_FRAME_ALIASES) {
+      if (low.indexOf(code) !== -1) {
+        extra += ' ' + ENGINE_FRAME_ALIASES[code];
+      }
+    }
+    return (rawText + ' ' + extra).toLowerCase();
   }
 
   function findCompatibleParts(brand, model) {
@@ -971,6 +1093,11 @@
     store: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></svg>',
     repeat: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>',
     car: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>'
+    ,
+    map: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>'
+    ,
+    share: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>'
+
   };
 
   function elIconBtn(cls, iconName, text) {
@@ -2182,8 +2309,8 @@
 
       var filteredDonors = donorCarsList.filter(function(d) {
         var txt = (d.carName + ' ' + d.desc + ' ' + d.district).toLowerCase();
-        var matchQ = !searchQ || txt.indexOf(searchQ) !== -1;
-        var matchC = !carQ || txt.indexOf(carQ) !== -1;
+        var expCarQ = expandEngineFrameQuery(carQ);
+        var matchC = !carQ || txt.indexOf(carQ) !== -1 || expCarQ.split(' ').some(function(w) { return w.length > 2 && txt.indexOf(w) !== -1; });
         var myCityLow = (localStorage.getItem('ap_last_city') || '').trim().toLowerCase();
         var matchCity = !state.onlyMyCity || !myCityLow || (d.district || '').toLowerCase().indexOf(myCityLow) !== -1;
         return matchQ && matchC && matchCity;
@@ -2296,6 +2423,13 @@
           };
           meta.appendChild(askBtn);
         }
+             var shareDBtn = elIconBtn('btn btn-secondary btn-sm', 'share', '');
+     shareDBtn.title = 'Поделиться машиной в разборе';
+     shareDBtn.onclick = function() {
+       shareItem('donor', d.id, 'В разборе: ' + d.carName, d.desc + ' (' + d.district + ')');
+     };
+     meta.appendChild(shareDBtn);
+
         card.appendChild(meta);
         root.appendChild(card);
       });
@@ -2450,6 +2584,12 @@
           render();
         };
         meta.appendChild(buyBtn);}
+                var shareLBtn = elIconBtn('btn btn-secondary btn-sm', 'share', '');
+        shareLBtn.title = 'Поделиться товаром';
+        shareLBtn.onclick = function() {
+          shareItem('item', item.id, item.title + ' — ' + item.price.toLocaleString('ru-RU') + ' ₽', item.desc + ' (' + item.district + ')');
+        };
+        meta.appendChild(shareLBtn);
         card.appendChild(meta);
         root.appendChild(card);
       });
@@ -2474,6 +2614,26 @@
     info.appendChild(el('div', 'vin-badge', (u.role === 'seller' ? '🏪 Продавец / Магазин' : '👤 Покупатель') + ' • 📍 ' + u.city));
     row.appendChild(info);
     pCard.appendChild(row);
+        if (u.role === 'seller' && sellerCompanies[u.id]) {
+      var comp = sellerCompanies[u.id];
+      var infoBox = el('div', 'parts-list');
+      infoBox.style.marginTop = '10px';
+      infoBox.style.marginBottom = '10px';
+      var lines = new Array();
+      if (comp.address) lines.push('Адрес склада: ' + comp.address);
+      if (comp.hours) lines.push('Режим работы: ' + comp.hours);
+      if (comp.warranty) lines.push('Условия: Гарантия на проверку и установку');
+      if (comp.fastShip) lines.push('Доставка: Отправка ТК в день оплаты');
+      infoBox.textContent = lines.join('\n');
+      if (lines.length) pCard.appendChild(infoBox);
+
+      if (comp.address) {
+        var mapBtn = elIconBtn('btn btn-secondary btn-sm', 'map', 'Открыть маршрут в 2ГИС');
+        mapBtn.onclick = function() { openMapRoute(u.city, comp.address); };
+        pCard.appendChild(mapBtn);
+      }
+    }
+
     root.appendChild(pCard);
         var rInfo = getSellerRating(u.id);
     if (rInfo.reviews.length > 0) {
@@ -3063,8 +3223,8 @@
     vinWrap.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 12h10"/></svg>';
     var iVin = el('input');
     iVin.id = 'reqVinField';
-    iVin.placeholder = '17 символов';
-    iVin.maxLength = 17;
+    iVin.placeholder = 'VIN или кузов/ДВС (напр. NZE121, 1NZ-FE)';
+    iVin.maxLength = 25;
     vinWrap.appendChild(iVin);
     gVin.appendChild(vinWrap);
 
@@ -3320,6 +3480,8 @@
     root.appendChild(searchCard);
 
     var q = state.crossQuery.trim().toLowerCase();
+    var q = state.crossQuery.trim().toLowerCase();
+    var expandedQ = expandEngineFrameQuery(q);
 
     // 1. Сначала показываем проверенные народные кроссы сообщества
     var filteredUserCross = userCrossList.filter(function(uc) {
@@ -3328,6 +3490,11 @@
     });
 
     filteredUserCross.forEach(function(uc) {
+      var filteredUserCross = userCrossList.filter(function(uc) {
+      if (!q) return true;
+      var txt = (uc.donorCar + ' ' + uc.targetCar + ' ' + uc.partName + ' ' + uc.sku + ' ' + uc.note).toLowerCase();
+      return txt.indexOf(q) !== -1 || expandedQ.indexOf(uc.donorCar.toLowerCase()) !== -1 || expandedQ.indexOf(uc.targetCar.toLowerCase()) !== -1;
+    });
       var ic = el('div', 'card');
       var top = el('div', 'req-header');
       var left = el('div');
@@ -3383,9 +3550,10 @@
 
     crossClusters.forEach(function(c) {
       var inClusterCar = !q
-        || c.brands.some(function(b) { return b.toLowerCase().indexOf(q) !== -1 || q.indexOf(b.toLowerCase()) !== -1; })
-        || (c.models && c.models.some(function(m) { return m.toLowerCase().indexOf(q) !== -1 || q.indexOf(m.toLowerCase()) !== -1; }))
+        || c.brands.some(function(b) { return b.toLowerCase().indexOf(q) !== -1 || q.indexOf(b.toLowerCase()) !== -1 || expandedQ.indexOf(b.toLowerCase()) !== -1; })
+        || (c.models && c.models.some(function(m) { return m.toLowerCase().indexOf(q) !== -1 || q.indexOf(m.toLowerCase()) !== -1 || expandedQ.indexOf(m.toLowerCase()) !== -1; }))
         || (c.platform || '').toLowerCase().indexOf(q) !== -1;
+
 
       c.parts.forEach(function(item) {
         var partText = (item.name + ' ' + item.sku + ' ' + item.node + ' ' + (item.analogs || '') + ' ' + item.note).toLowerCase();
@@ -3506,6 +3674,10 @@
         'Заказ на «' + req.car + '» и все отклики по нему будут удалены без возможности восстановления.',
         'Удалить заявку',
         true,
+         var shareReqBtn = elIconBtn('btn btn-secondary btn-sm', 'share', 'Поделиться');
+ shareReqBtn.onclick = function() {
+   shareItem('req', req.id, 'Запрос: ' + req.car, 'Нужны детали: ' + req.parts + ' (' + req.district + ')');
+ };
         function() {
           state.requests.splice(reqIdx, 1);
           saveStorage();
@@ -4323,6 +4495,7 @@
   checkGoogleRedirectCallback();
   setInterval(pullFromCloud, 15000);
   loadStorage();
+  handleDeepLinkParams();
   pullUserCrossFromCloud();
   pullDonorsFromCloud();
   render();
