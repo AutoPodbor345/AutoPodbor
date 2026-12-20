@@ -123,6 +123,59 @@
   .btn-success { background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%); box-shadow: 0 4px 14px rgba(46, 204, 113, 0.3); }
   .btn-danger { background: linear-gradient(135deg, #ff5c5c 0%, #e74c3c 100%); box-shadow: none; }
   .btn-sm { padding: 7px 11px; font-size: 12px; width: auto; border-radius: 10px; }
+      /* === Полировка сетки кнопок, иконок и карточек === */
+    .btn, .btn-sm, .btn-secondary, .btn-success, .btn-danger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      line-height: 1.2;
+      vertical-align: middle;
+    }
+    .btn svg, .btn-sm svg, .filter-chip svg, .nav-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      display: block;
+    }
+    .btn-sm {
+      min-height: 34px;
+      padding: 6px 11px;
+      font-size: 12.5px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+    .req-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .req-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .offer-price {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .chips-scroll {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .chips-scroll::-webkit-scrollbar {
+      display: none;
+    }
 </style>
 <style>
   .cross-box { background: var(--cross-bg); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); border: 1px solid var(--border-glow); border-radius: 16px; padding: 14px; margin: 14px 0; box-shadow: 0 8px 24px rgba(15, 45, 95, 0.4), inset 0 1px 0 rgba(255,255,255,0.2); }
