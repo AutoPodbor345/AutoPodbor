@@ -3367,9 +3367,14 @@
       gLbl.style.marginBottom = '6px';
       gCard.appendChild(gLbl);
 
-      state.garage.forEach(function(car) {
-        var chip = el('span', 'garage-chip', '🚗 ' + car.brand + ' ' + car.model);
-        chip.onclick = function() {
+      state.garage.forEach(function(car, idx) {
+        var chip = el('span', 'garage-chip');
+        chip.style.display = 'inline-flex';
+        chip.style.alignItems = 'center';
+        chip.style.gap = '6px';
+
+        var carTxt = el('span', '', car.brand + ' ' + car.model);
+        carTxt.onclick = function() {
           state.selectedBrand = car.brand;
           state.selectedModel = car.model;
           render();
@@ -3378,10 +3383,28 @@
             if (vinField && car.vin) vinField.value = car.vin;
           }, 20);
         };
+
+        var delCarBtn = el('span', '', '✕');
+        delCarBtn.title = 'Убрать из гаража';
+        delCarBtn.style.marginLeft = '4px';
+        delCarBtn.style.padding = '0 4px';
+        delCarBtn.style.borderRadius = '4px';
+        delCarBtn.style.color = '#ff6b6b';
+        delCarBtn.style.fontWeight = '700';
+        delCarBtn.style.cursor = 'pointer';
+        delCarBtn.onclick = function(e) {
+          e.stopPropagation();
+          state.garage.splice(idx, 1);
+          saveStorage();
+          showToast('Машина убрана из гаража');
+          render();
+        };
+
+        chip.appendChild(carTxt);
+        chip.appendChild(delCarBtn);
         gCard.appendChild(chip);
       });
-      root.appendChild(gCard);
-    }
+
 
     var card = el('div', 'card');
     var hdr = el('div', 'card-title');
