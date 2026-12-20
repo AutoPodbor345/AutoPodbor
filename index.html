@@ -2590,28 +2590,51 @@
 
         var sLine = el('div');
         sLine.style.fontSize = '12px';
-        sLine.style.marginTop = '3px';
-        var sLink = el('span', 'author-link', '🏪 ' + item.sellerName);
+        sLine.style.marginTop = '4px';
+        sLine.style.color = 'var(--muted)';
+        var sLink = el('span', 'author-link', item.sellerName);
         sLink.onclick = function() { openUserProfile(item.sellerId, item.sellerName, 'seller', item.district); };
         sLine.appendChild(sLink);
-        if (item.source === 'Avito') sLine.appendChild(el('span', 'tag', '🅰️ Авито'));
+        sLine.appendChild(el('span', '', ' • ' + item.district));
+        if (item.source === 'Avito') sLine.appendChild(el('span', 'tag', 'Авито'));
         left.appendChild(sLine);
 
         hdr.appendChild(left);
         hdr.appendChild(el('div', 'offer-price', item.price.toLocaleString('ru-RU') + ' ₽'));
         card.appendChild(hdr);
 
-        card.appendChild(el('div', 'parts-list', item.desc));
+        if (item.desc) {
+          card.appendChild(el('div', 'parts-list', item.desc));
+        }
         if (item.photo) {
           var img = el('img', 'photo-preview');
           img.src = item.photo;
           card.appendChild(img);
         }
 
-        var meta = el('div', 'req-meta');
-        meta.appendChild(el('span', '', '📍 ' + item.district));
-              if (item.sellerId === getMyId()) {
-          var editPBtn = el('button', 'btn btn-secondary btn-sm', '✏️ Цена');
+        var actBar = el('div');
+        actBar.style.display = 'flex';
+        actBar.style.gap = '6px';
+        actBar.style.marginTop = '10px';
+        actBar.style.paddingTop = '8px';
+        actBar.style.borderTop = '1px solid rgba(255,255,255,0.06)';
+
+        var shareLBtn = elIconBtn('btn btn-secondary btn-sm', 'share', '');
+        shareLBtn.title = 'Поделиться товаром';
+        shareLBtn.style.width = '36px';
+        shareLBtn.style.padding = '0';
+        shareLBtn.style.flexShrink = '0';
+        shareLBtn.onclick = function() {
+          shareItem('item', item.id, item.title + ' — ' + item.price.toLocaleString('ru-RU') + ' ₽', item.desc + ' (' + item.district + ')');
+        };
+
+        if (item.sellerId === getMyId()) {
+          var crossPostBtn = el('button', 'btn btn-secondary btn-sm', 'Авито / Дром');
+          crossPostBtn.style.flex = '1';
+          crossPostBtn.onclick = function() { crossPostListingHelper(item); };
+
+          var editPBtn = el('button', 'btn btn-secondary btn-sm', 'Цена');
+          editPBtn.style.flex = '1';
           editPBtn.onclick = function() {
             openInputSheet(
               'Изменить цену',
@@ -2625,20 +2648,16 @@
                 if (newP && newP > 0) {
                   item.price = newP;
                   saveStorage();
-                  showToast('✅ Цена обновлена!');
+                  showToast('Цена обновлена!');
                   render();
                 }
               }
             );
           };
-          var delLBtn = el('button', 'btn btn-danger btn-sm', '🗑 Снять');
-                if (item.sellerId === getMyId()) {
-       var crossPostBtn = el('button', 'btn btn-secondary btn-sm', 'На Авито / Дром');
-       crossPostBtn.onclick = function() { crossPostListingHelper(item); };
-       meta.appendChild(crossPostBtn);
-     }
+
+          var delLBtn = el('button', 'btn btn-danger btn-sm', 'Снять');
+          delLBtn.style.flex = '1';
           delLBtn.onclick = function() {
-          
             openConfirmSheet(
               'Снять товар с витрины?',
               'Объявление «' + item.title + '» будет удалено из общего списка продаж.',
@@ -2649,59 +2668,58 @@
                 if (idx !== -1) {
                   state.listings.splice(idx, 1);
                   saveStorage();
-                  showToast('🗑 Товар снят с витрины');
+                  showToast('Товар снят с витрины');
                   render();
                 }
               }
             );
           };
-          meta.appendChild(editPBtn);
-          meta.appendChild(delLBtn);
-        } else {
 
-                  
-        var buyBtn = el('button', 'btn btn-success btn-sm', 'Купить / Написать →');
-        buyBtn.onclick = function() {
-          var offId = 'off_' + Date.now();
-          var quickReq = {
-            id: 'req_' + Date.now(),
-            ownerId: getMyId(),
-            author: getMyName(),
-            car: item.carTag,
-            vin: 'Витрина',
-            district: item.district,
-            parts: 'Покупка с витрины: ' + item.title,
-            status: 'active',
-            createdAt: new Date().toLocaleTimeString().slice(0, 5),
-            offers: new Array({
-              id: offId,
-              sellerId: item.sellerId,
-              sellerName: item.sellerName,
+          actBar.appendChild(crossPostBtn);
+          actBar.appendChild(editPBtn);
+          actBar.appendChild(delLBtn);
+          actBar.appendChild(shareLBtn);
+        } else {
+          var buyBtn = el('button', 'btn btn-success btn-sm', 'Купить / Написать →');
+          buyBtn.style.flex = '1';
+          buyBtn.onclick = function() {
+            var offId = 'off_' + Date.now();
+            var quickReq = {
+              id: 'req_' + Date.now(),
+              ownerId: getMyId(),
+              author: getMyName(),
+              car: item.carTag,
+              vin: 'Витрина',
               district: item.district,
-              price: item.price,
-              comment: item.title,
-              unread: false,
-              messages: new Array({
-                sender: 'buyer',
-                text: 'Здравствуйте! Интересует: ' + item.title + ' за ' + item.price + ' ₽',
-                time: new Date().toLocaleTimeString().slice(0, 5),
-                photo: ''
+              parts: 'Покупка с витрины: ' + item.title,
+              status: 'active',
+              createdAt: new Date().toLocaleTimeString().slice(0, 5),
+              offers: new Array({
+                id: offId,
+                sellerId: item.sellerId,
+                sellerName: item.sellerName,
+                district: item.district,
+                price: item.price,
+                comment: item.title,
+                unread: false,
+                messages: new Array({
+                  sender: 'buyer',
+                  text: 'Здравствуйте! Интересует: ' + item.title + ' за ' + item.price + ' ₽',
+                  time: new Date().toLocaleTimeString().slice(0, 5),
+                  photo: ''
+                })
               })
-            })
+            };
+            state.requests.unshift(quickReq);
+            saveStorage();
+            state.activeChat = { requestId: quickReq.id, offerId: offId };
+            render();
           };
-          state.requests.unshift(quickReq);
-          saveStorage();
-          state.activeChat = { requestId: quickReq.id, offerId: offId };
-          render();
-        };
-        meta.appendChild(buyBtn);}
-                var shareLBtn = elIconBtn('btn btn-secondary btn-sm', 'share', '');
-        shareLBtn.title = 'Поделиться товаром';
-        shareLBtn.onclick = function() {
-          shareItem('item', item.id, item.title + ' — ' + item.price.toLocaleString('ru-RU') + ' ₽', item.desc + ' (' + item.district + ')');
-        };
-        meta.appendChild(shareLBtn);
-        card.appendChild(meta);
+          actBar.appendChild(buyBtn);
+          actBar.appendChild(shareLBtn);
+        }
+
+        card.appendChild(actBar);
         root.appendChild(card);
       });
     }
