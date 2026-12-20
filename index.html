@@ -1838,6 +1838,58 @@
     var myId = getMyId();
     return state.requests.filter(function(r) { return r.ownerId === myId; });
    }
+  function lookupPartBySku(skuRaw) {
+    var clean = (skuRaw || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!clean || clean.length < 4) return null;
+
+    // 1. Ищем точное или частичное совпадение в нашей кросс-базе
+    for (var i = 0; i < crossClusters.length; i++) {
+      var c = crossClusters[i];
+      for (var j = 0; j < c.parts.length; j++) {
+        var p = c.parts[j];
+        var pSku = (p.sku || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        var pAnalogs = (p.analogs || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (pSku.indexOf(clean) !== -1 || clean.indexOf(pSku) !== -1 || (pAnalogs && pAnalogs.indexOf(clean) !== -1)) {
+          return {
+            title: p.name + ' (' + p.sku + ')',
+            price: p.price,
+            node: p.node,
+            cars: c.donors.join(', '),
+            analogs: p.analogs || ''
+          };
+        }
+      }
+    }
+
+    // 2. Расшифровка по префиксам оригинальных каталогов (Toyota, VAG, Hyundai/Kia, Nissan, GM)
+    var prefixMap = new Array(
+      { pref: '90919', brand: 'Toyota / Lexus', name: 'Свеча / Катушка зажигания Toyota' },
+      { pref: '27060', brand: 'Toyota / Lexus', name: 'Генератор в сборе Toyota' },
+      { pref: '28100', brand: 'Toyota / Lexus', name: 'Стартер в сборе Toyota' },
+      { pref: '45510', brand: 'Toyota / Lexus', name: 'Рулевая рейка в сборе Toyota' },
+      { pref: '06H', brand: 'Volkswagen / Audi / Skoda', name: 'Деталь двигателя 1.8 / 2.0 TSI EA888' },
+      { pref: '03C', brand: 'Volkswagen / Audi / Skoda', name: 'Деталь двигателя 1.4 / 1.6 VAG' },
+      { pref: '1K0', brand: 'Volkswagen / Audi / Skoda', name: 'Деталь ходовой / тормозов VAG PQ35' },
+      { pref: '18855', brand: 'Hyundai / Kia', name: 'Свеча зажигания Hyundai / Kia' },
+      { pref: '27301', brand: 'Hyundai / Kia', name: 'Катушка зажигания Hyundai / Kia' },
+      { pref: '37300', brand: 'Hyundai / Kia', name: 'Генератор в сборе Hyundai / Kia' },
+      { pref: '23100', brand: 'Nissan / Infiniti', name: 'Генератор в сборе Nissan' },
+      { pref: '5556', brand: 'Opel / Chevrolet', name: 'Деталь двигателя GM Ecotec (Z16XER / Z18XER)' }
+    );
+
+    for (var k = 0; k < prefixMap.length; k++) {
+      if (clean.indexOf(prefixMap[k].pref) === 0) {
+        return {
+          title: prefixMap[k].name + ' [' + skuRaw.trim().toUpperCase() + ']',
+          price: 0,
+          node: 'запчасть',
+          cars: prefixMap[k].brand,
+          analogs: ''
+        };
+      }
+    }
+    return null;
+  }
 
   function render() {
     var aiBtn = document.getElementById('aiFabBtn'); if (aiBtn) aiBtn.style.display = state.activeChat ? 'none' : 'flex';
@@ -2527,7 +2579,13 @@
             );
           };
           var delLBtn = el('button', 'btn btn-danger btn-sm', '🗑 Снять');
+                if (item.sellerId === getMyId()) {
+       var crossPostBtn = el('button', 'btn btn-secondary btn-sm', 'На Авито / Дром');
+       crossPostBtn.onclick = function() { crossPostListingHelper(item); };
+       meta.appendChild(crossPostBtn);
+     }
           delLBtn.onclick = function() {
+          
             openConfirmSheet(
               'Снять товар с витрины?',
               'Объявление «' + item.title + '» будет удалено из общего списка продаж.',
@@ -2683,6 +2741,76 @@
       });
     }
   }
+    function exportMarketFeedsForAvitoDrom() {
+    var myId = getMyId();
+    var myItems = state.listings.filter(function(l) { return l.sellerId === myId; });
+    if (!myItems.length) {
+      showToast('Сначала добавьте хотя бы 1 товар на витрину!');
+      return;
+    }
+
+    // 1. Генерируем XML-фид стандарта Авито Автозагрузка
+    var xml = '<?xml version="1.0" encoding="UTF-8"?>\n<Ads formatVersion="3" target="Avito.ru">\n';
+    myItems.forEach(function(it) {
+      xml += '  <Ad>\n';
+      xml += '    <Id>' + it.id + '</Id>\n';
+      xml += '    <Category>Запчасти и аксессуары</Category>\n';
+      xml += '    <Title>' + (it.title || '').replace(/[<>&]/g, '') + '</Title>\n';
+      xml += '    <Description>' + (it.desc || '').replace(/[<>&]/g, '') + '</Description>\n';
+      xml += '    <Price>' + (it.price || 0) + '</Price>\n';
+      xml += '    <Address>' + (it.district || 'Красноярск') + '</Address>\n';
+      xml += '    <Condition>Б/у</Condition>\n';
+      xml += '  </Ad>\n';
+    });
+    xml += '</Ads>';
+
+    // 2. Генерируем CSV-прайс стандарта Дром / FarPost
+    var csv = '\uFEFFАртикул;Наименование;Автомобиль;Цена;Описание;Город\n';
+    myItems.forEach(function(it) {
+      var row = new Array(
+        it.id,
+        '"' + (it.title || '').replace(/"/g, '""') + '"',
+        '"' + (it.car || '').replace(/"/g, '""') + '"',
+        it.price || 0,
+        '"' + (it.desc || '').replace(/"/g, '""').replace(/\n/g, ' ') + '"',
+        '"' + (it.district || 'Красноярск') + '"'
+      );
+      csv += row.join(';') + '\n';
+    });
+
+    var blobAvito = new Blob([xml], { type: 'application/xml;charset=utf-8' });
+    var a1 = document.createElement('a');
+    a1.href = URL.createObjectURL(blobAvito);
+    a1.download = 'crossbaza_avito_feed.xml';
+    a1.click();
+
+    setTimeout(function() {
+      var blobDrom = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      var a2 = document.createElement('a');
+      a2.href = URL.createObjectURL(blobDrom);
+      a2.download = 'crossbaza_drom_baza.csv';
+      a2.click();
+    }, 500);
+
+    showToast('Скачаны 2 файла: для Авито (XML) и Дром Базы (CSV)!');
+  }
+
+  function crossPostListingHelper(item) {
+    var postText = item.title + '\nАвто: ' + (item.car || '') + '\nЦена: ' + item.price.toLocaleString('ru-RU') + ' ₽\n' + (item.desc || '') + '\nНаличие и бронь через CROSS-BAZA: ' + window.location.origin + window.location.pathname + '?item=' + encodeURIComponent(item.id);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(postText).catch(function() {});
+    }
+    openConfirmSheet(
+      'Мультипостинг: Авито и Дром',
+      'Текст объявления уже скопирован в буфер обмена! Выберите площадку, чтобы открыть форму подачи объявления или скачать пакетный прайс-лист:',
+      'Открыть подачу на Авито →',
+      false,
+      function() {
+        window.open('https://avito.ru', '_blank');
+      }
+    );
+  }
+
   function renderCreateListingForm(root) {
     var back = el('button', 'back-link', tr('backBtn'));
     back.onclick = function() { state.selectedRequestId = null; render(); };
@@ -2691,6 +2819,36 @@
     var card = el('div', 'card');
     card.appendChild(el('div', 'card-title', tr('addSaleBtn')));
     var form = el('form');
+    var gSkuBox = el('div', 'form-group');
+    gSkuBox.appendChild(el('label', '', 'OEM-артикул / Номер детали (для автозаполнения)'));
+    var skuRow = el('div');
+    skuRow.style.display = 'flex';
+    skuRow.style.gap = '6px';
+
+    var iSkuAuto = el('input');
+    iSkuAuto.placeholder = 'Например: 27060-28300 или 1214031';
+    skuRow.appendChild(iSkuAuto);
+
+    var autoFillBtn = el('button', 'btn btn-secondary btn-sm', 'Найти по номеру');
+    autoFillBtn.type = 'button';
+    autoFillBtn.style.whiteSpace = 'nowrap';
+    autoFillBtn.onclick = function() {
+      var found = lookupPartBySku(iSkuAuto.value);
+      if (!found) {
+        showToast('Номер не найден в базе — заполните поля вручную');
+        return;
+      }
+      iTitle.value = found.title;
+      iCar.value = found.cars;
+      if (found.price > 0 && !iPrice.value) iPrice.value = found.price;
+      var extraDesc = 'OEM: ' + iSkuAuto.value.trim().toUpperCase() + '\nПодходит на: ' + found.cars;
+      if (found.analogs) extraDesc += '\nПроверенные аналоги: ' + found.analogs;
+      tDesc.value = extraDesc;
+      showToast('Карточка и совместимые авто заполнены!');
+    };
+    skuRow.appendChild(autoFillBtn);
+    gSkuBox.appendChild(skuRow);
+    form.appendChild(gSkuBox);
 
     var gTitle = el('div', 'form-group');
     gTitle.appendChild(el('label', '', 'Название детали * (например: Генератор Ford Focus 2 / Renault)'));
@@ -2921,6 +3079,9 @@
     avRow.appendChild(apiBtn);
 
     var feedLbl = el('label', 'btn btn-sm', '📥 Загрузить XML / CSV фид Авито');
+    var exportAllBtn = el('button', 'btn btn-success btn-sm', 'Выгрузить витрину в Авито + Дром');
+    exportAllBtn.onclick = exportMarketFeedsForAvitoDrom;
+    avRow.appendChild(exportAllBtn);
     feedLbl.style.margin = '0';
     feedLbl.style.cursor = 'pointer';
     var feedInp = el('input');
