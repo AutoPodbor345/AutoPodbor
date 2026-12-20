@@ -2796,20 +2796,73 @@
   }
 
   function crossPostListingHelper(item) {
-    var postText = item.title + '\nАвто: ' + (item.car || '') + '\nЦена: ' + item.price.toLocaleString('ru-RU') + ' ₽\n' + (item.desc || '') + '\nНаличие и бронь через CROSS-BAZA: ' + window.location.origin + window.location.pathname + '?item=' + encodeURIComponent(item.id);
+    closeSheet();
+    var cleanTitle = item.title || '';
+    var cleanPrice = String(item.price || 0);
+    var cleanDesc = (item.title || '') + '\nПодходит на: ' + (item.car || '') + '\n' + (item.desc || '') + '\n\nПодобрано через кросс-базу CROSS-BAZA: ' + window.location.origin + window.location.pathname + '?item=' + encodeURIComponent(item.id);
+
+    // Сразу копируем готовое описание при открытии окна
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(postText).catch(function() {});
+      navigator.clipboard.writeText(cleanDesc).catch(function() {});
     }
-    openConfirmSheet(
-      'Мультипостинг: Авито и Дром',
-      'Текст объявления уже скопирован в буфер обмена! Выберите площадку, чтобы открыть форму подачи объявления или скачать пакетный прайс-лист:',
-      'Открыть подачу на Авито →',
-      false,
-      function() {
-        window.open('https://avito.ru', '_blank');
-      }
-    );
+
+    var bg = el('div', 'sheet-backdrop');
+    bg.id = 'apModalSheet';
+    bg.onclick = function(e) { if (e.target === bg) closeSheet(); };
+
+    var panel = el('div', 'sheet-panel');
+    panel.appendChild(el('div', 'sheet-handle'));
+    panel.appendChild(el('div', 'sheet-title', 'Быстрая публикация на Авито и Дром'));
+    panel.appendChild(el('div', 'sheet-sub', 'Полное описание с кросс-совместимостью уже скопировано! Нажмите нужную площадку — откроется форма подачи объявления:'));
+
+    // Кнопки быстрого копирования отдельных полей (если нужно вставить заголовок или цену отдельно)
+    var copyRow = el('div');
+    copyRow.style.display = 'flex';
+    copyRow.style.gap = '6px';
+    copyRow.style.marginBottom = '12px';
+
+    var cTitleBtn = el('button', 'btn btn-secondary btn-sm', 'Копировать заголовок');
+    cTitleBtn.onclick = function() {
+      navigator.clipboard.writeText(cleanTitle);
+      showToast('Заголовок скопирован!');
+    };
+
+    var cDescBtn = el('button', 'btn btn-secondary btn-sm', 'Копировать описание (' + cleanPrice + ' ₽)');
+    cDescBtn.onclick = function() {
+      navigator.clipboard.writeText(cleanDesc);
+      showToast('Описание скопировано!');
+    };
+
+    copyRow.appendChild(cTitleBtn);
+    copyRow.appendChild(cDescBtn);
+    panel.appendChild(copyRow);
+
+    // Прямой переход сразу в форму создания объявления Авито
+    var avitoGoBtn = el('button', 'btn btn-success', '1. Открыть подачу объявления на Авито →');
+    avitoGoBtn.style.marginBottom = '8px';
+    avitoGoBtn.onclick = function() {
+      navigator.clipboard.writeText(cleanDesc).catch(function() {});
+      window.open('https://avito.ru', '_blank');
+    };
+    panel.appendChild(avitoGoBtn);
+
+    // Прямой переход сразу в форму создания объявления Дром / FarPost (Красноярск)
+    var dromGoBtn = el('button', 'btn', '2. Открыть подачу объявления на Дром (FarPost) →');
+    dromGoBtn.style.marginBottom = '8px';
+    dromGoBtn.onclick = function() {
+      navigator.clipboard.writeText(cleanDesc).catch(function() {});
+      window.open('https://farpost.ru', '_blank');
+    };
+    panel.appendChild(dromGoBtn);
+
+    var closeB = el('button', 'btn btn-secondary', 'Закрыть');
+    closeB.onclick = closeSheet;
+    panel.appendChild(closeB);
+
+    bg.appendChild(panel);
+    document.body.appendChild(bg);
   }
+
 
   function renderCreateListingForm(root) {
     var back = el('button', 'back-link', tr('backBtn'));
